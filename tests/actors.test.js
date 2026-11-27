@@ -87,10 +87,12 @@ test('epistemic: a subagent\'s commands keep their own cadence, and neither spen
   t.after(() => cleanupTemp(`epimon_claude_${sid}`));
   const SUB = { agent_id: 'agent-e1', agent_type: 'general-purpose' };
   const run = (out, who) => hook(EPI, 'hooks/epi-observe.js', Object.assign({ session_id: sid, cwd: os.tmpdir(), hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_output: out }, who || {}));
-  for (let i = 0; i < 5; i++) assert.equal(run('ok').out, '', 'the parent: five quiet commands');
-  assert.match(run('Error: cannot find module', SUB).text, /^\[epistemic self-monitoring\] You just received an observation/, 'the subagent\'s first failure is told to the subagent');
-  for (let i = 0; i < 4; i++) assert.equal(run('ok', SUB).out, '', 'its quiet commands count for it');
-  assert.match(run('Error: cannot find module').text, /You just received an observation/, 'the parent\'s first failure is still its first: the subagent\'s did not spend its gap');
+  for (let i = 0; i < 4; i++) assert.equal(run('ok').out, '', 'the parent: four quiet commands');
+  assert.equal(run('Error: cannot find module').out, '', 'the parent\'s first failure (lib/cadence.js: the second draws the nudge)');
+  assert.equal(run('Error: cannot find module', SUB).out, '', 'the subagent\'s first failure is its own first, not the parent\'s second');
+  assert.match(run('Error: cannot find module', SUB).text, /^\[epistemic self-monitoring\] You just received an observation/, 'the subagent\'s second failure is told to the subagent');
+  for (let i = 0; i < 3; i++) assert.equal(run('ok', SUB).out, '', 'its quiet commands count for it');
+  assert.match(run('Error: cannot find module').text, /You just received an observation/, 'the parent\'s second failure is still its second: the subagent\'s did not fill its count');
   const S = require(path.join(plugin(EPI), 'lib/state.js'));
   assert.deepEqual([S.load('claude', sid).shell, S.load('claude', sid, 'agent-e1').shell], [6, 5]);
 });

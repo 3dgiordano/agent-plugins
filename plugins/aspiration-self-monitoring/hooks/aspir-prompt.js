@@ -13,7 +13,7 @@
  */
 'use strict';
 // ASPMON_OFF=1: this plugin is off (lib/off.js).
-if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); return; }
+if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); require('../lib/host.js').readLimit(() => {}); return; }
 
 const { logEvent } = require('../lib/log.js');
 const state = require('../lib/state.js');
@@ -57,3 +57,4 @@ process.stdin.setEncoding('utf8');
 process.stdin.on('data', (c) => { buf += c; });
 process.stdin.on('end', () => { try { main(buf); } catch (_) {} });
 process.stdin.on('error', () => {});
+require('../lib/host.js').readLimit(() => main(buf));

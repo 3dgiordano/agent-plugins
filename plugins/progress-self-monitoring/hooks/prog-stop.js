@@ -29,7 +29,7 @@
  */
 'use strict';
 // PROGRESSMON_OFF=1: this plugin is off (lib/off.js).
-if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); return; }
+if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); require('../lib/host.js').readLimit(() => {}); return; }
 
 const { logEvent, notices } = require('../lib/log.js');
 const state = require('../lib/state.js');
@@ -52,6 +52,7 @@ function main(raw) {
   const ins = ledger.inspect(cwd);
   let res = { stale: false, fire: false };
   let parked = null;
+  let unmentioned = false;
   let turn = null;
   let turns = 0;
   // What this message says the agent will do later: kept for the sweep.
@@ -76,6 +77,14 @@ function main(raw) {
       st.flagged = ins.mtimeMs;
     }
     if (promised.length) st.commitments = commitments.remember(st.commitments, promised, turns);
+    // Decisions returned to the user wait in the ledger and this close does
+    // not point at it: the user hears it here, once per ledger version
+    // (lib/messages.js unmentioned). Whether the close points at the file is
+    // the one thing read off the message for it.
+    if (ins.exists && ins.returned > 0 && st.unmentioned !== ins.mtimeMs) {
+      st.unmentioned = ins.mtimeMs;
+      if (!mentionsLedger(data.last_assistant_message)) unmentioned = true;
+    }
   });
 
   logEvent(cwd, Object.assign({
@@ -85,7 +94,15 @@ function main(raw) {
   }, signals.summary(turn)));
 
   // The finding reaches the user now, the model on the next prompt (lib/host.js).
-  if (parked && notices()) process.stdout.write(context('Stop', '', msg.staleNotice(parked)));
+  const notes = [parked ? msg.staleNotice(parked) : '', unmentioned ? msg.unmentionedNotice(ins) : ''].filter(Boolean);
+  if (notes.length && notices()) process.stdout.write(context('Stop', '', notes.join('\n')));
+}
+
+// The close points at the ledger: names its file, or carries handoff's Your part
+// field. A close with a [HANDOFF] block is handoff's to hold to the ledger, and
+// handoff tells the user itself: a second line here would say the same thing.
+function mentionsLedger(text) {
+  return /\.agent[\\/]progress\.md|\[HANDOFF\]|^[ \t]*[-*]?[ \t]*(?:\*\*|__)?Your part(?:\*\*|__)?[ \t]*:/im.test(String(text || ''));
 }
 
 let buf = '';
@@ -93,3 +110,4 @@ process.stdin.setEncoding('utf8');
 process.stdin.on('data', (c) => { buf += c; });
 process.stdin.on('end', () => { try { main(buf); } catch (_) {} });
 process.stdin.on('error', () => {});
+require('../lib/host.js').readLimit(() => main(buf));

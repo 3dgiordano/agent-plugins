@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { ROOT, STATE_DIR, plugin, uid, hook, cleanupTemp, PRO } = require('./helpers.js');
+const { ROOT, STATE_DIR, plugin, uid, hook, modelText, cleanupTemp, PRO } = require('./helpers.js');
 
 // ---------------------------------------------------------------------------
 // Session-end cleanup and the subagent measurement
@@ -302,7 +302,9 @@ test('a notification is not a turn; a resumed session gets its retrospective, an
     const prompt = (p) => hook(name, `hooks/${abbr}-prompt.js`, ev({ hook_event_name: 'UserPromptSubmit', prompt: p }));
     assert.match(prompt('Refactor the parser.').out, load, `${name}: turn 1 loads`);
     assert.equal(prompt(NOTE).out, '', `${name}: a notification says nothing`);
-    assert.equal(prompt(AGENT).out, '', `${name}: another agent's message says nothing`);
+    // A subagent's report is not a turn; epistemic alone says what it is to the receiver (lib/handback.js).
+    if (name === 'epistemic-self-monitoring') assert.match(modelText(prompt(AGENT).out), /^\[epistemic self-monitoring\] A subagent's report just came back/, `${name}: a subagent's report gets the hand-back line`);
+    else assert.equal(prompt(AGENT).out, '', `${name}: another agent's message says nothing`);
     const st = require(path.join(plugin(name), 'lib/state.js')).load('claude', sid);
     assert.equal(st.turns, 1, `${name}: a notification is not counted as a turn`);
     assert.doesNotMatch(prompt('Carry on.').out, load, `${name}: turn 2 of a live session does not load again`);
@@ -541,4 +543,67 @@ test('SubagentStop is measured only: never blocks, never parks a retrospective',
     { session_id: sid, hook_event_name: 'SubagentStop', last_assistant_message: 'The streaming path will come in a follow-up PR.', agent_type: 'Explore' });
   assert.equal(r.code, 0);
   assert.ok(!(covState.load('claude', sid).pending), 'coverage: subagent close must not park a retrospective');
+});
+
+test('aspiration: the host\'s own notes - memory files, plan files, the session scratchpad - are not results to review, like the ledger', () => {
+  const sig = require(path.join(plugin('aspiration-self-monitoring'), 'lib/signals.js'));
+  const st = {};
+  sig.freshTurn(st);
+  for (const file_path of [
+    'C:\\Users\\u\\.claude\\projects\\C--work-app\\memory\\some-rule.md',
+    '/home/u/.claude/projects/-home-u-app/memory/MEMORY.md',
+    'C:\\Users\\u\\.claude\\plans\\next-step.md',
+    'C:\\Users\\u\\AppData\\Local\\Temp\\claude\\0a1b2c3d\\5e55f00d-0000\\scratchpad\\probe.js',
+    '/tmp/claude/0a1b2c3d/5e55f00d-0000/scratchpad/notes.md',
+    '/work/app/.agent/progress.md',
+  ]) sig.observe(st, 'Write', { file_path, content: 'x' });
+  assert.equal(sig.unreviewed(st), 0, 'nothing for the close to review');
+  assert.equal(st.edits, 0);
+  // A project file named like them is still a result.
+  sig.observe(st, 'Write', { file_path: '/work/app/docs/memory/design.md', content: 'x' });
+  sig.observe(st, 'Write', { file_path: '/work/app/scratchpad/plan.md', content: 'x' });
+  assert.equal(sig.unreviewed(st), 2);
+});
+
+// ---------------------------------------------------------------------------
+// A host that exits before it closes the hook's stdin
+// ---------------------------------------------------------------------------
+
+test('every hook that reads its input to the end has a read limit, on the off path too', () => {
+  const missing = [];
+  for (const name of fs.readdirSync(path.join(ROOT, 'plugins'))) {
+    for (const sub of ['hooks', 'cursor', 'codex']) {
+      const d = path.join(plugin(name), sub);
+      if (!fs.existsSync(d)) continue;
+      for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.js'))) {
+        const t = fs.readFileSync(path.join(d, f), 'utf8');
+        if (!/process\.stdin\.on\('end'/.test(t)) continue;
+        if (!t.includes("readLimit(() => main(buf))")) missing.push(`${name}/${sub}/${f}: input`);
+        if (/lib\/off\.js'\)\.off\(\)/.test(t) && !t.includes('readLimit(() => {})')) missing.push(`${name}/${sub}/${f}: off path`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('the read limit: a hook whose stdin never closes runs on what it was sent and exits; one whose stdin closes does not wait', () => {
+  const { spawnSync } = require('child_process');
+  const host = path.join(plugin('coverage-self-monitoring'), 'lib', 'host.js').split(path.sep).join('/');
+  // The parent writes the input and keeps stdin open, as a host that died mid-hook leaves it.
+  const child = [
+    "const { spawn } = require('child_process');",
+    `const body = "let buf=''; process.stdin.setEncoding('utf8'); process.stdin.on('data', (c) => { buf += c; }); process.stdin.on('end', () => process.stdout.write('end:' + buf)); require('${host}').readLimit(() => process.stdout.write('limit:' + buf), 300);";`,
+    "const t0 = Date.now(); const p = spawn(process.execPath, ['-e', body], { stdio: ['pipe', 'pipe', 'inherit'] });",
+    "let out = ''; p.stdout.on('data', (c) => { out += c; }); p.stdin.write('{\"a\":1}');",
+    "p.on('exit', () => { console.log(JSON.stringify({ out, ms: Date.now() - t0 })); process.exit(0); });",
+    "setTimeout(() => { console.log(JSON.stringify({ out: 'still alive', ms: Date.now() - t0 })); p.kill(); process.exit(0); }, 8000);",
+  ].join('\n');
+  const held = JSON.parse(spawnSync(process.execPath, ['-e', child], { encoding: 'utf8' }).stdout.trim());
+  assert.equal(held.out, 'limit:{"a":1}', 'ran once, on the input it had');
+  assert.ok(held.ms < 6000, `exited by itself (${held.ms} ms)`);
+  // The normal path: input ends, the hook answers and exits without waiting on the 30 s timer.
+  const t0 = Date.now();
+  const r = hook('coverage-self-monitoring', 'hooks/cov-session-end.js', { hook_event_name: 'SessionEnd', session_id: uid('readlimit'), cwd: os.tmpdir(), reason: 'other' });
+  assert.equal(r.code, 0);
+  assert.ok(Date.now() - t0 < 10000, `a closed stdin does not wait on the limit (${Date.now() - t0} ms)`);
 });

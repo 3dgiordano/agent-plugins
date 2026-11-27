@@ -17,8 +17,9 @@
  * hooks.json names the same tools; the check here keeps a looser matcher (a
  * regex that also matches a longer name) from bringing in another tool.
  * This hook injects the expectation-vs-observation nudge when a shell
- * command's output looks like a failure (lib/fail.js), rate-limited so a
- * burst of errors does not become wallpaper. A command that went as planned
+ * command's output looks like a failure (lib/fail.js), on the second such
+ * command of a turn and once (lib/cadence.js): after one failure the agent is
+ * already acting on it, after two its first explanation has had its chance. A command that went as planned
  * draws nothing: a nudge after every few commands, whatever they showed, was
  * one the agent learned to read past.
  *
@@ -32,16 +33,17 @@
  */
 'use strict';
 // EPIMON_OFF=1: this plugin is off (lib/off.js).
-if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); return; }
+if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); require('../lib/host.js').readLimit(() => {}); return; }
 
 const { logEvent } = require('../lib/log.js');
 const state = require('../lib/state.js');
 const msg = require('../lib/messages.js');
-const { outputText, looksFailed, failureLine, failureWindow } = require('../lib/fail.js');
+const { outputText, looksFailed, failureWindow } = require('../lib/fail.js');
+const quiet = require('../lib/quiet.js');
+const cadence = require('../lib/cadence.js');
 const conjecture = require('../lib/conjecture.js');
 const { cwdOf, context, actorOf } = require('../lib/host.js');
 
-const MIN_GAP_ON_ERROR = 3;   // nudge on error output, but not more often than this
 const SHELL_TOOLS = /^(?:Bash|PowerShell|Monitor|BashOutput|TaskOutput|Execute)$/; // Execute: Droid's shell
 const HOST = 'claude';
 
@@ -61,22 +63,13 @@ function outputOf(data) {
 const EXIT_LINE = /^Exit code (\d+)\s*(?:\r?\n|$)/;
 
 /*
- * A command that only reads, answering that a path is not there - `ls x`,
- * `cat x`, `grep y x` with "No such file or directory" - looked for something
- * and found out it is absent: an observation, not a failed attempt. The same
- * command rule persistence applies (its lib/signals.js READ_ONLY_RE). The
- * shared lib/fail.js keeps reading the line as a failure: handoff counts it as
- * a search that found nothing.
+ * Output that reads as a failure and is no failed attempt (lib/quiet.js): a
+ * command that only printed and exited 0, a program the shell cannot find, a
+ * read-only command that found a path absent.
  */
-const READ_ONLY_RE = /^\s*(?:cd\s+[^;&|]+\s*(?:&&|;)\s*)*(?:grep|egrep|rg|cat|head|tail|ls|find|wc|sed\s+-n|git\s+(?:diff|log|show|status|grep|ls-files))\b[^;&]*$/i;
-const ABSENT_RE = /\bno such file or directory\b|\bcannot access\b/i;
-// Redirections of a stream (2>&1, 2>/dev/null) are not a second command.
-const REDIRECT_RE = /\s\d?>&\d\b|\s\d?>\s*\/dev\/null\b/g;
-function absenceOnly(data, text) {
+function quietFailure(data, text, event) {
   const cmd = data.tool_input && typeof data.tool_input === 'object' ? String(data.tool_input.command || '') : '';
-  if (!READ_ONLY_RE.test(cmd.replace(REDIRECT_RE, ' '))) return false;
-  const line = failureLine(text);
-  return Boolean(line) && ABSENT_RE.test(line);
+  return (event === 'PostToolUse' && quiet.printsOnly(cmd)) || quiet.explainedOnly(cmd, text);
 }
 function failureOf(data) {
   if (data.is_interrupt) return null;
@@ -99,22 +92,20 @@ function main(raw) {
   if (event === 'PostToolUseFailure' && !failure) return;
 
   const text = failureWindow(failure ? failure.text : outputOf(data));
-  const failed = (failure ? Boolean(failure.failed) : looksFailed(text)) && !absenceOnly(data, text);
+  const failed = (failure ? Boolean(failure.failed) : looksFailed(text)) && !quietFailure(data, text, event);
   const marked = conjecture.latestMarked(conjecture.transcriptOf(data, actor));
   let st;
   const fire = state.update(HOST, sid, (s) => {
     st = s;
     st.shell = (st.shell || 0) + 1;
-    st.sinceNudge = (st.sinceNudge === undefined ? MIN_GAP_ON_ERROR : st.sinceNudge) + 1; // first error of a session fires
+    // The turn's second failure (lib/cadence.js); counted even when the claim nudge takes its place.
+    const due = cadence.failureDue(st, st.turns, failed);
     if ((marked && marked !== st.conjSeen) || st.carry) {
       if (marked) st.conjSeen = marked;
       st.carry = false;
-      st.sinceNudge = 0;
       return 'claim';
     }
-    const f = failed && st.sinceNudge >= MIN_GAP_ON_ERROR;
-    if (f) st.sinceNudge = 0;
-    return f ? 'failure' : null;
+    return due ? 'failure' : null;
   }, actor);
 
   logEvent(cwdOf(data), { event: 'observe', session: sid, actor, hook: event, shell: st.shell, failed: failed, emitted: !!fire, kind: fire || null });
@@ -128,3 +119,4 @@ process.stdin.setEncoding('utf8');
 process.stdin.on('data', (c) => { buf += c; });
 process.stdin.on('end', () => { try { main(buf); } catch (_) {} });
 process.stdin.on('error', () => {});
+require('../lib/host.js').readLimit(() => main(buf));

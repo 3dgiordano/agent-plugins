@@ -24,12 +24,12 @@
  */
 'use strict';
 // HANDMON_OFF=1: this plugin is off (lib/off.js).
-if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); return; }
+if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); require('../lib/host.js').readLimit(() => {}); return; }
 
 const { logEvent, strict, notices } = require('../lib/log.js');
 const state = require('../lib/state.js');
 const signals = require('../lib/signals.js');
-const { scan, stopOnNothing } = require('../lib/handoff.js');
+const { scan, stopOnNothing, checkLedger } = require('../lib/handoff.js');
 const msg = require('../lib/messages.js');
 const { cwdOf, context, actorOf } = require('../lib/host.js');
 
@@ -60,6 +60,12 @@ function main(raw) {
   // not found keeps blocked on its next close.
   const onNothing = stopOnNothing(res, data.last_assistant_message, st.turn && st.turn.fired);
   if (onNothing) res.violations.push(onNothing === 'blocked' ? msg.blockedOnNothing() : msg.askedOnNothing());
+  // The project's ledger holds decisions returned to the reader and the block
+  // has no Your part (lib/handoff.js ledgerGap). The main agent's close only: a
+  // subagent's reader is the agent that started it, not the ledger's owner.
+  // Once per ledger version - a close that named them, or one already told,
+  // settles that version.
+  const changedLedger = !subagent && checkLedger(res, st, cwdOf(data));
   // The continuation of a held blocked close may hand the work back as a
   // question instead: that is held once more, and that is the last - two holds
   // in a turn, and only when the kind changes, so it never loops.
@@ -79,7 +85,7 @@ function main(raw) {
   if (res.violations.length && !blocking && !subagent) {
     st.pending = res.violations;
     state.save(HOST, sid, st);
-  }
+  } else if (changedLedger) state.save(HOST, sid, st, actor);
   // The finding reaches the user now, the model on the next prompt (lib/host.js).
   if (res.violations.length && !blocking && !subagent && notices()) process.stdout.write(context('Stop', '', msg.notice(res.violations)));
 
@@ -94,3 +100,4 @@ process.stdin.setEncoding('utf8');
 process.stdin.on('data', (c) => { buf += c; });
 process.stdin.on('end', () => { try { main(buf); } catch (_) {} });
 process.stdin.on('error', () => {});
+require('../lib/host.js').readLimit(() => main(buf));

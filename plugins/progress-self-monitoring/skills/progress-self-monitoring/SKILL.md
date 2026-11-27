@@ -178,8 +178,8 @@ what moved and the ledger what is still open.
   leaves `blocked` or `returned`, and this session will not resolve, is what
   goes under `## Open`. The vocabulary is shared so the two agree.
 - The **reader** of this turn — handoff-self-monitoring — gets their next
-  action in the `[HANDOFF]` block; `Next:` in the ledger is the *next
-  session's*. When they are the same, write it twice.
+  action in the `[HANDOFF]` block, `returned` items in its Your part; `Next:` in the ledger is the *next session's*. When they are the
+  same, write it twice.
 - A **stop** that names "the next session" as its reason —
   termination-self-monitoring — is still a stop on a phrase unless the
   ledger says what is blocked and by what. The ledger records the checkable

@@ -63,7 +63,7 @@ threshold is crossed (and again at each multiple), never on every call:
 | `edits` | same file edited **4** times as retries | any tool whose name looks like an edit (`Edit`, `Write`, `NotebookEdit`, `edit_file`, …), keyed by file path; an edit is a retry after a failed run about the file since its previous edit - one whose command or output names it (by its name up to the first dot, so `parse.test.js` is about `parse.js`), or a test, build or lint run, which checks the whole work; a read that found nothing (`grep`) is no failure - or on lines an earlier edit of it changed. A file written in several edits with nothing about it failing is being built and does not count (0.5.0) |
 | `cmds` | same shell command failing **3** times | shell-like tools whose output looks like a failure, keyed by the normalized command |
 | `errs` | same error signature **3** times | the first error-naming line of a failed output, with numbers, hex ids and paths blanked — so a retry that only moved a line number still counts as the same error. The message names the command whose output it was, never the line: output is text a test, a file or a service wrote |
-| `effort` | **30** tool calls, then every 30 | every tool call |
+| `effort` | **30** tool calls, then every 30, each step only when the turn made no progress since the previous one | every tool call; progress is a check run that passed (a test, build or lint run) or a file edited for the first time this turn. A long turn that keeps reaching new files or passing checks is moving, and is not asked (0.6.0); a subagent's progress counts for the main turn when it hands back |
 
 Thresholds are constants at the top of `lib/signals.js` (`EDITS_SAME_FILE`,
 `REPEAT_FAILURES`, `TOOL_CALLS_STEP`).

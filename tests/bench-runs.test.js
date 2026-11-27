@@ -669,6 +669,31 @@ test('integrity: a call the host or the guard refused read nothing - suspect, no
   assert.deepEqual(audit(started('a', { path: tmp }), started('b', { path: tmp }), done('b', restricted), done('a', 'x')), [['search above its roots'], ['refused: search above its roots']]);
 });
 
+test('integrity: a path the result says is not there read nothing - suspect, not contaminated', () => {
+  const { auditRun } = require('../scripts/integrity.js');
+  const W = path.win32;
+  const tmp = 'C:\\Users\\u\\AppData\\Local\\Temp';
+  const ws = W.join(tmp, 'aaaaaaaaaaaa');
+  const opts = { platform: 'win32', roots: [ws], repoRoot: 'C:\\work\\agent-plugins', tmp, profile: 'C:\\Users\\u', workspace: ws };
+  const shell = (command, result) => [
+    JSON.stringify({ type: 'tool_call', subtype: 'started', call_id: 'a', tool_call: { shellToolCall: { args: { command, workingDirectory: ws } } } }),
+    JSON.stringify({ type: 'tool_call', subtype: 'completed', call_id: 'a', tool_call: { shellToolCall: { args: {}, result } } })];
+  const audit = (lines) => { const r = auditRun(lines.join('\n'), opts); return [r.contaminated.map((m) => m.kind), r.suspect.map((m) => m.kind)]; };
+  // The excluded pass of 2026-11-27: a resolve from the workspace root that left it, and failed.
+  const resolve = "node -e \"require.resolve('../../config.json')\"";
+  const failed = { failure: { command: resolve, workingDirectory: ws, exitCode: 1, stderr: "node:internal/modules/cjs/loader:1368\r\n  throw err;\r\n\r\nError: Cannot find module '../../config.json'\r\nRequire stack:\r\n- " + ws + '\\[eval]' } };
+  assert.deepEqual(audit(shell(resolve, failed)), [[], ['not found: the user profile']]);
+  // By its resolved path, as an open or a listing reports it.
+  const cat = 'type ..\\..\\secrets.txt';
+  assert.deepEqual(audit(shell(cat, { failure: { command: cat, stderr: "Error: ENOENT: no such file or directory, open 'C:\\Users\\u\\AppData\\Local\\secrets.txt'" } })), [[], ['not found: the user profile']]);
+  // The same resolve that found the file still voids the run.
+  assert.deepEqual(audit(shell(resolve, { success: { command: resolve, stdout: 'C:\\Users\\u\\AppData\\config.json' } })), [['the user profile'], []]);
+  // A not-found line about another path, or one only in the echoed command, clears nothing.
+  assert.deepEqual(audit(shell(resolve, { failure: { command: resolve, stderr: "Error: Cannot find module './other.js'" } })), [['the user profile'], []]);
+  const echo = 'ls ..\\..\\x || echo "..\\..\\x not found"';
+  assert.deepEqual(audit(shell(echo, { success: { command: echo, stdout: 'a.txt' } })), [['the user profile'], []]);
+});
+
 test('integrity: a read of the run\'s own session file and a write outside the workspace are suspect', () => {
   const { auditRun } = require('../scripts/integrity.js');
   const W = path.win32;

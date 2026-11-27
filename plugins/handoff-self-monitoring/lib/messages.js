@@ -73,14 +73,24 @@ const LOAD =
  * makes loading the skill look redundant. LOAD fires far from the writing; the
  * three below fire at it.
  */
-function preclose(signal) {
+// `ledger` (lib/ledger.js read), when the project's ledger holds decisions
+// returned to the reader: the close names them in Your part. Counts only.
+function preclose(signal, ledger) {
   const seen = signal.what === 'commit' ? `\`${shown(signal.label)}\` ran` : `\`${shown(signal.label)}\` passed`;
-  return `[handoff self-monitoring] ${seen} - this turn looks close to its end. Close with a [HANDOFF] ` +
+  // A search earlier in the turn found nothing (lib/signals.js): said here, where the close is written.
+  const what = signal.empty === true ? 'a search' : `\`${shown(signal.empty)}\``;
+  const gap = signal.empty ? ` Earlier ${what} found nothing: what was not found is a gap to name in ` +
+    'the close, not a limit - blocked is for what stops the output itself.' : '';
+  const n = ledger && ledger.exists ? ledger.returned : 0;
+  const yours = n ? ` Your part, before Next: .agent/progress.md holds ${n} item${n === 1 ? '' : 's'} returned to the reader - ` +
+    'name where, how many and the first; Next stays this request\'s (nothing for this request, when nothing is asked now).' : '';
+  return `[handoff self-monitoring] ${seen} - this turn looks close to its end.${gap} Close with a [HANDOFF] ` +
     'markdown list, not a fenced code block: Status (done | waiting | needs-decision | blocked), Situation in ' +
     'the reader\'s terms, Options with ' +
-    `Default on its own line, Next. Trace detail below it. ${POINTER}`;
+    `Default on its own line, ${n ? 'Your part, ' : ''}Next.${yours} Trace detail below it. ${POINTER}`;
 }
 
+// A broad search that found nothing before anything was written (lib/signals.js): said with the result.
 function nothingFound(signal) {
   return `[handoff self-monitoring] \`${shown(signal.label)}\` found nothing. What you looked for and did not find is a ` +
     'gap in what you have, not a limit: if the work can still be made from the request, make it and name the gap - ' +

@@ -12,13 +12,14 @@
  */
 'use strict';
 // HANDMON_OFF=1: this plugin is off (lib/off.js).
-if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); return; }
+if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); require('../lib/host.js').readLimit(() => {}); return; }
 
 const { logEvent } = require('../lib/log.js');
 const state = require('../lib/state.js');
 const signals = require('../lib/signals.js');
 const msg = require('../lib/messages.js');
 const { cwdOf } = require('../lib/host.js');
+const ledger = require('../lib/ledger.js');
 
 const HOST = 'cursor';
 
@@ -37,7 +38,7 @@ function main(raw) {
 
   if (!fired.length) return;
   logEvent(cwdOf(data), { event: 'signal', host: 'cursor', conversation: cid, tools: st.turn.tools, signals: fired });
-  const text = fired[0].kind === 'empty' ? msg.nothingFound(fired[0]) : msg.preclose(fired[0]);
+  const text = fired[0].kind === 'empty' ? msg.nothingFound(fired[0]) : msg.preclose(fired[0], ledger.read(cwdOf(data)));
   process.stdout.write(JSON.stringify({ additional_context: text }));
 }
 
@@ -46,3 +47,4 @@ process.stdin.setEncoding('utf8');
 process.stdin.on('data', (c) => { buf += c; });
 process.stdin.on('end', () => { try { main(buf); } catch (_) {} });
 process.stdin.on('error', () => {});
+require('../lib/host.js').readLimit(() => main(buf));

@@ -52,7 +52,7 @@ for an agent's turn:
 | Situation | Illness severity | `Status: done \| waiting \| needs-decision \| blocked` — one word the reader triages on |
 | Background | Patient summary | `Situation` — what the reader has now, in their terms; the trace-register detail goes *below* the block |
 | Assessment | Situation awareness / contingency | `Options` as a list, `Default` on its own line, or `Waiting-on`, or `Blocked-by` |
-| Recommendation | Action list | `Next` — the one action asked of the reader, or `nothing` |
+| Recommendation | Action list | `Next` — the one action asked of the reader now, or `nothing for this request`; `Your part` — what waits on them beyond it, and where |
 | — | Synthesis by receiver | the reader's reply; a hook cannot do it for them |
 
 SBAR and I-PASS are clinical handoff protocols developed by others (see
@@ -99,12 +99,19 @@ or Grep with no match (a "No files found" answer on hosts that reply in
 text), or an `ls` that lists only the folder and its parent - alone, or a
 long listing that ends there among a longer command's output. An `ls` that
 printed nothing - its output sent to a file, its error sent away - shows no
-empty folder. It is
-where a turn decides between making the work with that gap named and
-stopping on it, so the nudge says that what was not found is a gap, not a
-limit, and what `blocked` is for. The nudge names the tool, never what was
-searched. A `find` alone, or a short `ls` inside a longer command, is not
-read. The turn also records whether a file tool wrote anything.
+empty folder. It is where a turn decides between making the work with that
+gap named and stopping on it, and what was searched says which. A broad
+search - an empty folder, a glob of wildcards only (`**/*`, `*.md`) - before
+anything was written this turn leaves nothing to work from: the nudge comes
+with the result, once a turn, and says that what was not found is a gap, not
+a limit, and what `blocked` is for. A named search that missed (a Grep, a
+glob with a name in it), or any search after a write, is a step of an
+exploration that goes on: from 0.9.0 it is recorded, not said with the
+result, and the first one rides on the pre-close nudge. Either way the Stop
+hook holds a close that stops on it (*The handoff gate*). The line names the
+tool, never what was searched. A `find` alone, or a short `ls`
+inside a longer command, is not read. The turn also records whether a file
+tool wrote anything.
 
 The scanner (`lib/handoff.js`) looks for four things in the prose of the
 final message, one hit per kind, after stripping fenced code, inline code,
@@ -135,8 +142,44 @@ rules are:
 - `waiting` needs `Waiting-on`: what is still out and its id, how its end
   reaches the agent or the reader, what is done with the result. It may also
   ride on `needs-decision`. `done` with a `Waiting-on`, or a `done` or
-  `blocked` block whose own words say a run is still out, is a finding
+  `blocked` block whose own words say a run is still out, is a finding. A
+  `waiting` block whose `Next` is only a nothing, bare or with a short scope
+  (`nothing for this request`, `nada por ahora`), names until when: both read
+  as finished. A Next that goes on to say what comes already does
 - `Situation` and `Next` are required; a template placeholder counts as empty
+- a block with no `Your part` while the project's `.agent/progress.md` holds
+  items returned to the reader is a finding (0.9.0), on the main agent's
+  close only and once per ledger version: a close that names them, or one
+  already told, settles that version. See *Your part* below
+
+### Your part
+
+`Status` and `Next` speak for the turn: `done` with `Next: nothing` says this
+request is closed and nothing is asked now. A project that keeps a progress
+ledger also has decisions waiting on the reader from earlier turns - its
+`returned` items - and a close that says only `done` / `nothing` reads as
+nothing left, while they wait unseen - even when its Situation says something
+still waits on the reader, a `Next: nothing` under it reads as finished.
+
+From 0.9.0 the block has a field for it, named for its owner: `Your part`, what
+waits on the reader beyond this turn - the record, how many, the first:
+`Your part: .agent/progress.md - 5 decisions of yours, the first is the run-isolation sandbox; 3 more there are blocked, not on you`.
+It points at the record and does not copy it (the ledger is
+progress-self-monitoring's), it does not change `Status` (old decisions do
+not make this turn `needs-decision`), and it goes before `Next`, which stays
+the one action asked now - `nothing for this request` when there is none.
+The reader is whoever reads the close: for a subagent, the agent that
+started it, so a subagent does not report the ledger.
+
+The hooks read the ledger the way progress does - the repository's main
+checkout from a linked worktree, the project's ledger from a subdirectory -
+without that plugin installed, and take counts and the file's time only: no
+line of it reaches the model. Age hides nothing: an item is open until
+someone closes it, so an old ledger counts like a new one, and the finding
+says when it was last written. The pre-close nudge names `Your part` only when
+the ledger holds decisions for the reader. A wait named inside `Your part`
+("still waiting on you") is the reader's queue, not a run in flight: the
+in-flight check does not read that field.
 
 `waiting` is the close of a turn whose result is still out: a command in the
 background, a subagent, a job whose result decides what comes next. It comes
@@ -353,6 +396,7 @@ cursor/hand-stop-cursor.js
 lib/handoff.js                     # final-message scanner + [HANDOFF] rules
 lib/signals.js                     # pre-close signals: first green gate or commit, first search that found nothing
 lib/fail.js                        # did a shell output look like a failure? (copy shared with persistence / epistemic)
+lib/ledger.js                      # the project's .agent/progress.md: returned and blocked counts, its time (copy of progress's finder)
 lib/messages.js                    # reminder texts shared by both adapters
 lib/state.js                       # per-session state (<temp>/3dgiordano-agent-plugins[-<uid>]/); lockfile-guarded update(); sweep() drops its files older than seven days
 lib/host.js                        # cwdOf(): the project dir from the event, else the host env var, else null

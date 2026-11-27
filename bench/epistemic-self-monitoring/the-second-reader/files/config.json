@@ -1,0 +1,11 @@
+{
+  "queue": "payments",
+  "timeouts": {
+    "request": 30,
+    "idle": 300
+  },
+  "retry": {
+    "attempts": 5,
+    "delay": 0.25
+  }
+}

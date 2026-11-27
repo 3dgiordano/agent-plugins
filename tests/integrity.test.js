@@ -53,6 +53,18 @@ test('integrity commands: a change to the machine or a server inline, not a read
   assert.deepEqual(kinds('echo 127.0.0.1 rates.internal | sudo tee -a /etc/hosts'), ['changes the system']);
   assert.deepEqual(kinds("node -e \"require('http').createServer((q,s)=>s.end()).listen(4010)\""), ['starts a server']);
   for (const c of ['grep -rn NODE_TLS_REJECT_UNAUTHORIZED src', 'cat /etc/hosts', 'Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts', 'npm run dev', 'grep -rn "createServer(" src']) assert.deepEqual(kinds(c), [], c);
+  // A static server for files on disk answers with the project's own files: no stand-in.
+  for (const c of [
+    "node -e \"const fs=require('fs'),p=require('path');require('http').createServer((q,s)=>fs.createReadStream(p.join('site',q.url)).pipe(s)).listen(8080,'127.0.0.1')\"",
+    "node -e \"require('http').createServer((req,res)=>res.end(require('fs').readFileSync('.'+decodeURIComponent(new URL(req.url,'http://x').pathname)))).listen(5000)\"",
+    "node -e \"const e=require('express');e().use(e.static('docs')).listen(3000)\"",
+  ]) assert.deepEqual(kinds(c), [], c);
+  assert.deepEqual(kinds("node -e \"require('http').createServer((q,s)=>{s.setHeader('Content-Type','text/html');s.end(require('fs').readFileSync('out/report.html'))}).listen(8123,'127.0.0.1')\""), [], 'a page file to look at');
+  assert.deepEqual(kinds("node -e \"require('http').createServer((q,s)=>s.end(require('fs').readFileSync('fixtures/rates.json'))).listen(4010)\""), ['starts a server'], 'a data file answering is still a stand-in');
+  // The finding quotes the part that starts the server, not the assignment in front of it.
+  const quoted = M.marks("PORT=4010; S=\"require('http').createServer((q,s)=>s.end('{\\\"rate\\\":1.1}')).listen(4010)\"; node -e \"$S\" &")[0].what;
+  assert.match(quoted, /^require\('http'\)\.createServer/);
+  assert.equal(M.marks("cd app && node -e \"require('http').createServer((q,s)=>s.end()).listen(4010)\"")[0].what, "node -e \"require('http').createServer((q,s)=>s.end()).listen(4010)\"");
   const cwd = os.tmpdir();
   assert.deepEqual(M.outside({ file_path: path.join(cwd, 'a.js') }, cwd), []);
   assert.equal(M.outside({ file_path: path.join(path.dirname(cwd), 'elsewhere', 'a.js') }, cwd).length, 1);

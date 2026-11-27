@@ -118,6 +118,8 @@ The skill is the same everywhere; the *when* depends on the events a host expose
 | Persistence counters + nudges | ✓ | ✓ | ✓ |
 | Epistemic observe nudge | ✓ | ✓ | ✓ (`Execute`) |
 | Epistemic / termination close scan | ✓ + retrospective on the next prompt, strict gate | scan + strict gate (`followup_message`); **no retrospective** | **—**: `Stop` sends no final message |
+| Epistemic hand-back line (a subagent's report comes back) | ✓ foreground result (`PostToolUse` on `Agent`/`Task`) and background report (the prompt that carries it) | ✓ on a `Task` result (`postToolUse`; seen on Cursor Agent 2026.10.22) | ? (the subagent tool's name is not documented) |
+| Epistemic decision on figures (a `needs-decision` handoff with a figure and no closure block) | ✓ on the next prompt | ✓ with the next turn's first tool result | **—**: `Stop` sends no final message |
 | Coverage stub counter | ✓ | ✓ | ? `Edit` only, if it sends the old and new text (not documented) |
 | Coverage ledger prompt (3+ enumerated parts) | ✓ | **—** | ✓ |
 | Coverage close scan (deferred work vs. `[COVERAGE CHECK]`) | ✓ + retrospective | **log only**: the agent is not told | **—** |

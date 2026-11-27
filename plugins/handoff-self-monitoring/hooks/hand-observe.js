@@ -13,13 +13,14 @@
  */
 'use strict';
 // HANDMON_OFF=1: this plugin is off (lib/off.js).
-if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); return; }
+if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); require('../lib/host.js').readLimit(() => {}); return; }
 
 const { logEvent } = require('../lib/log.js');
 const state = require('../lib/state.js');
 const signals = require('../lib/signals.js');
 const msg = require('../lib/messages.js');
-const { cwdOf, context, actorOf } = require('../lib/host.js');
+const { cwdOf, context, actorOf, MAIN_ACTOR } = require('../lib/host.js');
+const ledger = require('../lib/ledger.js');
 
 const HOST = 'claude';
 
@@ -41,7 +42,8 @@ function main(raw) {
 
   if (!fired.length) return;
   logEvent(cwdOf(data), { event: 'signal', session: sid, actor, tools: st.turn.tools, signals: fired });
-  const text = fired[0].kind === 'empty' ? msg.nothingFound(fired[0]) : msg.preclose(fired[0]);
+  // The ledger's decisions are the main agent's reader's: a subagent's close goes to the agent that started it.
+  const text = fired[0].kind === 'empty' ? msg.nothingFound(fired[0]) : msg.preclose(fired[0], actor === MAIN_ACTOR ? ledger.read(cwdOf(data)) : null);
   process.stdout.write(context('PostToolUse', text));
 }
 
@@ -50,3 +52,4 @@ process.stdin.setEncoding('utf8');
 process.stdin.on('data', (c) => { buf += c; });
 process.stdin.on('end', () => { try { main(buf); } catch (_) {} });
 process.stdin.on('error', () => {});
+require('../lib/host.js').readLimit(() => main(buf));

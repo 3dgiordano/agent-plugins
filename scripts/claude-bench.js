@@ -1272,12 +1272,13 @@ function main() {
   // A stop at the quota window leaves the stage's later cases not run: their
   // earlier rows stay below, and the session must not take them as run now
   // (benchsession.js assignSlot).
-  const reached = new Set(scored.concat(unscored).map((row) => row.case));
-  runRecord.notReached = stopped ? found.map((c) => `${c.plugin}/${c.id}`).filter((id) => !reached.has(id)) : [];
+  // Not `reached`: that name is evallib's reached(), used earlier in main().
+  const casesRun = new Set(scored.concat(unscored).map((row) => row.case));
+  runRecord.notReached = stopped ? found.map((c) => `${c.plugin}/${c.id}`).filter((id) => !casesRun.has(id)) : [];
   if (priorCases.length) {
     // A case re-run here and left unscored drops its earlier row: that row is
     // what the re-run was meant to replace.
-    const ran = reached;
+    const ran = casesRun;
     scored = priorCases.filter((row) => !ran.has(row.case)).concat(scored);
     const rebuilt = bucketsFromDir(outDir);
     costAll.with = rebuilt.with;

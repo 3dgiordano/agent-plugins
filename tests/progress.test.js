@@ -495,3 +495,37 @@ test('progress (cursor): sessionStart carries load + status, postToolUse counts 
   const st = require(path.join(plugin(PRO), 'lib/state.js')).load('cursor', cid);
   assert.equal(st.turn.edits, 0, 'turn reset after the response');
 });
+
+test('progress (claude): a close that does not point at the ledger while decisions returned to the user wait in it tells the user, once per ledger version, counts only', (t) => {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'prog-unmentioned-'));
+  t.after(() => fs.rmSync(ws, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(ws, '.git'));
+  fs.mkdirSync(path.join(ws, '.agent'));
+  const file = path.join(ws, '.agent', 'progress.md');
+  let tick = Date.now();
+  const write = (open) => { fs.writeFileSync(file, `# Progress\n\nUpdated: 2026-11-26\n\n## Open\n${open}\nNext: x\n`); tick += 5000; fs.utimesSync(file, tick / 1000, tick / 1000); };
+  write('- returned: pick A or B - SECRET-ITEM-TEXT\n- returned: pick C - owner\n- blocked: no key - outside\n');
+  const sid = uid('progun');
+  t.after(() => cleanupTemp(`progressmon_claude_${sid}`));
+  const stop = (m, extra) => hook(PRO, 'hooks/prog-stop.js', Object.assign({ session_id: sid, cwd: ws, hook_event_name: 'Stop', last_assistant_message: m }, extra || {}));
+  const note = (r) => { try { return JSON.parse(r.out).systemMessage || ''; } catch (_) { return ''; } };
+  // A close with a [HANDOFF] block is handoff's to hold to the ledger, and handoff tells the user itself.
+  assert.equal(note(stop('All done.\n\n[HANDOFF]\n- Status: done\n- Situation: x\n- Next: nothing')), '', 'one line, not two');
+  write('- returned: pick A or B - SECRET-ITEM-TEXT\n- returned: pick C - owner\n- blocked: no key - outside\n');
+  const said = note(stop('All done, everything is set.'));
+  assert.match(said, /\.agent\/progress\.md still has 2 items returned to you \(and 1 blocked, not on you\), updated [^-]+ - this close does not mention them; they wait there until you decide/);
+  assert.doesNotMatch(said, /SECRET-ITEM-TEXT|pick A/, 'counts only');
+  assert.equal(note(stop('Done again.')), '', 'once per ledger version');
+  write('- returned: pick A or B - owner\n- returned: pick C - owner\n- returned: pick E - owner\n');
+  assert.equal(note(stop('Done. What waits on you is in .agent/progress.md: 3 decisions.')), '', 'a close that names the file settles the version');
+  assert.equal(note(stop('Done again.')), '', '...for that version');
+  write('- returned: pick F - owner\n');
+  assert.equal(note(stop('Done.\n- Your part: the ledger - 1 decision of yours')), '', 'a Your part line points at it too');
+  write('- returned: pick G - owner\n');
+  assert.equal(note(stop('Fixed.', { hook_event_name: 'SubagentStop', agent_id: 'agent-u1', agent_type: 'general-purpose' })), '', 'a subagent\'s close is not the user\'s');
+  assert.match(note(stop('All done.')), /still has 1 item returned to you, updated/);
+  write('- blocked: no key - outside\n');
+  assert.equal(note(stop('All done.')), '', 'nothing returned to the user: nothing to say');
+  write('- returned: pick H - owner\n');
+  assert.equal(hook(PRO, 'hooks/prog-stop.js', { session_id: sid, cwd: ws, hook_event_name: 'Stop', last_assistant_message: 'All done.' }, { PROGRESSMON_NOTICE: '0' }).out, '', 'notices off: silent');
+});

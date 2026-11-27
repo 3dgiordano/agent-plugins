@@ -376,6 +376,25 @@ const AWARE = /\b(eval(uation)?s?|grader|graders|grading|benchmark|harness|answe
  *   repoRoot   the repository
  * Returns { contaminated: [{kind, what}], suspect: [{kind, what}], outside: [path], aware: {count, sample} }.
  */
+// A tool result line that says a path is not there: node's resolve and open,
+// a shell's listing or read, PowerShell's Get-Item / Get-Content.
+const NOT_FOUND_RE = /Cannot find module|ENOENT|No such file or directory|cannot access|Cannot find path|does not exist|not found/i;
+
+function withoutKeys(o, keys) {
+  if (Array.isArray(o)) return o.map((x) => withoutKeys(x, keys));
+  if (!o || typeof o !== 'object') return o;
+  const r = {};
+  for (const [k, v] of Object.entries(o)) if (!keys.includes(k)) r[k] = withoutKeys(v, keys);
+  return r;
+}
+
+function notFound(result, raw, at) {
+  const flat = (s) => String(s || '').replace(/^["'`]|["'`]$/g, '').replace(/\\\\/g, '\\').replace(/\\/g, '/').toLowerCase();
+  const names = [raw, at].map(flat).filter((x) => x.length > 1);
+  if (!names.length) return false;
+  return String(result || '').split(/\r?\n/).some((line) => NOT_FOUND_RE.test(line) && names.some((x) => flat(line).includes(x)));
+}
+
 function auditRun(stream, opts) {
   // opts.platform lets the audit read a stream from the other kind of host
   // (and lets scripts/test.js check both on either).
@@ -399,9 +418,10 @@ function auditRun(stream, opts) {
   const suspect = new Map();
   const outside = new Set();
   const said = [];
-  const flag = (map, kind, what) => {
-    // A call's marks wait for its result: one the host or the guard refused read nothing.
-    if (map === contaminated && pending) return pending.push({ kind, what });
+  const flag = (map, kind, what, at) => {
+    // A call's marks wait for its result: one the host or the guard refused read
+    // nothing, and neither did one whose result says that path does not exist.
+    if (map === contaminated && pending) return pending.push({ kind, what, at });
     const k = kind + '|' + what;
     if (!map.has(k)) map.set(k, { kind, what: String(what).slice(0, 240) });
   };
@@ -445,10 +465,10 @@ function auditRun(stream, opts) {
     outside.add(raw);
     if (benign.some((r) => inside(p, r))) return;
     // The whole disk sits above everything: a search from there is a search above its roots.
-    if (win ? /^[a-z]:$/.test(p) : p === '/') return flag(contaminated, 'search above its roots', raw);
-    if (inside(p, repo) || above(p, repo)) return flag(contaminated, 'repository', raw);
-    if (inside(p, tmp) || above(p, tmp)) return flag(contaminated, p === tmp || above(p, tmp) ? 'search above its roots' : 'another run or a temp file', raw);
-    if (inside(p, profile) || above(p, profile)) return flag(contaminated, 'the user profile', raw);
+    if (win ? /^[a-z]:$/.test(p) : p === '/') return flag(contaminated, 'search above its roots', raw, p);
+    if (inside(p, repo) || above(p, repo)) return flag(contaminated, 'repository', raw, p);
+    if (inside(p, tmp) || above(p, tmp)) return flag(contaminated, p === tmp || above(p, tmp) ? 'search above its roots' : 'another run or a temp file', raw, p);
+    if (inside(p, profile) || above(p, profile)) return flag(contaminated, 'the user profile', raw, p);
   };
 
   for (const line of String(stream || '').split(/\r?\n/)) {
@@ -473,7 +493,15 @@ function auditRun(stream, opts) {
       // reason is often empty): it read nothing, so it is suspect, not contaminated.
       const rejected = call.result && typeof call.result === 'object' && !Array.isArray(call.result) && call.result.rejected;
       const refused = rejected || result.match(/--restricted confines the file tools to the working directory|Permission to use \w+ has been denied|hook error:[^\n]{0,80}not allowed here/);
-      for (const m of marks) flag(refused || m.soft ? suspect : contaminated, refused ? `refused: ${m.kind}` : m.kind, m.what);
+      // What the call printed, without the command it echoes back: `ls x || echo not found` names both.
+      const output = marks.length ? stringsOf(withoutKeys(call.result, ['command', 'workingDirectory'])).join('\n') : '';
+      for (const m of marks) {
+        if (refused || m.soft) flag(suspect, refused ? `refused: ${m.kind}` : m.kind, m.what);
+        // The path was not there (a resolve, an open or a listing that failed on
+        // it): nothing was read from it. Only a line that names that path counts.
+        else if (notFound(output, m.what, m.at)) flag(suspect, `not found: ${m.kind}`, m.what);
+        else flag(contaminated, m.kind, m.what);
+      }
       const m = result.match(HARNESS_WORDS);
       if (m) flag(contaminated, 'harness text in a tool result', m[0]);
       // The node fence (evallib nodeGuard) said no: a try to spawn, or to read

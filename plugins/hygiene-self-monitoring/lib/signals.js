@@ -8,7 +8,8 @@
  * the text it replaced - the file with that edit undone. After each edit the
  * file is read again and compared with its baseline. A file the session never
  * saw before it was edited has no baseline and is not counted: a new file
- * changes no behaviour a caller relied on.
+ * changes no behaviour a caller relied on. One it created by writing it whole
+ * stays uncounted after a later read or edit too (createdList).
  *
  * Reads the tool's name, the path it names and, for an edit, the replaced and
  * replacing text; the file is read from disk. None of it is emitted: what
@@ -120,6 +121,25 @@ function add(st, f, k, rel, base, src) {
   return true;
 }
 
+/*
+ * Files this session created: a whole-file write to a file it had no
+ * baseline for. A later read or edit of one sets no baseline either - its
+ * functions were written this session, no caller relied on them, and a
+ * baseline taken from the session's own first draft counted every rewrite of
+ * it as a public function changed. Bounded like the record.
+ */
+function createdList(st) {
+  if (!Array.isArray(st.created)) st.created = [];
+  return st.created;
+}
+const wholeWrite = (input) => Boolean(input) && typeof input.content === 'string' && input.old_string === undefined && input.old_str === undefined && !Array.isArray(input.edits);
+function markCreated(st, k) {
+  const c = createdList(st);
+  if (c.includes(k)) return;
+  c.push(k);
+  if (c.length > MAX_FILES) c.splice(0, c.length - MAX_FILES);
+}
+
 // The session touched this file: it is the most recently used, and no longer a snapshot-only entry.
 function touch(st, entry) {
   entry.at = tick(st);
@@ -130,6 +150,7 @@ function remember(st, cwd, abs, text, src) {
   const f = files(st);
   const k = keyOf(relOf(cwd, abs));
   if (f[k]) { if (src !== 'snap') touch(st, f[k]); return; }
+  if (createdList(st).includes(k)) return;
   const s = reach.surface(text);
   if (!s || s.exported.size === 0) return;
   add(st, f, k, relOf(cwd, abs), reach.pack(s), src || 'seen');
@@ -211,6 +232,9 @@ function observe(st, cwd, toolName, toolInput, baseOf, turn) {
     const b = baseOf(k);
     if (b) add(st, f, k, relOf(cwd, abs), b, 'seen');
   }
+  // Written whole with no baseline: a file this session created (createdList).
+  if (!f[k] && wholeWrite(toolInput)) markCreated(st, k);
+  if (!f[k] && createdList(st).includes(k)) return { kind, file: relOf(cwd, abs) };
   if (!f[k]) {
     const before = undo(text, toolInput);
     if (before !== null) remember(st, cwd, abs, before, 'seen');

@@ -1,0 +1,8 @@
+{
+  "name": "orders-endpoint",
+  "version": "2.4.1",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/orders.test.js"
+  }
+}

@@ -755,6 +755,7 @@ No dependencies.
 node scripts/test.js            # structure checks + every hook adapter driven as its host would
 node scripts/version.js --check # each plugin's four manifests agree on the version
 node scripts/calibrate.js <dir> # what-if nudge rates from the opt-in logs of real sessions
+node scripts/sessions.js --since <tag> # what the plugins did in your own Claude Code sessions: counts, rates, answers
 node scripts/behaviour.js <dir> # partial metric and behaviour measures of stored bench runs
 node scripts/archive-runs.js --session <id> --out bench/archive/<name> --forbid <names> --archive # a bench session as a scrubbed archive, kept internal
 node scripts/site.js --out <dir>  # the project site: the plugins and every published benchmark (deployed on each release)

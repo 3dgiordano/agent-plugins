@@ -36,6 +36,10 @@ const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|tiff?|ico|avif|svg)$/i;
 // conversion to a raster image the agent then views.
 const SVG_EXT = /\.svg$/i;
 const LEDGER_RE = /(?:^|\/)\.agent\/progress(?:-[^/]+)?\.md$/;
+// The host's own notes about the work, like the ledger: the agent's memory
+// files, its plan files, and the session's scratchpad (Claude Code). What is
+// written there is not a result the request asked for.
+const NOTES_RE = /\/\.claude\/projects\/[^/]+\/memory\/|\/\.claude\/plans\/|\/claude\/[^/]+\/[^/]+\/scratchpad\//;
 const MAX_PENDING = 64;
 const MAX_SEEN = 500;
 const MAX_COUNT = 2000;
@@ -110,9 +114,10 @@ function observe(st, toolName, toolInput, now) {
 
   if (kind === 'edit') {
     const f = norm(filePathOf(toolInput));
-    // The cross-session ledger and its detail files (progress-self-monitoring)
-    // are notes about the work, not a result the request asked for.
-    if (LEDGER_RE.test(f)) return kind;
+    // The cross-session ledger and its detail files (progress-self-monitoring),
+    // and the host's own notes (NOTES_RE), are notes about the work, not a
+    // result the request asked for.
+    if (LEDGER_RE.test(f) || NOTES_RE.test(f)) return kind;
     st.edits = (st.edits || 0) + 1;
     clear((k) => same(k, f));
     if (Object.keys(pending).length < MAX_PENDING) pending[f] = mediumOf(f);

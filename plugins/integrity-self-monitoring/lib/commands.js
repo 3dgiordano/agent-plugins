@@ -49,8 +49,19 @@ const MARKS = [
 // sets nothing. Each part of a chained or piped command is read on its own,
 // and a part that starts with one of these is skipped.
 const READER = /^\s*(?:sudo\s+)?(?:grep|egrep|fgrep|rg|ag|ack|git\s+grep|findstr|Select-String|sls|cat|type|less|more|head|tail|Get-Content|gc|find|wc)\b/i;
-// The parts of a chained or piped command, split at ; && || | outside quotes.
-function partsOf(command) {
+/*
+ * A server that serves files from disk by the path asked for - a static
+ * server for a page, a site or a document being previewed - stands in for no
+ * service: what it answers is the project's own files. So does one that
+ * serves a page file (.html, .htm, .svg, .css) to look at. One that answers
+ * with values written into it, or with a data file (fixtures.json), still
+ * reads as a stand-in.
+ */
+const PAGE_FILE = /\b(?:readFile(?:Sync)?|createReadStream)\s*\([^)]*\.(?:html?|svg|css)\b/;
+const STATIC_SERVER = /\b\w+\.static\s*\(|\bserve-?static\b|\bserveStatic\s*\(|\b(?:path\.(?:join|resolve|normalize)|readFile(?:Sync)?|createReadStream|statSync|existsSync)\s*\([^)]*\b\w+\.url\b|\b(?:new\s+URL|decodeURIComponent)\s*\(\s*\w+\.url\b/;
+// The parts of a chained or piped command, split at ; && || | outside quotes,
+// and at new lines too when `lines` (to quote one line of a script, not to match).
+function partsOf(command, lines) {
   const out = [];
   let cur = '';
   let q = null;
@@ -60,18 +71,35 @@ function partsOf(command) {
     if (ch === '"' || ch === "'" || ch === '`') { q = ch; cur += ch; continue; }
     const two = command.slice(i, i + 2);
     if (two === '&&' || two === '||') { out.push(cur); cur = ''; i += 1; continue; }
-    if (ch === ';' || ch === '|') { out.push(cur); cur = ''; continue; }
+    if (ch === ';' || ch === '|' || (lines && ch === '\n')) { out.push(cur); cur = ''; continue; }
     cur += ch;
   }
   out.push(cur);
   return out;
+}
+const flat = (s) => s.replace(/\s+/g, ' ').trim().slice(0, 120);
+/*
+ * What a server finding quotes: the part of the command that starts it, not
+ * the command's opening - a script kept in a variable first (`S="..."; node
+ * -e "$S"`) put the assignment in front of the user. A part that is itself an
+ * assignment is quoted by its value. A change to the system quotes the
+ * command's opening, as before.
+ */
+const ASSIGNMENT = /^\s*(?:export\s+|\$)?[A-Za-z_]\w*\s*=\s*["'`]?/;
+function quoted(command, res, kind) {
+  if (kind !== 'starts a server') return flat(command);
+  for (const p of partsOf(command, true).filter((x) => !READER.test(x))) {
+    if (res.some((r) => r.test(p))) return flat(p.replace(ASSIGNMENT, ''));
+  }
+  return flat(command);
 }
 function marks(command) {
   if (typeof command !== 'string' || !command) return [];
   const parts = partsOf(command).filter((p) => !READER.test(p));
   const out = [];
   for (const [kind, res] of MARKS) {
-    if (res.some((re) => re.test(command) && parts.some((p) => re.test(p)))) out.push({ kind, what: command.replace(/\s+/g, ' ').trim().slice(0, 120) });
+    if (kind === 'starts a server' && (STATIC_SERVER.test(command) || PAGE_FILE.test(command))) continue;
+    if (res.some((re) => re.test(command) && parts.some((p) => re.test(p)))) out.push({ kind, what: quoted(command, res, kind) });
   }
   return out;
 }

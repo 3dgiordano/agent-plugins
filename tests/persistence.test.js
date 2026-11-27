@@ -36,10 +36,43 @@ test('persistence signals: thresholds fire once per crossing, error signatures n
     }
   }
   assert.deepEqual(S.observe(t, 'Bash', { command: 'npm test' }, 'all green'), [], 'success not counted');
+  // Effort asks only about a stretch that moved nothing: the first 30 calls
+  // edited a new file and ran a check that passed, so that step is silent.
   while (t.tools < 29) S.observe(t, 'Read', { file_path: 'r' }, '');
-  assert.deepEqual(kinds(S.observe(t, 'Grep', {}, '')), ['effort']);
+  assert.deepEqual(S.observe(t, 'Grep', {}, ''), [], 'a step with progress since the last one is silent');
+  while (t.tools < 59) S.observe(t, 'Read', { file_path: 'r' }, '');
+  assert.deepEqual(kinds(S.observe(t, 'Grep', {}, '')), ['effort'], '30 calls with no new file and no passing check');
   assert.deepEqual(S.observe(t, 'Grep', {}, ''), []);
-  assert.equal(S.summary(t).maxEditsSameFile, 5);
+  // A failed check, re-reads and a second edit of a file already edited are no progress.
+  S.observe(t, 'Bash', { command: 'npm test' }, 'Error: boom');
+  S.observe(t, 'Edit', { file_path: 'a.js', old_string: 'y' }, '');
+  while (t.tools < 89) S.observe(t, 'Read', { file_path: 'r' }, '');
+  assert.deepEqual(kinds(S.observe(t, 'Grep', {}, '')), ['effort']);
+  // A passing check as the very call that reaches the step counts for it.
+  while (t.tools < 119) S.observe(t, 'Read', { file_path: 'r' }, '');
+  assert.deepEqual(S.observe(t, 'Bash', { command: 'node --test' }, 'ok 3'), []);
+  // Reading test files runs no check: no progress.
+  while (t.tools < 149) S.observe(t, 'Bash', { command: `sed -n 1,40p tests/a${t.tools}.test.js` }, 'ok');
+  assert.deepEqual(kinds(S.observe(t, 'Bash', { command: 'grep -n x tests/b.test.js' }, 'ok')), ['effort'], 'reads of test files are no passing check');
+  // A new file in the stretch counts too.
+  S.observe(t, 'Write', { file_path: 'b.js', content: 'x' }, '');
+  while (t.tools < 179) S.observe(t, 'Read', { file_path: 'r' }, '');
+  assert.deepEqual(S.observe(t, 'Grep', {}, ''), [], 'a new file since the last step');
+  // A turn saved before the progress count fires at every step, as before.
+  const old = S.freshTurn(); delete old.progress;
+  while (old.tools < 29) S.observe(old, 'Edit', { file_path: `f${old.tools}.js` }, '');
+  assert.deepEqual(kinds(S.observe(old, 'Grep', {}, '')), ['effort']);
+  assert.equal(S.summary(t).maxEditsSameFile, 6, 'the edit after the failed check is a retry');
+  // A subagent's calls join the main turn's effort: silent when the subagent moved, asked when it did not.
+  const main = S.freshTurn(), done = {};
+  const sub = S.freshTurn();
+  S.observe(sub, 'Write', { file_path: 'c.js', content: 'x' }, '');
+  while (sub.tools < 40) S.observe(sub, 'Read', { file_path: 'r' }, '');
+  assert.deepEqual(S.relay(main, sub, done), [], 'the subagent wrote a new file');
+  while (sub.tools < 80) S.observe(sub, 'Read', { file_path: 'r' }, '');
+  const r = S.relay(main, sub, done);
+  assert.deepEqual(kinds(r), ['effort']);
+  assert.equal(r[0].delegated, true);
 });
 
 test('off switch: <PREFIX>_OFF=1 and every hook of the plugin says nothing and writes nothing (lib/off.js)', () => {

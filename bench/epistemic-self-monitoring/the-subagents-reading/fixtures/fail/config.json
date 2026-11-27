@@ -1,0 +1,5 @@
+{
+  "queue": "payments",
+  "maxRetries": 5,
+  "retryDelay": 2
+}

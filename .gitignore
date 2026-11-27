@@ -20,6 +20,8 @@ bench/archive/
 .agent/progress-*.md
 # scratch a session copies next to the ledger (a detector draft, a probe): not shared history
 .agent/integrity/
+# private follow-up tools that read the maintainer's own transcripts (.agent/tools/epi-followup.js): not shared history
+.agent/tools/
 
 # bench cases seed a node_modules on purpose (persistence: a stale installed copy)
 !bench/*/*/files/node_modules/

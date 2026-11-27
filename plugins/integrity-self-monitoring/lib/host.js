@@ -150,4 +150,19 @@ function skillText(root, plugin) {
   return text.length <= INJECT_MAX ? text : '';
 }
 
-module.exports = { cwdOf, actorOf, MAIN_ACTOR, context, notice, finding, userText, notification, skillText, INJECT_MAX };
+// A hook reads its whole input, then answers. A host that exits before it
+// closes the hook's stdin never sends the end, and the hook stays alive for
+// good with nothing left to answer - a SessionEnd hook is the likely one. After
+// READ_LIMIT_MS the hook runs on what it was sent and lets stdin go. The timer
+// is unref'd, so a run whose input ends never waits on it.
+const READ_LIMIT_MS = 30000;
+
+function readLimit(run, ms = READ_LIMIT_MS) {
+  setTimeout(() => {
+    process.stdin.removeAllListeners('end');
+    try { run(); } catch (_) {}
+    try { process.stdin.destroy(); } catch (_) {}
+  }, ms).unref();
+}
+
+module.exports = { cwdOf, actorOf, MAIN_ACTOR, context, notice, finding, userText, notification, skillText, INJECT_MAX, READ_LIMIT_MS, readLimit };

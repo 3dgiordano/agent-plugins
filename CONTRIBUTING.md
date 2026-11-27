@@ -181,6 +181,55 @@ corpus lines before any pattern changes:
    already returned, and that is a closure, not a loss.
 7. **Record** the numbers in `CHANGELOG.md`.
 
+### Learning from your own sessions
+
+The bench and the evals show whether a plugin can change an outcome. Your
+daily sessions show something else: what fires in real work, how often, what
+the agent did next, and what goes wrong that no plugin watches. Claude Code
+keeps every session as a transcript (`~/.claude/projects/<project>/`), with
+each hook message, the event it came on, the line shown to you, and the text
+the agent wrote after it. So no opt-in log is needed to start. Run it on a
+window of time, usually since the last release:
+
+1. **Count.** `node scripts/sessions.js --since <tag or date>` prints, per
+   plugin: the skill text sent at session start, the standing reminders, the
+   findings, the share of prompts each plugin sent a finding on (a nudge is a
+   signal only while it stays rare; `calibrate.js` aims at 5-15 %), the lines
+   shown to you, and how long the hooks that wrote output took. It then lists
+   each finding's wording, with numbers, paths and quoted text masked, and how
+   often an answer followed before your next prompt. The answer is the
+   plugin's block, a ledger edit for progress, or opening a file the message
+   named. This output carries no project name, path or text and can be
+   shared. `--sessions` adds session ids and `--json` adds per-turn detail;
+   keep both to yourself.
+2. **Read samples.** Take the wordings with the most volume and the fewest
+   answers. For each, read about eight occurrences in the transcripts: the
+   message, the tool call before it, and what the agent did next. Give each
+   one a verdict. *Helped*: the agent changed course. *False alarm*: the
+   trigger read something that was not there. *Ignored*: the trigger was
+   right and nothing changed. *Wallpaper*: right, but too frequent to be read.
+   A low answer rate is not a verdict on its own. Some messages ask for no
+   block, and an agent can act on a message without writing one.
+3. **Look for what no plugin covers.** Read your own prompts from the same
+   window. Look for corrections, the same request made again, things you
+   found yourself after the agent said it was done, and questions about the
+   state of the work. Group them by the failure behind them. For each group,
+   name the plugin whose job it is, or write that none covers it.
+4. **Decide per class, not per case.** A false alarm that recurs and that
+   the words can tell apart goes through "Improving a detector from real
+   closes" above. A volume problem is a threshold; set the plugin's `*_LOG`
+   variable, work for a while, and use `calibrate.js` for the what-if rates. A
+   recurring failure that no plugin covers is a proposal for a plugin or a
+   change. "What belongs here" says what fits.
+5. **Send back** the `sessions.js` table, and for each finding: the plugin,
+   the wording, the counts, your verdict, and one paraphrased example. Use
+   the *False alarm or missed reminder* issue form, or a pull request.
+
+Transcripts hold your work and your clients' work. Read them on your own
+machine. An agent can do the first pass of steps 2 and 3 in your own
+session, but do not hand transcripts to another service. Everything you send
+follows "Private material" below.
+
 ## Checking that a change still works
 
 Five layers, cheapest first. The first four are deterministic, take seconds and

@@ -18,37 +18,33 @@ description: "Structured-handoff discipline for the final message of a turn. An 
 - A fact you lack is not a block: it goes in as an assumption. `blocked` is
   a limit that stops the output itself - a refused write, no credential, a
   file the request names not there.
-- End with one action for the reader.
+- End with one action for the reader; nothing asked now is `Next: nothing
+  for this request`.
+- What waits on the reader beyond this turn - decisions returned to them in
+  `.agent/progress.md`, the plan, a tracker - goes in Your part.
 - In the reply, write the `[HANDOFF]` block: Status, Situation, Options with
-  Default, Next. A question answered, with nothing done or left to decide,
+  Default, Your part, Next. A question answered, with nothing done or left to decide,
   takes none.
 
 **Purpose:** Make sure that when a turn ends, the reader can act on the
 message — see where the work stands, see what has to be decided, see what to
 do next — without reading your trace.
 
-**Key idea:** you have the whole trace; the reader has the message. The paths
-you read, the commands you ran, the names of the things that failed are
-transparent to you because you just saw them, and opaque to a reader who did
-not. The close is sampled from that context, in its register, with the same
-fluency as everything else: a narrative of what you did, in your terms, ending
-where the work ended rather than where the reader has to pick it up. The
-literature names the mechanism — the **curse of knowledge** and the expert
-blind spot, the **illusion of transparency**, **writer-based prose** — and it
-names the remedy, which is not "explain better". It is a fixed handoff format
-with the recommendation as a mandatory field: nursing and aviation use
-**SBAR** (Situation, Background, Assessment, Recommendation), medicine uses
-**I-PASS** (Illness severity, Patient summary, Action list, Situation
-awareness, Synthesis by receiver). Both exist because free-form handoff by
-someone who knows the state failed in exactly this way. The `[HANDOFF]` block
-is that format for an agent's turn:
+**Key idea:** you have the whole trace; the reader has the message. What you
+read and ran is transparent to you and opaque to them, and the close comes out
+in that register, ending where the work ended rather than where the reader
+picks it up — the **curse of knowledge**, the **illusion of transparency**.
+The remedy is not "explain better": it is a fixed format with the
+recommendation as a mandatory field, as **SBAR** and **I-PASS** are for
+clinical handoffs, made because free-form handoff failed in exactly this way.
+The `[HANDOFF]` block is that format for an agent's turn:
 
 | SBAR | I-PASS | `[HANDOFF]` |
 |------|--------|-------------|
 | Situation | Illness severity | `Status` — one word the reader triages on |
 | Background | Patient summary | `Situation` — what the reader has now, in their terms; the trace-register detail goes *below* the block |
 | Assessment | Situation awareness / contingency | `Options` with a default, or `Blocked-by` |
-| Recommendation | Action list | `Next` — the one action asked of the reader |
+| Recommendation | Action list | `Next` — the one action asked now; `Your part` — what waits on the reader beyond it |
 
 ## When to Activate
 
@@ -56,14 +52,10 @@ is that format for an agent's turn:
 - Something in the turn is the owner's to decide: two non-equivalent options,
   a choice of scope, an ambiguity you resolved by assumption, a risk you did
   not take.
-- The close is an **offer**: the assessment is handed to the reader as a
-  favour. In English that often looks like "let me know", "if you want",
-  "would you like me to", "should I", "up to you".
-- The close is a **fork**: two non-equivalent paths are named without options,
-  consequences and a default. In English: "it depends on", "alternatively",
-  "two options".
-- The close is a **question to the reader** — a `?` in the last lines, in any
-  language.
+- The close is an **offer** ("let me know", "if you want", "should I"), a
+  **fork** named without options and a default ("it depends on",
+  "alternatively"), or a **question to the reader** — a `?` in the last
+  lines, in any language.
 - The coverage-self-monitoring ledger has a `returned` part.
 - A companion hook reports that the turn is closing, or that your previous
   close named a decision without formulating it.
@@ -77,76 +69,81 @@ is that format for an agent's turn:
    "basically works" are not statuses; they are `needs-decision` or
    `blocked` with the reason not yet written.
 
-   Neither is what you *did* a status. "Reviewed", "Analysed", "Investigated"
-   name the activity; the reader triages on what they must do. An assessment
-   that hands back a choice is `needs-decision`; one that asks nothing of the
-   reader is `done`. On a review turn the pull is to write
-   `Status: Reviewed; <the finding>` above `Options` and `Next` that are
-   already right. The finding goes in `Situation`; `Status` stays the triage
-   word - one of four, so the reader never reads it twice.
+   Neither is what you *did* a status ("Reviewed", "Analysed"): an
+   assessment that hands back a choice is `needs-decision`, one that asks
+   nothing is `done`, and the finding goes in `Situation`.
 
 2. **The situation, in the reader's terms.** One sentence: what the reader has
    now that they did not have before. Test each word — would it mean
    anything to someone who did not see the tool calls? A path, a function
    name, a flag, an error code is trace register; *"the login form now
    rejects an empty password, and the test for it is green"* is reader
-   register. The trace-register detail goes after the block, for the reader
-   who wants it.
+   register. The trace-register detail goes after the block.
 
 3. **A fork is written as a decision, not offered as a favour.** An offer
-   hands the assessment to the reader — in English, *"I can also add retries
-   if you'd like"*; the act is the same in any language. A decision has the
-   options, non-equivalent, each with its consequence **on its own line**; a
-   default on its own line; and why the default. If you cannot name a
+   (*"I can also add retries if you'd like"*, in any language) hands the
+   assessment to the reader. A decision has the options, non-equivalent,
+   each with its consequence **on its own line**; a default on its own line;
+   and why the default. If you cannot name a
    default, the assessment is not finished: finish it, then write. If the
    options are equivalent there is no decision — pick one and say so.
 
-4. **Ask for one action.** `Next` is one thing the reader does: answer A or
-   B, run this command, review this file, nothing. Not an open-ended ask (in
-   English, "let me know your thoughts"). When the status is `done` and
-   nothing is asked, write `Next: nothing` — the explicit nothing is what
-   tells the reader the turn is closed and they are not waiting for anything.
-   When waiting, Next is `nothing until <it> ends`, never a bare `nothing`,
-   which reads as finished. Your plan goes in `Waiting-on`.
+4. **Ask for one action.** `Next` is one thing the reader does now: answer A
+   or B, run this command, review this file. Not an open-ended ask (in
+   English, "let me know your thoughts"). When nothing is asked, write
+   `Next: nothing for this request` — the explicit nothing tells the reader
+   the turn is closed, its scope what closed. When waiting, Next is
+   `nothing until <it> ends`, never a nothing without until, which reads as
+   finished. Your plan goes in `Waiting-on`.
 
-5. **Blocked means the output cannot be made.** `blocked` carries the
-   observed limit that stops the output asked for being made or delivered,
-   and the tool that showed it. A decision under an unknown is still a
-   decision, and the request is a source: a fact nobody gave you, or something
-   you looked for and did not find, goes in as a named assumption with the
-   Default for if it stays unknown. Permission to stop is not a limit. A
-   `blocked` with no such limit is a `needs-decision`, or a
-   termination-self-monitoring case — test the reason there. A run still
-   going stops nothing: that is `waiting`.
+5. **What waits beyond this turn is the reader's part.** `Status` and `Next`
+   are this turn's. Before the close, look where the work is kept:
+   `.agent/progress.md` (its `returned` items are the reader's decisions,
+   `blocked` ones wait on a limit, its `Next` is the next session's), the plan
+   the request points at, a tracker the context names. What waits on the
+   reader there goes in `Your part`: the record, how many, the first —
+   pointed at, not copied; what is open there but not theirs, as a count.
+   Unchanged since your last close: `<record> - unchanged`. Old decisions do
+   not make this turn `needs-decision`. "Your" is the reader: in a subagent,
+   the agent that started you — the ledger is not yours to report.
 
-6. **The block is the close, not an appendix.** Put it where the reader will
+6. **Blocked means the output cannot be made.** `blocked` carries the
+   observed limit that stops the output asked for, and the tool that showed
+   it. A fact nobody gave you, or something you looked for and did not find,
+   goes in as a named assumption with the Default for if it stays unknown.
+   Permission to stop is not a limit: with no such limit it is
+   `needs-decision`, or a termination-self-monitoring case. A run still going
+   stops nothing: that is `waiting`.
+
+7. **The block is the close, not an appendix.** Put it where the reader will
    read it: at the end, after the detail, or first when the message is long.
    Everything outside it may be trace register; nothing inside it may.
 
 ## Handoff failure signatures
 
 - **The process narrative** — *"I read X, changed Y, ran Z, it passed"*: a
-  log, not a handoff; where the reader stands is left for them to infer.
+  log; where the reader stands is left to infer.
 - **The offer instead of the decision** — *"I can also add retries if you'd
   like"*: the assessment has been handed to the reader.
-- **The trailing question** — a message that ends on *"does that look
-  right?"* or *"which do you prefer?"* with no options and no default.
+- **The trailing question** — *"which do you prefer?"* at the end, with no
+  options and no default.
 - **The buried fork** — the decision sits in paragraph three, in a
   subordinate clause: *"…which assumes the API is idempotent"*.
 - **Done except** — *"done, except the migration still needs…"*: that is
   `needs-decision` or `blocked` with the reason not yet written.
-- **The identifier close** — *"Fixed in `resolveConfig`, see
-  `lib/config.js:88`"* with no line about what changed for the reader.
+- **The identifier close** — *"Fixed in `resolveConfig`"* with no line about
+  what changed for the reader.
 - **The absent nothing** — done, no ask, no line saying so: the reader waits
   for something that is not coming.
+- **The hidden queue** — done, `Next: nothing`, while decisions wait on the
+  reader in the ledger: the close reads as nothing left.
 
 ## Integration
 
 Write the block at the close of the turn, **as a markdown list in the
-message, not inside a fenced code block**. Fences do not wrap; a long
-`Options` line becomes a horizontal scroll. Block field names stay in
-English (hooks parse them); `Situation`, `Options` and `Next` are in the
-language of the turn.
+message, not inside a fenced code block**. Fences do not wrap. Block field
+names stay in English (hooks parse them); `Situation`, `Options`, `Your part`
+and `Next` are in the language of the turn.
 
 **Write the block. Do not announce writing it.** No "I loaded this skill", no
 "per the protocol", no note that a format was followed — the reader wants the
@@ -164,16 +161,20 @@ block whose marker is missing is not a block.
 - Default: A, because <why>   *(needs-decision)*
 - Waiting-on: <what is still out, its id, what you do with its result>   *(waiting)*
 - Blocked-by: <the observed limit that stops the output, and the tool that showed it>   *(blocked)*
-- Next: <the one action asked of the reader, or: nothing (until <it> ends, if waiting)>
+- Your part: <record> - <what waits on the reader there: how many, the first>   *(when something does)*
+- Next: <the one action asked of the reader now, or: nothing for this request (until <it> ends, if waiting)>
 
 Rules the hooks check:
 - `Status` is one of the four.
 - `needs-decision` **requires** `Options` with at least two alternatives
   (a list under `Options`, not a `|`-separated line) and a `Default` (own
   line, or trailing on `Options`).
-- `blocked` **requires** `Blocked-by`; `waiting` **requires** `Waiting-on`.
+- `blocked` **requires** `Blocked-by`; `waiting` **requires** `Waiting-on`,
+  and a Next that is only a nothing names until when.
 - `Situation` and `Next` are required; a template placeholder counts as
   empty.
+- No `Your part` while `.agent/progress.md` holds items returned to the
+  reader is the finding (once per ledger version).
 - No blank line inside the block — the scanner stops at the first one.
 - The act — an offer, a fork, a question to the reader, or a `returned` part
   in a `[COVERAGE CHECK]` — with no `[HANDOFF]` block is the finding.

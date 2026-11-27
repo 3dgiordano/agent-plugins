@@ -72,7 +72,7 @@ The two plugins are the two directions of one axis.
 
 | Layer | Claude Code | Cursor |
 |-------|-------------|--------|
-| **Load** the discipline | `UserPromptSubmit`: first turn, then every 10th; carries the retrospective | `sessionStart` → `additional_context` |
+| **Load** the discipline | `UserPromptSubmit`: first turn, and after a compaction (no longer every 10th from 0.6.0); carries the retrospective | `sessionStart` → `additional_context` |
 | **Stop** — scan the final message for trigger phrases and `[TERMINATION CHECK]` blocks | `Stop` reads `last_assistant_message` | `afterAgentResponse` scans `text`, `stop` acts on it |
 
 The scanner (`lib/lexicon.js`) is first-person anchored — "I'm running out of

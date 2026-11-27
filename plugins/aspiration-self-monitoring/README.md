@@ -99,7 +99,7 @@ And one where it stays quiet: "What does Herbert Simon mean by an aspiration lev
 - **No way to review here.** No display, no renderer, no way to play the audio, a service out of reach: write `Remainder: blocked` and name the limit in `Reviewed`. The edited files are not judged then.
 - **A run that reviewed nothing.** Any run counts as reviewing every edited code file, and any render every edited file. That errs toward silence; `Reviewed` is where the agent says which run was the review.
 - **An edit through the shell.** `sed -i` or a heredoc counts as a run, not an edit. That errs toward silence too.
-- **The ledger is not a result.** From 0.3.0, an edit of `.agent/progress.md` or one of its `.agent/progress-<topic>.md` detail files (progress-self-monitoring's notes about the work) is not counted: nobody asked for it as the work's result.
+- **The ledger is not a result.** From 0.3.0, an edit of `.agent/progress.md` or one of its `.agent/progress-<topic>.md` detail files (progress-self-monitoring's notes about the work) is not counted: nobody asked for it as the work's result. From 0.5.0 the same holds for the host's own notes on Claude Code: the agent's memory files (`~/.claude/projects/<project>/memory/`), its plan files (`~/.claude/plans/`) and the session's scratchpad. A project folder that happens to be called `memory` or `scratchpad` is still the project's.
 - **A claim that was not a close.** The scanner reads the start of a sentence; a claim-shaped description still fires. It is one line, not a block of the turn.
 
 ## What it does on your machine

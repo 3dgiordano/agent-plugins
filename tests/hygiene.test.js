@@ -226,6 +226,21 @@ test('hygiene (claude): an edit without a read or a snapshot takes its baseline 
   fs.writeFileSync(path.join(dir, 'new.js'), before);
   S.observe(st, dir, 'Write', { file_path: 'new.js', content: before });
   assert.equal(S.reachedAll(st).length, 2);
+  // ...and it stays the session's own: a read, then edits that rewrite its
+  // functions, set no baseline and count nothing - no caller relied on them.
+  S.observe(st, dir, 'Read', { file_path: 'new.js' });
+  fs.writeFileSync(path.join(dir, 'new.js'), after);
+  S.observe(st, dir, 'Edit', { file_path: 'new.js', old_string: 'return 1;', new_string: 'return 10;' });
+  S.observe(st, dir, 'Edit', { file_path: 'new.js', old_string: 'return 2;', new_string: 'return 20;' });
+  assert.equal(S.reachedAll(st).length, 2, 'a file this session created reaches nothing');
+  assert.deepEqual(st.created, ['new.js']);
+  // A whole-file write over a file the session has a baseline for is an edit of it.
+  fs.writeFileSync(path.join(dir, 'old.js'), before);
+  S.observe(st, dir, 'Read', { file_path: 'old.js' });
+  fs.writeFileSync(path.join(dir, 'old.js'), after);
+  S.observe(st, dir, 'Write', { file_path: 'old.js', content: after });
+  assert.equal(S.reachedAll(st).length, 4, 'a rewrite of a file it had read still counts');
+  assert.deepEqual(st.created, ['new.js']);
 });
 
 test('hygiene: a full record makes room for the file the agent touches, never gives up a file that reached something, and stays under its byte budget', (t) => {

@@ -12,12 +12,12 @@
  */
 'use strict';
 // HANDMON_OFF=1: this plugin is off (lib/off.js).
-if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); return; }
+if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume(); require('../lib/host.js').readLimit(() => {}); return; }
 
 const { logEvent, strict } = require('../lib/log.js');
 const state = require('../lib/state.js');
 const signals = require('../lib/signals.js');
-const { scan, stopOnNothing } = require('../lib/handoff.js');
+const { scan, stopOnNothing, checkLedger } = require('../lib/handoff.js');
 const msg = require('../lib/messages.js');
 const { cwdOf } = require('../lib/host.js');
 
@@ -34,6 +34,8 @@ function main(raw) {
   const onNothing = stopOnNothing(res, data.text, st.turn && st.turn.fired);
   if (onNothing) res.violations.push(onNothing === 'blocked' ? msg.blockedOnNothing() : msg.askedOnNothing());
   st.pendingBlock = Boolean(onNothing); // blocks once in either mode (cursor/hand-stop-cursor.js)
+  // Decisions returned to the reader in the project's ledger and no Your part (hooks/hand-stop.js).
+  checkLedger(res, st, cwdOf(data));
   st.turns = (st.turns || 0) + 1;
   logEvent(cwdOf(data), Object.assign({
     event: 'stop', host: 'cursor', conversation: cid, turn: st.turns, hits: res.hits, blocks: res.blocks,
@@ -50,3 +52,4 @@ process.stdin.setEncoding('utf8');
 process.stdin.on('data', (c) => { buf += c; });
 process.stdin.on('end', () => { try { main(buf); } catch (_) {} });
 process.stdin.on('error', () => {});
+require('../lib/host.js').readLimit(() => main(buf));

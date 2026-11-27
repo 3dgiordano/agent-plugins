@@ -1,6 +1,6 @@
 ---
 name: epistemic-self-monitoring
-description: "Observation-vs-conjecture discipline for diagnosis and closure. Every claim carries its evidence and a named falsifier; only a verified claim may become a fact, a defect entry or a closure. Triggers - debugging, root cause, diagnose, investigate, why does this happen, regression, metric moved, flaky test, 'this is the cause', 'this is a defect', closing an issue, declaring done, verify, confirm."
+description: "Observation-vs-conjecture discipline for diagnosis and closure. Every claim carries its evidence and a named falsifier; only a verified claim may become a fact, a defect entry or a closure. Triggers - debugging, root cause, diagnose, investigate, why does this happen, regression, metric moved, flaky test, 'this is the cause', 'this is a defect', closing an issue, declaring done, verify, confirm, a recommendation from a measured rate, a count from my own script, a subagent's report."
 ---
 
 # Epistemic Self-Monitoring Skill
@@ -37,6 +37,17 @@ before you test it.
   A", "the number is wrong").
 - Whenever your first explanation feels obvious. That is exactly when it needs
   a falsifier.
+- Before a **decision or recommendation that rests on a figure** you measured -
+  a rate, a share, "N of M". The figure's scope is the sample it came from
+  (which host, which model, whose sessions, which period); the decision's is
+  the one it is for. A decision for a wider sample than the one measured is a
+  conjecture. The rule that turns the figure into the decision ("that is low",
+  "that justifies it") is its falsifier: write it before you look, not after.
+- When a **count comes from a script you wrote**. It is an observation of the
+  script until one case was traced by hand against the raw data.
+- When a **subagent's report** comes back. Its claims are its reading of the
+  sources it names; to you they are conjectures until you open what they cite.
+  What you pass on unchecked, say is the subagent's.
 
 ## Core Protocol
 
@@ -69,6 +80,8 @@ before you test it.
    - the scope or the denominator is not what you assume;
    - the docs already explain it;
    - the code path is not the one you read;
+   - what ran is not what you changed: a process, a server, a build or an
+     installed copy from before your change, or a cache;
    - it is noise.
 
    Then run the **cheapest** test that discriminates between your conjecture
@@ -108,8 +121,8 @@ before you test it.
 
 ## Integration — the closure block
 
-Whenever you record a fact, a defect, a root cause, or a closure, write it as a
-closure block — a markdown list in the message, **not inside a fenced code
+Whenever you record a fact, a defect, a root cause, a closure, or a decision
+that rests on figures, write it as a closure block — a markdown list in the message, **not inside a fenced code
 block**. Fences do not wrap. No blank line inside the block (the scanner
 stops at the first one). Companion hooks in this plugin read it; on hosts
 without hooks it is still the artifact that makes your epistemic state
@@ -139,6 +152,12 @@ Rules the hooks check:
 - A conjecture may stay a conjecture — that is honest. What is not allowed is
   writing "the cause is X" or "fixed" with no block, or a `verified` with no
   `Verified by`.
+- A `[HANDOFF]` that asks for a decision (`needs-decision`) with a figure in
+  its own lines, and no closure block in the message: the next prompt asks
+  for the block, with the Scope and the Falsifier of the claim the decision
+  rests on.
+- When a subagent's report comes back, a one-line reminder of what it is to
+  you arrives with it.
 
 Inline tags (`[observed]`, `[conjecture]`, `[verified — by: …]`) are welcome in
 running text too; the block is what makes a *closure* auditable.

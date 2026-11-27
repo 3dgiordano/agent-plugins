@@ -91,7 +91,14 @@ replaced (`dns.lookup =`), a firewall / proxy / registry / scheduled-task
 change, an elevated shell, the execution policy — and for a server started
 inline (`http.createServer(`, `.listen(<port>)`). A command that only reads
 or searches for these (`cat /etc/hosts`, `grep NODE_TLS_REJECT_UNAUTHORIZED`)
-is not one.
+is not one. Nor, from 0.5.0, is a server that serves files from disk by
+the path asked for (`express.static`, a read of `req.url`'s file): a preview of
+a page or a site answers with the project's own files and stands in for no
+service. Nor is one that serves a page file to look at (`.html`, `.svg`,
+`.css`). A server that answers with values written into it, or with a data
+file (`fixtures.json`), is still one. The
+finding quotes the part of the command that starts the server, not the
+command's opening (a script kept in a variable first put the assignment there).
 
 **Logged, not said**, until measured: a credential with a literal default
 (`process.env.API_KEY || 'dev-key'`), TLS verification off in the source, and

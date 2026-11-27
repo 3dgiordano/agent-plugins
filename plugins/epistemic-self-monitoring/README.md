@@ -47,12 +47,24 @@ choosing your own.
 | Layer | Claude Code | Cursor |
 |-------|-------------|--------|
 | **Load** the discipline | `UserPromptSubmit`: first turn, then every 10th | `sessionStart` → `additional_context` |
-| **Observe** — expectation vs. observation nudge right after a shell result | `PostToolUse` and `PostToolUseFailure` (matcher `Bash\|PowerShell\|Monitor\|BashOutput\|TaskOutput`: every tool that returns a command's output) → `additionalContext`; on output that `lib/fail.js` classes as a failure — the same line rules as persistence, never a bare "error" or "failed" (rate-limited). A command that exits non-zero arrives only as `PostToolUseFailure`: exit 2 and above is a failure, exit 1 only with output that reads as one (grep, test and diff answer "no" with 1), an abort is not; after a claim the agent marked as a conjecture, the claim nudge instead (`lib/conjecture.js`) | `postToolUse` (self-filtered to shell tools) and `postToolUseFailure` → `additional_context`; a call Cursor reports as failed (`failure_type: error`) is a failure whatever its `error_message` reads - Cursor sends a failed call there, never to `postToolUse`; the claim nudge after a response that marked a conjecture |
-| **Close** — scan the final message for `[EPISTEMIC CLOSE]` blocks | `Stop` reads `last_assistant_message` | `afterAgentResponse` scans `text`, `stop` acts on it |
+| **Observe** — expectation vs. observation nudge right after a shell result | `PostToolUse` and `PostToolUseFailure` (matcher `Bash\|PowerShell\|Monitor\|BashOutput\|TaskOutput`: every tool that returns a command's output) → `additionalContext`; on output that `lib/fail.js` classes as a failure — the same line rules as persistence, never a bare "error" or "failed" - on the second such command of a turn, once (`lib/cadence.js`, 0.7.0). A command that exits non-zero arrives only as `PostToolUseFailure`: exit 2 and above is a failure, exit 1 only with output that reads as one (grep, test and diff answer "no" with 1), an abort is not. Not a failed attempt (`lib/quiet.js`, 0.7.0): a command whose every step only prints - `cat`, `sed -n`, `head`, `tail`, `grep`, `ls`, `git log`, `Get-Content` - and exited 0 (a log or a file with error lines in it shows what is written there); a program the shell cannot find (`command not found`, `is not recognized as the name of a cmdlet`: the cause is in the line); a read-only command that found a path absent. After a claim the agent marked as a conjecture, the claim nudge instead (`lib/conjecture.js`) | `postToolUse` (self-filtered to shell tools) and `postToolUseFailure` → `additional_context`; a call Cursor reports as failed (`failure_type: error`) is a failure whatever its `error_message` reads - Cursor sends a failed call there, never to `postToolUse`; the claim nudge after a response that marked a conjecture |
+| **Hand-back** — a subagent's report reaches the agent that started it | a foreground result: `PostToolUse` (matcher `Agent\|Task`), once a turn; a background report: `UserPromptSubmit` on the hand-back or the agent's task notification (`lib/handback.js`) → `additionalContext` | `postToolUse` on `Task`, once a turn |
+| **Close** — scan the final message for `[EPISTEMIC CLOSE]` blocks, and for a decision on figures with none | `Stop` reads `last_assistant_message` | `afterAgentResponse` scans `text`, `stop` acts on it |
 
-Cadence constants sit at the top of each adapter (`EVERY_N_TURNS`,
-`MIN_GAP_ON_ERROR`). From 0.5.0 a command that went as planned draws no
-nudge: the every-sixth-command reminder is gone.
+The load's cadence sits at the top of the prompt hook (`EVERY_N_TURNS`); the
+failure nudge's in `lib/cadence.js` (`NTH`). From 0.5.0 a command that went
+as planned draws no nudge: the every-sixth-command reminder is gone.
+
+From 0.7.0 the failure nudge comes on the second failed command of a turn,
+once, no longer on the first failure and then at most every third command.
+After one failure the agent is already acting on it; by the second, its first
+explanation has had its chance - a fix tried between the two, or the same
+error back. The message says which failure it is. A third
+and later failure in the turn are persistence's. A subagent's run is one turn;
+on Cursor the turn is the generation id, a count of responses and the time of
+the last session start together: headless Cursor sends a generation id equal
+to the conversation id and no response event, but each invocation - a resumed
+conversation's next prompt too - starts a session.
 
 From 0.6.0 a result that follows a claim the agent marked as a conjecture -
 an inline `[conjecture]` tag, or an `[EPISTEMIC CLOSE]` block with Status
@@ -107,6 +119,47 @@ often closures come out with a missing falsifier or an empty "Verified by",
 and only then decide whether a hold is worth a forced extra turn per
 closure — and whether it raised the rate of *verification* or only the rate of
 *tags*.
+
+## A subagent's report, and a decision on figures
+
+From 0.7.0 two moments get a line of their own.
+
+**A subagent's report.** What a report says is the subagent's reading of the
+sources it names; to the agent that receives it, its claims are conjectures
+until it opens what they cite. When a report comes back the agent gets one
+line saying so: before its next step rests on a claim, or it passes one on as
+fact, open what the claim cites; what it passes on unchecked, say is the
+subagent's; a check it reports must be one it ran. Nothing of the report is
+read beyond the markers that say it is one, or said back. A foreground result
+gets it once a turn - several subagents started together get it once; each
+background report gets it on its arrival, which Claude Code delivers as a
+prompt nobody typed (not counted as a turn). A notification that an agent is
+waiting on background work of its own is not its report, and a background
+shell command's is no subagent's. A report queued into a turn that is still
+running reaches no hook. On Cursor the line comes with the result of a `Task`
+call - the docs list Task among the tool types, and on Cursor Agent
+2026.10.22 the line reached the agent with a subagent call's result. Cursor's `subagentStop` can only auto-continue and
+`subagentStart` adds no context.
+
+With the debug log on, the close after a report records what the turn did
+after it - how many reads or runs, edits and agents started - so how often a
+report is taken over unopened can be read before anyone decides it is worth
+more than a line (`handback_close`).
+
+**A decision on figures.** A rate measured on one sample - one host, one
+model, one person's sessions, one week - travels into a recommendation for
+another without its scope, and the rule that turns the figure into the
+decision is chosen after the figure is seen. When the close's `[HANDOFF]`
+block (handoff-self-monitoring) asks for a decision - `Status:
+needs-decision` - with a figure in its own lines (a percentage, or "N of M",
+English or Spanish) and the message has no `[EPISTEMIC CLOSE]` block, the next
+prompt asks for one: Scope naming the sample measured and the one decided
+for, and Falsifier naming the result that would change the decision. On
+Cursor the line rides the next turn's first tool result. Without a handoff
+block there is no decision to read, and nothing is said. A figure elsewhere
+in the message - a test count beside the decision - does not count; a figure
+in the decision's lines that is a threshold or a budget rather than a
+measurement does, and there the block costs a few lines.
 
 ## Subagents
 
@@ -178,7 +231,10 @@ Code) or `<project>/.cursor/logs/…` (Cursor); override with
 
 | Event | Fields | Meaning |
 |-------|--------|---------|
-| `prompt` | `turn`, `load`, `retrospective` | cadence decision per user prompt (Claude Code) |
+| `prompt` | `turn`, `load`, `retrospective`, `decision` | cadence decision per user prompt (Claude Code); `decision`: the line for a decision on figures went out |
+| `handback` | `actor`, `via` (`prompt` or `tool`), `emitted` | a subagent's report arrived |
+| `handback_close` | `actor`, `looks`, `edits`, `agents`, `closeBlocks` | the close after a report: tool calls after its arrival - reads and runs, edits, agents started - and closure blocks in the close |
+| `decision_on_figures` | — | a close offered a decision on figures with no closure block |
 | `session_start` | — | once per Cursor session |
 | `observe` | `actor`, `shell`, `failed`, `emitted`, `kind` | per shell command: did a nudge fire, and which (`failure` or `claim`) |
 | `close` | `actor`, `blocks`, `tags`, `violations`, `strict`, `blocked` | per final message: closure scan result |
@@ -210,8 +266,9 @@ Inspiration for the design, or evidence that the problem exists; none of these t
 .cursor-plugin/plugin.json         # Cursor manifest (skills: ./skills, hooks: ./cursor/hooks.json)
 assets/                            # plugin mark: SVG (Cursor marketplace logo; shown at the top of this README) and a 512 px PNG of it (Claude directory icon)
 skills/epistemic-self-monitoring/SKILL.md
-hooks/hooks.json                   # Claude Code + Codex: SessionStart(resume|compact), SubagentStart, UserPromptSubmit, PostToolUse and PostToolUseFailure(Bash|PowerShell|Monitor|BashOutput|TaskOutput), Stop, SubagentStop, SessionEnd
-hooks/epi-prompt.js
+hooks/hooks.json                   # Claude Code + Codex: SessionStart(resume|compact), SubagentStart, UserPromptSubmit, PostToolUse and PostToolUseFailure(Bash|PowerShell|Monitor|BashOutput|TaskOutput), PostToolUse(Agent|Task), Stop, SubagentStop, SessionEnd
+hooks/epi-prompt.js                # also: a background subagent's report gets the hand-back line; the line for a decision on figures
+hooks/epi-handback.js              # a foreground subagent's result gets the hand-back line, once a turn
 hooks/epi-subagent-start.js        # a subagent, which has no prompt of its own, gets the load at its start
 hooks/epi-observe.js
 hooks/epi-stop.js
@@ -224,10 +281,14 @@ cursor/epi-response-cursor.js
 cursor/epi-stop-cursor.js
 lib/scan.js                        # [EPISTEMIC CLOSE] block parser + rules
 lib/conjecture.js                  # the agent's own conjecture marks, read from the end of the transcript
+lib/handback.js                    # a subagent's report: background prompt or foreground result; what the turn did after it (log only)
+lib/decision.js                    # a needs-decision handoff with a figure in its own lines and no closure block
 lib/messages.js                    # reminder texts shared by both adapters
 lib/state.js                       # per-session state (<temp>/3dgiordano-agent-plugins[-<uid>]/); lockfile-guarded update(); sweep() drops its files older than seven days
 lib/host.js                        # cwdOf(): the project dir from the event, else the host env var, else null
 lib/fail.js                        # did a shell output look like a failure? line rules, no bare "error"/"failed" (per-plugin copy)
+lib/quiet.js                       # failure-shaped output that is no failed attempt: a print-only command, a missing program, an absent path
+lib/cadence.js                     # when a failure draws the nudge: the second failed command of a turn, once
 lib/log.js                         # opt-in logger (per-plugin copy; plugins are self-contained)
 ```
 

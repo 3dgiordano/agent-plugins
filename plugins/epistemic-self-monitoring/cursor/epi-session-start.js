@@ -26,4 +26,8 @@ const workspace = cwdOf({});
 try { state.sweep(); } catch (_) {}
 
 try { logEvent(workspace, { event: 'session_start', host: 'cursor' }); } catch (_) {}
+// A session start begins a turn for the failure count (lib/cadence.js cursorTurn),
+// for its workspace (cursorStartKey): this hook reads no input, so the key is
+// the workspace the host names, not the conversation.
+try { state.save('cursor', require('../lib/cadence.js').cursorStartKey(workspace), { at: Date.now() }); } catch (_) {}
 try { process.stdout.write(JSON.stringify({ additional_context: msg.LOAD })); } catch (_) {}

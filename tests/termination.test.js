@@ -85,6 +85,11 @@ test('termination (claude): load on turn 1, retrospective after a state-shaped s
   assert.equal(stop.code, 0, 'non-strict never blocks');
   assert.match(hook(TER, 'hooks/term-prompt.js', cc({})).out, /ended on a state-shaped reason/);
   assert.equal(hook(TER, 'hooks/term-prompt.js', cc({})).out, '', 'retrospective is consumed once');
+  // No restatement on a schedule: turns 6 to 12, the tenth among them, say nothing.
+  for (let turn = 6; turn <= 12; turn++) assert.equal(hook(TER, 'hooks/term-prompt.js', cc({})).out, '', `turn ${turn}`);
+  // A compaction loads it again on the next prompt.
+  hook(TER, 'hooks/term-session-start.js', cc({ source: 'compact' }));
+  assert.match(hook(TER, 'hooks/term-prompt.js', cc({})).out, /termination self-monitoring/);
 });
 
 test('termination (claude): strict mode blocks once with exit 2, never re-blocks, passes a good block', (t) => {

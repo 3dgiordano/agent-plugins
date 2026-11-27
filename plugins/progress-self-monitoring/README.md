@@ -247,6 +247,21 @@ and do not add to the model's context:
 [progress self-monitoring] <the finding> - <what the agent is asked to do>
 ```
 
+From 0.11.0 one more line, to the user only: a close that does not point at
+the ledger - neither names `.agent/progress.md` nor carries handoff's
+`Your part` field - and has no `[HANDOFF]` block, while items returned to the
+user wait in it. A close with a block is handoff's to hold to the ledger, and
+handoff tells the user itself: one line, not two. Whatever the
+close says ("done", "all set"), the user learns they are still there:
+
+```
+[progress self-monitoring] .agent/progress.md still has 2 items returned to you (and 1 blocked, not on you), updated 3 days ago - this close does not mention them; they wait there until you decide
+```
+
+Counts and the file's age, never an item; once per ledger version, so a close
+that named them, or one already reported, settles that version. It covers the close handoff does not read: a prose close, or a session
+without handoff installed.
+
 The load message and the cadence reminders carry no news and stay silent; a
 subagent's close is not the user's and stays silent. Cursor has no
 user-visible field on the events this plugin uses (`sessionStart`,

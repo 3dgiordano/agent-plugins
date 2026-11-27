@@ -18,7 +18,12 @@
  *               is being built, not retried, and does not count.
  *   failures  - the same shell command, or the same error signature, seen
  *               REPEAT_FAILURES times
- *   effort    - TOOL_CALLS_STEP tool calls since the user's last message
+ *   effort    - TOOL_CALLS_STEP tool calls since the user's last message, with
+ *               no progress since the previous step: no check run that passed
+ *               and no file edited for the first time this turn. A long turn
+ *               that keeps reaching new files or passing checks is moving; one
+ *               that does neither for TOOL_CALLS_STEP calls is the one to ask
+ *               about.
  */
 
 const EDITS_SAME_FILE = 4;
@@ -33,7 +38,17 @@ const EDIT_TOOL_RE = /edit|write|notebook|patch|replace|create_file|apply_diff|^
 const SHELL_TOOL_RE = /bash|shell|terminal|command|exec|powershell/i;
 
 function freshTurn() {
-  return { tools: 0, edits: {}, cmds: {}, errs: {}, fails: 0, failLog: [], seen: {}, regions: {}, fired: { effort: 0, edits: {}, cmds: {}, errs: {} } };
+  return { tools: 0, edits: {}, cmds: {}, errs: {}, fails: 0, failLog: [], seen: {}, regions: {}, progress: 0, fired: { effort: 0, progress: 0, edits: {}, cmds: {}, errs: {} } };
+}
+
+// At an effort step: whether the turn made no progress since the previous
+// step. The mark moves at every step, fired or not. A turn from before the
+// progress count fires at every step, as before.
+function stalled(turn) {
+  if (typeof turn.progress !== 'number') return true;
+  const was = turn.fired.progress || 0;
+  turn.fired.progress = turn.progress;
+  return turn.progress === was;
 }
 
 // A run that checks the work as a whole: its failure is about every file being worked on.
@@ -149,10 +164,11 @@ function observe(turn, toolName, toolInput, toolOutput, hostFailed) {
   const name = String(toolName || '');
 
   turn.tools += 1;
-  if (crossed(turn.tools, TOOL_CALLS_STEP, turn.fired, 'effort')) fired.push({ kind: 'effort', count: turn.tools });
 
   if (isEdit(name, toolInput)) {
     const f = filePathOf(toolInput);
+    // A file this turn had not edited yet is progress (the header, effort).
+    if (f && typeof turn.progress === 'number' && !(turn.seen && f in turn.seen)) turn.progress += 1;
     for (let k = f ? attempts(turn, f, toolInput) : 0; k > 0; k--) {
       const n = bump(turn.edits, f);
       if (crossed(n, EDITS_SAME_FILE, turn.fired.edits, f)) fired.push({ kind: 'edits', key: f, count: n });
@@ -161,7 +177,12 @@ function observe(turn, toolName, toolInput, toolOutput, hostFailed) {
 
   if (SHELL_TOOL_RE.test(name)) {
     const out = failureWindow(outputText(toolOutput));
-    if (hostFailed === true || looksFailed(out)) {
+    const failed = hostFailed === true || looksFailed(out);
+    // A check run that passed is progress (the header, effort). A read of a
+    // test file (`sed -n 1,40p tests/a.test.js`) names one and runs nothing.
+    const ran = commandOf(toolInput) || '';
+    if (!failed && typeof turn.progress === 'number' && CHECK_RE.test(ran) && !READ_ONLY_RE.test(ran)) turn.progress += 1;
+    if (failed) {
       if (typeof turn.fails === 'number') turn.fails += 1;
       if (Array.isArray(turn.failLog)) {
         const raw = toolInput && typeof toolInput === 'object' ? String(toolInput.command || toolInput.cmd || toolInput.script || '').slice(0, 2000) : '';
@@ -184,6 +205,8 @@ function observe(turn, toolName, toolInput, toolOutput, hostFailed) {
       }
     }
   }
+  // After this call's progress is counted: a step reached by a passing check is not stalled.
+  if (crossed(turn.tools, TOOL_CALLS_STEP, turn.fired, 'effort') && stalled(turn)) fired.unshift({ kind: 'effort', count: turn.tools });
   return fired;
 }
 
@@ -200,9 +223,13 @@ function relay(turn, sub, done) {
   const fired = [];
   if (!turn || !sub || !done) return fired;
   const gain = (now, then) => Math.max(0, (now || 0) - (then || 0));
+  // A subagent that moved (a passing check, a new file) moved the main turn:
+  // the steps its calls cross in this hand-back are not stalled.
+  const moved = gain(sub.progress, done.progress);
+  if (typeof turn.progress === 'number') turn.progress += moved;
   for (let i = gain(sub.tools, done.tools); i > 0; i--) {
     turn.tools += 1;
-    if (crossed(turn.tools, TOOL_CALLS_STEP, turn.fired, 'effort')) fired.push({ kind: 'effort', count: turn.tools, delegated: true });
+    if (crossed(turn.tools, TOOL_CALLS_STEP, turn.fired, 'effort') && stalled(turn) && !moved) fired.push({ kind: 'effort', count: turn.tools, delegated: true });
   }
   const fold = (kind, limit, extra) => {
     const was = done[kind] || {};
@@ -216,7 +243,7 @@ function relay(turn, sub, done) {
   fold('edits', EDITS_SAME_FILE);
   fold('cmds', REPEAT_FAILURES);
   fold('errs', REPEAT_FAILURES, { cmd: null });
-  Object.assign(done, { tools: sub.tools || 0, edits: Object.assign({}, sub.edits), cmds: Object.assign({}, sub.cmds), errs: Object.assign({}, sub.errs) });
+  Object.assign(done, { tools: sub.tools || 0, progress: sub.progress || 0, edits: Object.assign({}, sub.edits), cmds: Object.assign({}, sub.cmds), errs: Object.assign({}, sub.errs) });
   return fired;
 }
 

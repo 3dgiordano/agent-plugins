@@ -203,6 +203,24 @@ function field(block, name) {
 }
 
 /*
+ * What waits on the reader beyond this turn's Next: the decisions and actions
+ * a larger record (the progress ledger, the plan, a tracker) holds for them.
+ * Named for its owner - the reader, whoever that is: the user for the main
+ * agent, the agent that started it for a subagent.
+ */
+const YOUR_PART_FIELD = 'Your part';
+
+// A nothing alone or with only a scope of a few words, and no other sentence:
+// "nothing", "nothing for this request", "nada de este pedido", "nada por ahora".
+const SCOPED_NOTHING_RE = /^(?:nothing|nada)(?:[ \t]+[\p{L}'’-]+){0,4}[ \t]*[.!]?$/iu;
+
+// The block without one field's line, for a check that must not read it.
+function withoutField(block, name) {
+  const re = new RegExp('^[ \t]*[-*]?[ \t]*' + EM + escapeRe(name) + EM + '[ \t]*:.*$', 'gim');
+  return block.replace(re, '');
+}
+
+/*
  * Emphasis on BOTH sides, and the closing marks have to be consumed rather
  * than left to `\b`: `_` is a word character, so `__Options__` has no word
  * boundary after `Options` and the line was not recognised as a field at all -
@@ -305,11 +323,12 @@ function returnedPart(text) {
  *   hits:       [{kind, phrase}]   offer / fork / question / returned found in the prose
  *   blocks:     n                  [HANDOFF] blocks found
  *   status:     string|null        Status of the last block, when one was read
+ *   yourPart:   string|null        the Your part field, when a block has one (never emitted)
  *   violations: [string]           what the skill asks for and did not get
  * }
  */
 function scan(text) {
-  const out = { hits: [], blocks: 0, status: null, violations: [] };
+  const out = { hits: [], blocks: 0, status: null, yourPart: null, violations: [] };
   if (typeof text !== 'string' || !text) return out;
   const body = prose(withoutBlocks(text));
 
@@ -361,11 +380,21 @@ function scan(text) {
     // "nothing" says finished: in a triage reading of 0.5.0 blocks, 6 of 42
     // took `waiting` + `Next: nothing` to mean something was still to come,
     // 17 of 18 when Next said until when (bench/studies/handoff-fidelity/).
-    if (known === 'waiting' && /^(?:nothing|nada)[.!]?$/i.test(String(field(b, 'Next') || '').trim())) out.violations.push('Status is waiting but Next is a bare nothing, which reads as finished - say until when: nothing until <what is out> ends');
+    // A nothing with only its scope ("nothing for this request", "nada por
+    // ahora") says finished just the same: under waiting it names until when.
+    // A Next that goes on to say what comes ("nothing. The loop continues and
+    // I report when it ends") already does.
+    const next = String(field(b, 'Next') || '').trim();
+    if (known === 'waiting' && SCOPED_NOTHING_RE.test(next) && !/(?<!\p{L})(?:until|till|hasta)(?!\p{L})/iu.test(next)) out.violations.push('Status is waiting but Next is a nothing with no until, which reads as finished - say until when: nothing until <what is out> ends');
     if (known === 'done' && waitingOn) out.violations.push('Status is done but Waiting-on names something still out - while it runs, the turn is waiting');
-    const running = (known === 'done' || known === 'blocked') && !waitingOn ? inFlight(b) : null;
+    // Your part (YOUR_PART_FIELD): what waits on the reader beyond Next. It is
+    // the reader's queue, so a wait named there ("still waiting on you") is no
+    // run in flight.
+    const yours = field(b, YOUR_PART_FIELD);
+    if (yours !== null) out.yourPart = yours;
+    const running = (known === 'done' || known === 'blocked') && !waitingOn ? inFlight(withoutField(b, YOUR_PART_FIELD)) : null;
     if (running) out.violations.push(`Status is ${known} but the block says something is still out ("${running}") - that is waiting, with Waiting-on: what is out, who picks it up, what is done with the result`);
-    if (!field(b, 'Next')) out.violations.push('Next is empty - the one action asked of the reader, or: nothing');
+    if (!field(b, 'Next')) out.violations.push('Next is empty - the one action asked of the reader, or: nothing for this request');
   }
 
   if (out.hits.length && !out.blocks) {
@@ -403,4 +432,41 @@ function stopOnNothing(res, text, fired) {
   return null;
 }
 
-module.exports = { scan, closedStatus, stopOnNothing, STATUSES, CLOSING_LINES };
+/*
+ * The close and the project's ledger (lib/ledger.js read): a close whose block
+ * has no Your part, while `.agent/progress.md` holds items returned to the
+ * reader. `done` with `Next: nothing` then reads as nothing left, and the
+ * decisions waiting in the ledger stay out of sight - the reader has to open
+ * the file to learn they exist. Counts only: the message names the file and
+ * the numbers, never an item. Age changes nothing: an item is open until
+ * someone closes it; the message says when the file was last written.
+ * Returns the violation, or null.
+ */
+function ledgerGap(res, ledger, ageText) {
+  if (!res || !res.blocks || res.yourPart !== null) return null;
+  if (!ledger || !ledger.exists || !ledger.returned) return null;
+  const others = ledger.blocked ? `, and ${ledger.blocked} blocked, not on the reader` : '';
+  const age = typeof ageText === 'function' && ledger.ageMs !== null ? ` (last written ${ageText(ledger.ageMs)})` : '';
+  return `the block has no ${YOUR_PART_FIELD} while .agent/progress.md${age} holds ${ledger.returned} item${ledger.returned === 1 ? '' : 's'} returned to the reader${others} - ` +
+    `a close that reads as nothing left hides them: add ${YOUR_PART_FIELD}: .agent/progress.md - what waits on the reader there, the first one named; Next stays this request's`;
+}
+
+/*
+ * The close checked against the ledger, once per ledger version: a close that
+ * named what waits (a Your part) settles the version, and so does one already
+ * told. Pushes the violation into res; returns true when the record `st`
+ * changed and wants saving.
+ */
+function checkLedger(res, st, cwd) {
+  if (!res || !res.blocks || !st) return false;
+  const ledger = require('./ledger.js');
+  const l = ledger.read(cwd);
+  if (!l.exists || !l.version || st.ledgerSeen === l.version) return false;
+  const gap = ledgerGap(res, l, ledger.ageText);
+  if (gap) res.violations.push(gap);
+  if (!gap && res.yourPart === null) return false; // nothing returned: no version settled
+  st.ledgerSeen = l.version;
+  return true;
+}
+
+module.exports = { scan, closedStatus, stopOnNothing, ledgerGap, checkLedger, YOUR_PART_FIELD, STATUSES, CLOSING_LINES };

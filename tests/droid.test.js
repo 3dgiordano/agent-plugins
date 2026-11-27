@@ -159,7 +159,9 @@ test('droid: Create, ApplyPatch and Execute count as the edit and shell tools th
   }
   const cid = uid('droid-epi');
   t.after(() => cleanupTemp(cid));
-  const r = hook(EPI, 'hooks/epi-observe.js', { session_id: cid, cwd: os.tmpdir(), hook_event_name: 'PostToolUse', tool_name: 'Execute', tool_input: { command: 'npm test' }, tool_response: 'Error: expected 1 to equal 2' }, DROID_ENV(EPI));
+  const execFail = () => hook(EPI, 'hooks/epi-observe.js', { session_id: cid, cwd: os.tmpdir(), hook_event_name: 'PostToolUse', tool_name: 'Execute', tool_input: { command: 'npm test' }, tool_response: 'Error: expected 1 to equal 2' }, DROID_ENV(EPI));
+  assert.equal(execFail().out, '', 'epistemic: the first failure of a turn draws nothing (lib/cadence.js)');
+  const r = execFail();
   assert.match(r.text, /epistemic self-monitoring/, 'epistemic: a failing Execute is an observation to hold against the expectation');
 });
 

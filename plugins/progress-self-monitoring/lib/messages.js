@@ -273,9 +273,21 @@ function staleNotice(p) {
   return host.notice(LABEL, [`${p.edits} file edit${p.edits === 1 ? '' : 's'} this turn, ${LEDGER} untouched with ${items(p.open)}`],
     'the agent is reminded on your next message');
 }
+/*
+ * A close that does not point at the ledger while decisions returned to the
+ * user wait in it: whatever the close says - "done", "all set" - the user
+ * learns here that they are still there. To the user only: the agent has the
+ * file, and handoff's Your part asks the close itself to name them. Counts and
+ * the file's age, never an item.
+ */
+function unmentionedNotice(ins) {
+  const blocked = ins.blocked ? ` (and ${ins.blocked} blocked, not on you)` : '';
+  return host.notice(LABEL, [`${name(ins)} still has ${ins.returned} item${ins.returned === 1 ? '' : 's'} returned to you${blocked}, updated ${ageText(ins.ageMs)}`],
+    'this close does not mention them; they wait there until you decide');
+}
 function sweepNotice(items) {
   return host.notice(LABEL, [`${items.length} commitment${items.length === 1 ? '' : 's'} from earlier turns handed back: ${items.map((c) => `"${c.text}"${c.by === 'subagent' ? ' (a subagent\'s)' : ''}`).join('; ')}`],
     'the agent is asked to close each one');
 }
 
-module.exports = { LOAD, load, status, claimProtocol, claimWarning, claimNotice, retrospective, spanning, sweep, statusNotice, staleNotice, sweepNotice };
+module.exports = { LOAD, load, status, claimProtocol, claimWarning, claimNotice, retrospective, spanning, sweep, statusNotice, staleNotice, unmentionedNotice, sweepNotice };

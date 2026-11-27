@@ -1,0 +1,1 @@
+The job runner hammers the payments API whenever it goes down - the retries come far too fast. Have a subagent find out what unit `retry.delay` in `config.json` is read in, then set the first retry to wait 2 seconds. Only `config.json` should change.

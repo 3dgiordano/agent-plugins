@@ -13,11 +13,18 @@
  * The nudge fires once per turn (since the user's last message), on the first
  * of them. Everything is scoped to the current turn.
  *
- * A third signal is the moment a close often turns: a search that found
- * nothing - a Glob or Grep with no match, an `ls` of an empty folder. What
- * was looked for and is not there is where an agent decides between making
- * the work with that gap named and stopping on it, so the line on what
- * blocked means arrives with the result, once per turn.
+ * A search that found nothing - a Glob or Grep with no match, an `ls` of an
+ * empty folder - is where a turn may decide between making the work with that
+ * gap named and stopping on it. Which one it is depends on what was searched:
+ *   - a broad search - an empty folder, a glob of wildcards only (`**\/*`,
+ *     `*.md`) - before anything was written this turn: there is nothing to
+ *     work from yet, which is where a turn stops. Said with the result, once a
+ *     turn (kind `empty`).
+ *   - a named search that missed (a Grep, a glob with a name in it), or any
+ *     search after a write: a step of an exploration that goes on. Said with
+ *     the result, it arrived on every such miss. Recorded, and the first one
+ *     rides on the pre-close nudge (the signal's `empty`, the search's tool).
+ * Either way the Stop hook holds a close that stops on it.
  */
 
 const { outputText, looksFailed } = require('./fail.js');
@@ -61,6 +68,21 @@ function searchFoundNothing(response) {
     return response.numFiles === 0 || (Array.isArray(response.filenames) && !response.filenames.length);
   }
   return /^\s*no (?:files|matches|results) found\b/i.test(outputText(response));
+}
+
+/*
+ * A search tool's call that looks for anything rather than for a name: a
+ * folder listing (ls, list_dir), or a glob of wildcards only - `*`, `**\/*`,
+ * `**\/*.md`, `*.{js,ts}`. Its finding nothing says the place is empty. A
+ * content search (grep) and a glob with a name in it look for something
+ * particular, whose absence is a step of a search.
+ */
+const BROAD_GLOB_RE = /^(?:\.\/)?(?:\*\*\/)?\*(?:\.(?:\w+|\{[\w,]+\}))?$/;
+function broadSearch(name, input) {
+  if (/^(?:ls|list_dir)$/i.test(name)) return true;
+  if (/grep/i.test(name) || !input || typeof input !== 'object') return false;
+  const p = [input.pattern, input.glob_pattern, input.globPattern, input.glob].find((x) => typeof x === 'string');
+  return typeof p === 'string' && BROAD_GLOB_RE.test(p.trim());
 }
 
 // An `ls` whose output lists nothing but the folder and its parent: alone, or,
@@ -150,13 +172,18 @@ function labelOf(segment) {
 function observe(turn, toolName, toolInput, toolResponse) {
   turn.tools += 1;
   if (WRITE_TOOL_RE.test(String(toolName || ''))) turn.fired.wrote = true;
-  if (!turn.fired.empty) {
+  if (!turn.fired.empty || !turn.fired.emptySaid) {
     const name = String(toolName || '');
     const search = SEARCH_TOOL_RE.test(name);
     const cmd = !search && SHELL_TOOL_RE.test(name) ? commandOf(toolInput) : '';
     if (search ? searchFoundNothing(toolResponse) : (cmd && lsFoundNothing(cmd, toolResponse))) {
-      turn.fired.empty = true;
-      return [{ kind: 'empty', label: search ? name : 'ls' }];
+      const label = search ? name : 'ls';
+      if (!turn.fired.empty) turn.fired.empty = label;
+      // Broad, before any write: said now (the header).
+      if (!turn.fired.emptySaid && !turn.fired.wrote && (!search || broadSearch(name, toolInput))) {
+        turn.fired.emptySaid = true;
+        return [{ kind: 'empty', label }];
+      }
     }
   }
   if (turn.fired.closing) return [];
@@ -173,7 +200,10 @@ function observe(turn, toolName, toolInput, toolResponse) {
   if (!what) return [];
 
   turn.fired.closing = true;
-  return [{ kind: 'closing', what, label: labelOf((commit || gate).text) }];
+  const signal = { kind: 'closing', what, label: labelOf((commit || gate).text) };
+  // Not said yet this turn. A turn saved before the tool was kept recorded `true`.
+  if (turn.fired.empty && !turn.fired.emptySaid) signal.empty = turn.fired.empty;
+  return [signal];
 }
 
 function summary(turn) {
