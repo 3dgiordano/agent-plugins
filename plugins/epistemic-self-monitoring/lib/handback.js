@@ -50,8 +50,9 @@ function backgroundReport(prompt) {
 
 // A foreground result: the Agent tool returned the report itself. A launch in
 // the background returns only an acknowledgement; its report comes later as a
-// prompt.
-const AGENT_TOOL_RE = /^(?:Agent|Task)$/;
+// prompt. Qwen Code names the tool `agent`: its hook matcher takes `Agent`
+// and `Task` as aliases, but the payload carries the tool's own id.
+const AGENT_TOOL_RE = /^(?:Agent|Task|agent)$/;
 function foregroundReport(data) {
   if (!data || !AGENT_TOOL_RE.test(String(data.tool_name || ''))) return false;
   const input = data.tool_input && typeof data.tool_input === 'object' ? data.tool_input : {};

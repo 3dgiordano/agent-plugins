@@ -2,7 +2,9 @@
 /*
  * Executive self-monitoring - Claude Code PostToolUse hook
  * (matcher: Read|Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell, and
- * Droid's Create|ApplyPatch|Execute).
+ * Droid's Create|ApplyPatch|Execute). Qwen Code takes these names as aliases
+ * of its own tools and sends its own ids: run_shell_command, read_file,
+ * write_file, edit.
  *
  * Records which documents the agent read, and their mtime, so the next
  * prompt can say that one changed on disk since the agent's last Read, Write
@@ -26,7 +28,7 @@ function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
   const sid = data.session_id || 'nosession';
-  if (/^(?:Bash|PowerShell|Execute)$/.test(String(data.tool_name || ''))) {
+  if (/^(?:Bash|PowerShell|Execute|run_shell_command)$/.test(String(data.tool_name || ''))) {
     reads.shellRan('claude', sid, data.tool_input && data.tool_input.command, actorOf(data));
     return;
   }

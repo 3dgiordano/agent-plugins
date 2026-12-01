@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Claude Code is the one fully supported host; Cursor is measured, Codex is probe-only, Factory Droid has not been
+        Claude Code is the one fully supported host; Cursor is measured, Codex is probe-only, Factory Droid and Qwen Code have not been
         run ([ROADMAP.md](https://github.com/3dgiordano/agent-plugins/blob/main/ROADMAP.md#hosts)). A report of what actually fires on a host moves it up. With the plugin's
         `*_LOG=1` set, its log in the project's `.claude/logs/` (or the host's equivalent) shows each hook that ran.
   - type: dropdown
@@ -17,6 +17,7 @@ body:
         - Cursor
         - Codex
         - Factory Droid
+        - Qwen Code
         - Other Agent Skills / Agent Plugins client (say which below)
     validations:
       required: true

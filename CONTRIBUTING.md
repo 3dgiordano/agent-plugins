@@ -62,6 +62,13 @@ questions — so the design is agreed before code is written.
   and runs `hooks/hooks.json`, so a match on a tool name also names Droid's
   tools (`Create`, `ApplyPatch`, `Execute`), and a close that reads the final
   message has nothing to read there: Droid's `Stop` does not send it.
+- **Qwen Code runs `hooks/` too.** Its installer converts the Claude Code
+  layout and runs `hooks/hooks.json` with Claude Code's events and fields, but
+  `tool_name` is Qwen's own id (`run_shell_command`, `edit`, `write_file`,
+  `read_file`, `agent`) and a tool's output comes as `{llmContent,
+  returnDisplay}`. A matcher may name Claude Code's tools (Qwen takes them as
+  aliases); a check inside a script names Qwen's too. `tests/qwen.test.js`
+  holds both.
 - **Hooks write the envelope, never plain text.** Everything a `hooks/`
   script says to the model goes out as
   `{"hookSpecificOutput":{"hookEventName":…,"additionalContext":…}}`
@@ -248,7 +255,7 @@ or to a message.
 | behaviour (Codex) | `node scripts/codex-eval.js --probe`, then `… <plugin>` | the same question through `codex exec` — hooks AND skill, like the Claude Code arm, see below |
 
 The suite lives in `tests/`, one file per area: `structure`, `docs` and
-`logging` for the collection, one file per plugin, `droid`, `session-end`
+`logging` for the collection, one file per plugin, `droid`, `qwen`, `session-end`
 and `actors` for the hosts and subagents, and `harness` (the CI guard, the
 eval runners and judges), `bench-session`, `bench-runs` and `placebo` for the
 bench and eval tooling. `node scripts/test.js` runs every file, each in

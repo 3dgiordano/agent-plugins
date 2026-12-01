@@ -7,7 +7,7 @@
 [![CI](https://github.com/3dgiordano/agent-plugins/actions/workflows/ci.yml/badge.svg)](https://github.com/3dgiordano/agent-plugins/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Full support: Claude Code](https://img.shields.io/badge/full%20support-Claude%20Code-brightgreen)](ROADMAP.md#hosts)
-[![Also: Cursor, Codex (probe only), Factory Droid (not run yet), Agent Plugins (skill only)](https://img.shields.io/badge/also-Cursor%20%C2%B7%20Codex%20%28probe%29%20%C2%B7%20Factory%20Droid%20%28not%20run%29%20%C2%B7%20Agent%20Plugins%20%28skill%29-informational)](ROADMAP.md#hosts)
+[![Also: Cursor, Codex (probe only), Factory Droid and Qwen Code (not run yet), Agent Plugins (skill only)](https://img.shields.io/badge/also-Cursor%20%C2%B7%20Codex%20%28probe%29%20%C2%B7%20Factory%20Droid%20%C2%B7%20Qwen%20Code%20%28not%20run%29%20%C2%B7%20Agent%20Plugins%20%28skill%29-informational)](ROADMAP.md#hosts)
 
 [![DeepWiki](https://img.shields.io/badge/DeepWiki-3dgiordano%2Fagent--plugins-blue.svg?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAyCAYAAAAnWDnqAAAAAXNSR0IArs4c6QAAA05JREFUaEPtmUtyEzEQhtWTQyQLHNak2AB7ZnyXZMEjXMGeK/AIi+QuHrMnbChYY7MIh8g01fJoopFb0uhhEqqcbWTp06/uv1saEDv4O3n3dV60RfP947Mm9/SQc0ICFQgzfc4CYZoTPAswgSJCCUJUnAAoRHOAUOcATwbmVLWdGoH//PB8mnKqScAhsD0kYP3j/Yt5LPQe2KvcXmGvRHcDnpxfL2zOYJ1mFwrryWTz0advv1Ut4CJgf5uhDuDj5eUcAUoahrdY/56ebRWeraTjMt/00Sh3UDtjgHtQNHwcRGOC98BJEAEymycmYcWwOprTgcB6VZ5JK5TAJ+fXGLBm3FDAmn6oPPjR4rKCAoJCal2eAiQp2x0vxTPB3ALO2CRkwmDy5WohzBDwSEFKRwPbknEggCPB/imwrycgxX2NzoMCHhPkDwqYMr9tRcP5qNrMZHkVnOjRMWwLCcr8ohBVb1OMjxLwGCvjTikrsBOiA6fNyCrm8V1rP93iVPpwaE+gO0SsWmPiXB+jikdf6SizrT5qKasx5j8ABbHpFTx+vFXp9EnYQmLx02h1QTTrl6eDqxLnGjporxl3NL3agEvXdT0WmEost648sQOYAeJS9Q7bfUVoMGnjo4AZdUMQku50McDcMWcBPvr0SzbTAFDfvJqwLzgxwATnCgnp4wDl6Aa+Ax283gghmj+vj7feE2KBBRMW3FzOpLOADl0Isb5587h/U4gGvkt5v60Z1VLG8BhYjbzRwyQZemwAd6cCR5/XFWLYZRIMpX39AR0tjaGGiGzLVyhse5C9RKC6ai42ppWPKiBagOvaYk8lO7DajerabOZP46Lby5wKjw1HCRx7p9sVMOWGzb/vA1hwiWc6jm3MvQDTogQkiqIhJV0nBQBTU+3okKCFDy9WwferkHjtxib7t3xIUQtHxnIwtx4mpg26/HfwVNVDb4oI9RHmx5WGelRVlrtiw43zboCLaxv46AZeB3IlTkwouebTr1y2NjSpHz68WNFjHvupy3q8TFn3Hos2IAk4Ju5dCo8B3wP7VPr/FGaKiG+T+v+TQqIrOqMTL1VdWV1DdmcbO8KXBz6esmYWYKPwDL5b5FA1a0hwapHiom0r/cKaoqr+27/XcrS5UwSMbQAAAABJRU5ErkJggg==)](https://deepwiki.com/3dgiordano/agent-plugins)
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/3dgiordano)](https://github.com/sponsors/3dgiordano)
@@ -17,7 +17,7 @@ Cognitive scaffolding for coding agents, by [3dgiordano](https://github.com/3dgi
 ## In one minute
 
 Ten independent plugins for Claude Code, Codex and Cursor, and for Factory
-Droid from its documentation. Each one gives a
+Droid from its documentation and Qwen Code from its source. Each one gives a
 coding agent one of the self-checks a careful engineer runs in the
 background — *am I still on the plan?*, *is this actually verified?*, *is it
 worth another try?*, *is that a reason or a phrase?*, *did I do the hard
@@ -355,6 +355,14 @@ add the marketplace, then the ten with `droid plugin install`
 droid plugin marketplace add 3dgiordano/agent-plugins
 ```
 
+**Qwen Code** (built from its source; not run on Qwen Code yet) — install
+each of the ten from the marketplace with `qwen extensions install`
+([Qwen Code](#qwen-code) has the list).
+
+```
+qwen extensions install 3dgiordano/agent-plugins:executive-self-monitoring
+```
+
 To leave one out, skip its line; to turn one off later for a single
 project, see [Turn a plugin off](#turn-a-plugin-off).
 
@@ -416,12 +424,13 @@ here is exactly what they are:
   other five plugins never hold a close.
 - **Visible when it finds something.** A finding - a close without its
   block, a counter over its threshold, open items in the ledger - also shows
-  you one line in the transcript (Claude Code and Codex; Cursor has no field
+  you one line in the transcript (Claude Code, Codex and Qwen Code; Cursor has no field
   for it, and Droid documents none). The ledger's line comes with your first message, not when the
   session opens: the desktop app does not show a notice sent at session
   start. Off per plugin with `*_NOTICE=0`.
 - **Tested as the host runs them.** CI drives every adapter with the JSON its
-  host sends (for Droid, the JSON its hooks reference documents), on Ubuntu,
+  host sends (for Droid, the JSON its hooks reference documents; for Qwen
+  Code, the JSON its source builds), on Ubuntu,
   Windows and macOS, Node 18/20/22/24/26.
 
 ## Research, not only software
@@ -457,8 +466,8 @@ GitHub's "Cite this repository" ([CITATION.cff](CITATION.cff)).
 ## Requirements
 
 - **`node` on the host's PATH, Node 22 or later recommended.** Every hook is
-  launched as `node <script>`, by Claude Code, Codex, Cursor or Droid. The
-  hooks use Node's built-ins only (`fs`, `os`, `path`), with no packages and no
+  launched as `node <script>`, by Claude Code, Codex, Cursor, Droid or Qwen
+  Code. The hooks use Node's built-ins only (`fs`, `os`, `path`), with no packages and no
   network. CI tests Node 18, 20, 22, 24 and 26; 18 and 20 still work, but they
   are past their end of life upstream and no longer get security fixes, so
   they are discouraged.
@@ -466,8 +475,9 @@ GitHub's "Cite this repository" ([CITATION.cff](CITATION.cff)).
   hooks once with `/hooks`), or Cursor. On Cursor headless (`agent -p`),
   hooks run only when the process was not started from Git Bash. Factory
   Droid runs the Claude Code hooks, without the close checks
-  ([Factory Droid](#factory-droid)). Any other Agent Skills or Agent Plugins
-  client gets the skills and no hooks.
+  ([Factory Droid](#factory-droid)). Qwen Code runs them with the close
+  checks (read from its source; not run there yet, [Qwen Code](#qwen-code)).
+  Any other Agent Skills or Agent Plugins client gets the skills and no hooks.
 - Nothing else: no build step, no install script, no service.
 
 What this repository's own test pipeline, evals and bench need is in
@@ -601,6 +611,52 @@ run them. What follows from those references:
 - Droid documents no `systemMessage`, so the one-line notice to you may not
   show.
 
+### Qwen Code
+
+Qwen Code installs a plugin straight from this repository's Claude Code
+marketplace: it copies the plugin's folder, converts its manifest to a Qwen
+extension, and runs the same `hooks/hooks.json` with
+`${CLAUDE_PLUGIN_ROOT}` replaced by the install path. Install each plugin by
+its name after the colon:
+
+```
+qwen extensions install 3dgiordano/agent-plugins:executive-self-monitoring
+qwen extensions install 3dgiordano/agent-plugins:epistemic-self-monitoring
+qwen extensions install 3dgiordano/agent-plugins:persistence-self-monitoring
+qwen extensions install 3dgiordano/agent-plugins:termination-self-monitoring
+qwen extensions install 3dgiordano/agent-plugins:aspiration-self-monitoring
+qwen extensions install 3dgiordano/agent-plugins:coverage-self-monitoring
+qwen extensions install 3dgiordano/agent-plugins:handoff-self-monitoring
+qwen extensions install 3dgiordano/agent-plugins:progress-self-monitoring
+qwen extensions install 3dgiordano/agent-plugins:integrity-self-monitoring
+qwen extensions install 3dgiordano/agent-plugins:hygiene-self-monitoring
+```
+
+`--scope project` installs for the project instead of for you. Install
+needs a trusted folder; once installed, an extension's hooks run with no
+further review.
+
+**Not run on Qwen Code yet.** This follows Qwen Code's source (release
+0.29.1): its extension installer, its hook types and its tool names. The
+tests drive every hook with the payloads that source builds; no Qwen Code
+session has run them. What follows from it:
+
+- Every layer runs as on Claude Code: the same events (`SessionStart`,
+  `UserPromptSubmit`, `PostToolUse`, `Stop` with the final message,
+  `SubagentStart`, `SubagentStop`, `SessionEnd`), the same fields, the same
+  `hookSpecificOutput.additionalContext` and `systemMessage`, and a held
+  close with `decision: block`.
+- Qwen's tools are `run_shell_command`, `edit`, `write_file`, `read_file`
+  and `agent`; a hook's matcher also takes Claude Code's names for them,
+  and the hooks count Qwen's.
+- A whole-file `write_file` is not counted by the stub counter, as on
+  Cursor: Qwen sends no diff to net it against.
+- The installer rewrites `.claude/` to `.qwen/` in the plugin's Markdown,
+  so one line of progress's skill names `.qwen/` where it names
+  `.claude/` here; the rule it states does not change.
+- With `*_LOG=1`, the logs go to the project's `.cursor/logs/`, as on
+  Codex and Droid: only Claude Code is recognised by its environment.
+
 ### Update, pin or roll back
 
 A release is a tag (`v0.22.0`) and a GitHub Release that lists each
@@ -667,6 +723,11 @@ On Codex the ref goes after `@` (or in `--ref`):
 - **Check which code you have.** The same `pluginsource.js` check, on
   `~/.codex/plugins/cache/3dgiordano-agent-plugins/<plugin>/<version>/`.
 
+Qwen Code installs a GitHub repository from its latest release first, the
+commit `stable` points at, and clones the default branch only when there
+is none; `qwen extensions update --all` updates them. Read from its
+source, not verified on a run.
+
 Cursor and Droid install from `main` for now. Cursor's import takes a
 repository URL and documents no branch or tag; it follows the branch the
 marketplace tracks. Factory documents `#<ref>` for Droid, and that a
@@ -702,7 +763,7 @@ has been run with a ref.
   agent still gets its reminders.
 - **For good:** uninstall from the host's plugin manager (`/plugin` on
   Claude Code, Customize → Plugins on Cursor, the `plugin` command on Codex
-  and Droid). With no hook left to sweep it, the state directory stays
+  and Droid, `qwen extensions uninstall <plugin>` on Qwen Code). With no hook left to sweep it, the state directory stays
   until the system's temp cleanup removes it or you delete it
   ([PRIVACY.md](PRIVACY.md) says where).
 
@@ -726,7 +787,7 @@ plugins/<name>/
   .codex-plugin/plugin.json       # Codex manifest (points at skills/ and hooks/hooks.json)
   .cursor-plugin/plugin.json      # Cursor manifest (points hooks at cursor/)
   skills/<name>/SKILL.md          # shared core - the single source of truth
-  hooks/                          # Claude Code + Codex (+ Droid) hook adapter
+  hooks/                          # Claude Code + Codex (+ Droid, Qwen Code) hook adapter
   cursor/                         # Cursor hook adapter
   lib/                            # code shared by the adapters
 docs/                             # how it works, evidence, research, FAQ, lexicon
@@ -773,7 +834,8 @@ each candidate threshold — the number is the signal only if it stays rare.
 CI runs the suite on Ubuntu, Windows and macOS across Node 18/20/22/24/26 for every push
 and pull request. The tests drive each hook script with the JSON its host
 sends and inspect stdout, stderr and exit codes, so a change that breaks a
-Claude Code, Codex or Cursor contract, or Droid's documented one, fails
+Claude Code, Codex or Cursor contract, or Droid's documented one or Qwen
+Code's as its source builds it, fails
 before it ships.
 
 ## License

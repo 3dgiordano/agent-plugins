@@ -44,7 +44,9 @@ const cadence = require('../lib/cadence.js');
 const conjecture = require('../lib/conjecture.js');
 const { cwdOf, context, actorOf } = require('../lib/host.js');
 
-const SHELL_TOOLS = /^(?:Bash|PowerShell|Monitor|BashOutput|TaskOutput|Execute)$/; // Execute: Droid's shell
+// Execute: Droid's shell. run_shell_command: Qwen Code's, which its matcher
+// lets through under the alias Bash and which reports its own id.
+const SHELL_TOOLS = /^(?:Bash|PowerShell|Monitor|BashOutput|TaskOutput|Execute|run_shell_command)$/;
 const HOST = 'claude';
 
 function outputOf(data) {

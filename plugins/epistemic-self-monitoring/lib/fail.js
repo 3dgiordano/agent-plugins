@@ -76,6 +76,15 @@ function outputText(o) {
     for (const k of ['stderr', 'stdout', 'output', 'result', 'content', 'text', 'error']) {
       if (typeof o[k] === 'string' && o[k]) parts.push(o[k]);
     }
+    // Qwen Code: {llmContent, returnDisplay}, the model's text a string or a
+    // list of {text} parts.
+    const llm = o.llmContent;
+    if (!parts.length && llm) {
+      for (const p of Array.isArray(llm) ? llm : [llm]) {
+        const t = typeof p === 'string' ? p : p && typeof p.text === 'string' ? p.text : '';
+        if (t) parts.push(t);
+      }
+    }
     if (parts.length) return parts.join('\n');
     try { return JSON.stringify(o); } catch (_) { return ''; }
   }
