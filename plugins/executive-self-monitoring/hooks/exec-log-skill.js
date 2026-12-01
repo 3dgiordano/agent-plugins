@@ -24,6 +24,7 @@ function main(raw) {
   if (!enabled()) return; // debug-only; skip parse work entirely when off
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
 
   const ti = data.tool_input || {};
   const skill = (typeof ti.skill === 'string' && ti.skill) ? ti.skill : '(unknown)';

@@ -35,6 +35,7 @@ function marker(sid) {
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   const subagent = data.hook_event_name === 'SubagentStart';
   const sid = data.session_id || 'nosession';
   if (!subagent && data.source === 'resume' && fs.existsSync(marker(sid))) return;

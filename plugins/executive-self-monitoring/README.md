@@ -56,6 +56,7 @@ Two pieces that install as one unit:
 | Cursor | `cursor/exec-observe-cursor.js` (`postToolUse`) | a document the agent read that changed on disk since its last read or edit of it: named with the result of the next tool call, once per change - the same record and line as on Claude Code, which says it at the next prompt. Any tool that points at a document read earlier, other than a read, is the agent's own edit; so is a shell command that names it |
 | Factory Droid (from its hooks reference; not run on Droid yet) | the Claude Code adapters above; the `PostToolUse` matcher also names Droid's `Create`, `ApplyPatch` and `Execute` | the cadence as on Claude Code; no subagent start (Droid has no such event), and a [PLAN CHECK] at the close is not read (its `Stop` sends no final message) |
 | Qwen Code (from its source; not run on Qwen Code yet) | the Claude Code adapters above; the matchers' Claude Code names are aliases Qwen takes for its own tools, and the hooks read Qwen's ids (`read_file`, `edit`, `write_file`, `run_shell_command`) | as on Claude Code |
+| GitHub Copilot CLI (payloads recorded on 1.0.117) | the Claude Code adapters above, from `com.github.copilot/hooks/hooks.json`; Copilot sends Claude Code's tool names | as on Claude Code; the built-in general-purpose subagent fires no subagent events |
 | Agent Plugins client | *(none)* | skill only — the agent decides when to apply it |
 
 All adapters are plain Node (ships with Claude Code and Cursor), have no

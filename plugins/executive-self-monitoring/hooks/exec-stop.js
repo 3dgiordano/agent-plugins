@@ -28,6 +28,7 @@ const HOST = 'claude';
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   if (actorOf(data) !== MAIN_ACTOR) return;
   let res = scan(writeback.turnText(data.transcript_path));
   if (!res.blocks) res = scan(data.last_assistant_message || '');

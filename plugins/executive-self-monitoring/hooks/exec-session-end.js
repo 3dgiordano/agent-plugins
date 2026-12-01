@@ -31,6 +31,7 @@ const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // a week: longer than any session, 
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) {}
+  data = require('../lib/host.js').normalize(data); if (!data) return;
 
   // This session's counter is kept for a resume, as the other plugins keep
   // their state (see their SessionEnd hooks); exec-session-start.js restarts

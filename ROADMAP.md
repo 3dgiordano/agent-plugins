@@ -1,6 +1,6 @@
 # Roadmap
 
-**Decision for Q4 2026 (owner, 2026-11-14): 3dgiordano-agent-plugins is a research-backed tool.** The work that comes first is being able to say, with evidence, what each plugin changes in an agent's work. Claude Code is the one fully supported host. New hosts and the directory listing wait for a trigger, with one exception the owner made on 2026-12-01: Qwen Code, which runs the Claude Code hooks from this repository as they are, is built for now and waits for its probe like Droid.
+**Decision for Q4 2026 (owner, 2026-11-14): 3dgiordano-agent-plugins is a research-backed tool.** The work that comes first is being able to say, with evidence, what each plugin changes in an agent's work. Claude Code is the one fully supported host. New hosts and the directory listing wait for a trigger, with two exceptions the owner made on 2026-12-01: Qwen Code, which runs the Claude Code hooks from this repository as they are, is built for now and waits for its probe like Droid; and GitHub Copilot CLI, built and probed the same day.
 
 This page states what that decision means for the next quarter. What has been measured, with its numbers, is in [docs/EVIDENCE.md](docs/EVIDENCE.md); the protocol a confirmatory study follows is in [docs/STUDY-PROTOCOL.md](docs/STUDY-PROTOCOL.md).
 
@@ -10,6 +10,7 @@ This page states what that decision means for the next quarter. What has been me
 | --- | --- | --- |
 | Claude Code | **Full** | Every hook runs, including the close checks and the two default holds. Outcome runs on the bench (benchmark 1.2.0); the adapters are tested with host-shaped JSON, and the failed-command payload was recorded from the host (2026-11-14). |
 | Cursor | **Measured, partial** | Outcome runs on the bench (benchmark 1.2.0). Headless Cursor never fires its close-time events, so the close checks and holds do not run there; the skill, the session-start text and the tool-time notices do. |
+| GitHub Copilot CLI | **Payloads recorded** | Recorded on Copilot CLI 1.0.117 (2026-12-01), the ten loaded from a checkout: every hook ran, the skill text, reminders and nudges reached the model, the close was read from the transcript, and the tests replay the recorded payloads. No outcome run, and no install from the marketplace yet. |
 | Codex | **Probe only** | Login, a bare baseline and hooks firing were probed (2026-10-22). No outcome run, and some payloads are not verified (whether `apply_patch` names its file, whether hooks honour `timeout`). |
 | Factory Droid | **Built for, not run** | Built from Droid's documentation; never run on Droid. |
 | Qwen Code | **Built for, not run** | Built from Qwen Code's source (0.29.1): it installs the Claude Code layout and runs `hooks/hooks.json` with Claude Code's events and fields. Never run on Qwen Code. |

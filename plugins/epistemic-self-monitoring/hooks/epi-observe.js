@@ -84,6 +84,7 @@ function failureOf(data) {
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   if (data.tool_name !== undefined && !SHELL_TOOLS.test(String(data.tool_name))) return;
   const sid = data.session_id || 'nosession';
   // Each actor keeps its own cadence: a subagent's commands neither spend nor

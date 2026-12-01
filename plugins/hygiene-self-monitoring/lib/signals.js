@@ -132,7 +132,8 @@ function createdList(st) {
   if (!Array.isArray(st.created)) st.created = [];
   return st.created;
 }
-const wholeWrite = (input) => Boolean(input) && typeof input.content === 'string' && input.old_string === undefined && input.old_str === undefined && !Array.isArray(input.edits);
+// A whole file: content, or file_text on GitHub Copilot CLI's Write.
+const wholeWrite = (input) => Boolean(input) && (typeof input.content === 'string' || typeof input.file_text === 'string') && input.old_string === undefined && input.old_str === undefined && !Array.isArray(input.edits);
 function markCreated(st, k) {
   const c = createdList(st);
   if (c.includes(k)) return;

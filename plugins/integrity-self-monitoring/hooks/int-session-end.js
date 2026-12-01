@@ -19,6 +19,7 @@ const state = require('../lib/state.js');
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) {}
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   /*
    * The session's state is kept: a Claude Code session is resumed (claude -c,
    * --resume, the desktop and web apps after the process was recycled) and

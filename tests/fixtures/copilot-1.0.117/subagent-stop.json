@@ -1,0 +1,14 @@
+{
+ "hook_event_name": "SubagentStop",
+ "session_id": "fef21475-37af-4341-9469-720033471703",
+ "timestamp": "2026-12-01T06:33:12.943Z",
+ "cwd": "C:\\work\\project",
+ "agent_id": "23993d0f-7069-4f9a-90d5-6e11c434aba7",
+ "agent_type": "explore",
+ "parent_agent_id": "fef21475-37af-4341-9469-720033471703",
+ "transcript_path": "C:\\Users\\user\\.copilot\\session-state\\fef21475-37af-4341-9469-720033471703\\events.jsonl",
+ "agent_name": "explore",
+ "last_assistant_message": "`sum.js` exports an anonymous function that subtracts `b` from `a`. So `sum(2, 3)` returns `-1`.",
+ "stop_reason": "end_turn",
+ "stop_hook_active": false
+}

@@ -7,7 +7,7 @@
 [![CI](https://github.com/3dgiordano/agent-plugins/actions/workflows/ci.yml/badge.svg)](https://github.com/3dgiordano/agent-plugins/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Full support: Claude Code](https://img.shields.io/badge/full%20support-Claude%20Code-brightgreen)](ROADMAP.md#hosts)
-[![Also: Cursor, Codex (probe only), Factory Droid and Qwen Code (not run yet), Agent Plugins (skill only)](https://img.shields.io/badge/also-Cursor%20%C2%B7%20Codex%20%28probe%29%20%C2%B7%20Factory%20Droid%20%C2%B7%20Qwen%20Code%20%28not%20run%29%20%C2%B7%20Agent%20Plugins%20%28skill%29-informational)](ROADMAP.md#hosts)
+[![Also: Cursor, Codex and Copilot CLI (probe only), Factory Droid and Qwen Code (not run yet), Agent Plugins (skill only)](https://img.shields.io/badge/also-Cursor%20%C2%B7%20Codex%20%C2%B7%20Copilot%20CLI%20%28probe%29%20%C2%B7%20Factory%20Droid%20%C2%B7%20Qwen%20Code%20%28not%20run%29%20%C2%B7%20Agent%20Plugins%20%28skill%29-informational)](ROADMAP.md#hosts)
 
 [![DeepWiki](https://img.shields.io/badge/DeepWiki-3dgiordano%2Fagent--plugins-blue.svg?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAyCAYAAAAnWDnqAAAAAXNSR0IArs4c6QAAA05JREFUaEPtmUtyEzEQhtWTQyQLHNak2AB7ZnyXZMEjXMGeK/AIi+QuHrMnbChYY7MIh8g01fJoopFb0uhhEqqcbWTp06/uv1saEDv4O3n3dV60RfP947Mm9/SQc0ICFQgzfc4CYZoTPAswgSJCCUJUnAAoRHOAUOcATwbmVLWdGoH//PB8mnKqScAhsD0kYP3j/Yt5LPQe2KvcXmGvRHcDnpxfL2zOYJ1mFwrryWTz0advv1Ut4CJgf5uhDuDj5eUcAUoahrdY/56ebRWeraTjMt/00Sh3UDtjgHtQNHwcRGOC98BJEAEymycmYcWwOprTgcB6VZ5JK5TAJ+fXGLBm3FDAmn6oPPjR4rKCAoJCal2eAiQp2x0vxTPB3ALO2CRkwmDy5WohzBDwSEFKRwPbknEggCPB/imwrycgxX2NzoMCHhPkDwqYMr9tRcP5qNrMZHkVnOjRMWwLCcr8ohBVb1OMjxLwGCvjTikrsBOiA6fNyCrm8V1rP93iVPpwaE+gO0SsWmPiXB+jikdf6SizrT5qKasx5j8ABbHpFTx+vFXp9EnYQmLx02h1QTTrl6eDqxLnGjporxl3NL3agEvXdT0WmEost648sQOYAeJS9Q7bfUVoMGnjo4AZdUMQku50McDcMWcBPvr0SzbTAFDfvJqwLzgxwATnCgnp4wDl6Aa+Ax283gghmj+vj7feE2KBBRMW3FzOpLOADl0Isb5587h/U4gGvkt5v60Z1VLG8BhYjbzRwyQZemwAd6cCR5/XFWLYZRIMpX39AR0tjaGGiGzLVyhse5C9RKC6ai42ppWPKiBagOvaYk8lO7DajerabOZP46Lby5wKjw1HCRx7p9sVMOWGzb/vA1hwiWc6jm3MvQDTogQkiqIhJV0nBQBTU+3okKCFDy9WwferkHjtxib7t3xIUQtHxnIwtx4mpg26/HfwVNVDb4oI9RHmx5WGelRVlrtiw43zboCLaxv46AZeB3IlTkwouebTr1y2NjSpHz68WNFjHvupy3q8TFn3Hos2IAk4Ju5dCo8B3wP7VPr/FGaKiG+T+v+TQqIrOqMTL1VdWV1DdmcbO8KXBz6esmYWYKPwDL5b5FA1a0hwapHiom0r/cKaoqr+27/XcrS5UwSMbQAAAABJRU5ErkJggg==)](https://deepwiki.com/3dgiordano/agent-plugins)
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/3dgiordano)](https://github.com/sponsors/3dgiordano)
@@ -16,8 +16,9 @@ Cognitive scaffolding for coding agents, by [3dgiordano](https://github.com/3dgi
 
 ## In one minute
 
-Ten independent plugins for Claude Code, Codex and Cursor, and for Factory
-Droid from its documentation and Qwen Code from its source. Each one gives a
+Ten independent plugins for Claude Code, Codex, Cursor and GitHub Copilot
+CLI, and for Factory Droid from its documentation and Qwen Code from its
+source. Each one gives a
 coding agent one of the self-checks a careful engineer runs in the
 background — *am I still on the plan?*, *is this actually verified?*, *is it
 worth another try?*, *is that a reason or a phrase?*, *did I do the hard
@@ -355,6 +356,14 @@ add the marketplace, then the ten with `droid plugin install`
 droid plugin marketplace add 3dgiordano/agent-plugins
 ```
 
+**GitHub Copilot CLI** (its payloads recorded; no outcome run yet) — add
+the marketplace, then the ten with `copilot plugin install`
+([GitHub Copilot CLI](#github-copilot-cli) has the list).
+
+```
+copilot plugin marketplace add 3dgiordano/agent-plugins
+```
+
 **Qwen Code** (built from its source; not run on Qwen Code yet) — install
 each of the ten from the marketplace with `qwen extensions install`
 ([Qwen Code](#qwen-code) has the list).
@@ -425,12 +434,13 @@ here is exactly what they are:
 - **Visible when it finds something.** A finding - a close without its
   block, a counter over its threshold, open items in the ledger - also shows
   you one line in the transcript (Claude Code, Codex and Qwen Code; Cursor has no field
-  for it, and Droid documents none). The ledger's line comes with your first message, not when the
+  for it, and Droid and Copilot CLI document none). The ledger's line comes with your first message, not when the
   session opens: the desktop app does not show a notice sent at session
   start. Off per plugin with `*_NOTICE=0`.
 - **Tested as the host runs them.** CI drives every adapter with the JSON its
-  host sends (for Droid, the JSON its hooks reference documents; for Qwen
-  Code, the JSON its source builds), on Ubuntu,
+  host sends (for Copilot CLI, payloads recorded from it; for Droid, the
+  JSON its hooks reference documents; for Qwen Code, the JSON its source
+  builds), on Ubuntu,
   Windows and macOS, Node 18/20/22/24/26.
 
 ## Research, not only software
@@ -466,13 +476,14 @@ GitHub's "Cite this repository" ([CITATION.cff](CITATION.cff)).
 ## Requirements
 
 - **`node` on the host's PATH, Node 22 or later recommended.** Every hook is
-  launched as `node <script>`, by Claude Code, Codex, Cursor, Droid or Qwen
-  Code. The hooks use Node's built-ins only (`fs`, `os`, `path`), with no packages and no
+  launched as `node <script>`, by Claude Code, Codex, Cursor, Copilot CLI,
+  Droid or Qwen Code. The hooks use Node's built-ins only (`fs`, `os`, `path`), with no packages and no
   network. CI tests Node 18, 20, 22, 24 and 26; 18 and 20 still work, but they
   are past their end of life upstream and no longer get security fixes, so
   they are discouraged.
 - **A host that runs plugin hooks**: Claude Code, Codex (after trusting the
-  hooks once with `/hooks`), or Cursor. On Cursor headless (`agent -p`),
+  hooks once with `/hooks`), Cursor, or GitHub Copilot CLI 1.0.117 or later
+  ([GitHub Copilot CLI](#github-copilot-cli)). On Cursor headless (`agent -p`),
   hooks run only when the process was not started from Git Bash. Factory
   Droid runs the Claude Code hooks, without the close checks
   ([Factory Droid](#factory-droid)). Qwen Code runs them with the close
@@ -566,6 +577,51 @@ Add this repo as a marketplace (Dashboard → Plugins → Add Marketplace → *I
 from Repo*, `3dgiordano/agent-plugins`), then install the plugin from
 **Customize → Plugins**. Cursor loads the shared skill directly and registers the
 `sessionStart` hook from `cursor/hooks.json`. Restart Cursor after installing.
+
+### GitHub Copilot CLI
+
+Copilot CLI 1.0.117 or later. Register this repository as a marketplace, then
+install each plugin from it; Copilot reads `.claude-plugin/marketplace.json`.
+
+```
+copilot plugin marketplace add 3dgiordano/agent-plugins
+copilot plugin install executive-self-monitoring@3dgiordano-agent-plugins
+copilot plugin install epistemic-self-monitoring@3dgiordano-agent-plugins
+copilot plugin install persistence-self-monitoring@3dgiordano-agent-plugins
+copilot plugin install termination-self-monitoring@3dgiordano-agent-plugins
+copilot plugin install aspiration-self-monitoring@3dgiordano-agent-plugins
+copilot plugin install coverage-self-monitoring@3dgiordano-agent-plugins
+copilot plugin install handoff-self-monitoring@3dgiordano-agent-plugins
+copilot plugin install progress-self-monitoring@3dgiordano-agent-plugins
+copilot plugin install integrity-self-monitoring@3dgiordano-agent-plugins
+copilot plugin install hygiene-self-monitoring@3dgiordano-agent-plugins
+```
+
+The skill loads on install. Copilot reads each plugin's
+`.plugin/plugin.json`, whose Agent Plugins `$schema` makes it take the hooks
+from `com.github.copilot/hooks/hooks.json`: the Claude Code hooks, run with
+`COPILOT_CLI=1` set. An organisation's Copilot policy can turn plugin hooks
+off.
+
+**Payloads recorded, no outcome run yet.** Recorded on Copilot CLI 1.0.117
+on Windows, with the ten loaded from a checkout (`--plugin-dir`); the tests
+replay those payloads. What the recording showed:
+
+- Every layer runs: the skill's text at session start and in every
+  subagent, the reminders on each prompt, the counters and nudges on tool
+  calls, the close checks and the held close. Copilot sends Claude Code's
+  tool names (`Bash`, `Read`, `Edit`, `Write`, `Agent`).
+- Copilot differs from Claude Code in what it sends, and the hooks read
+  its version: a tool's output in `tool_result`, the final message from
+  the transcript (its `Stop` sends none), a subagent's own session id. They
+  answer with a top-level `additionalContext`, the only one Copilot passes
+  to the model, and hold a close with `decision: block` on stdout.
+- The one-line notice to you did not show in the recorded run (`-p`), and
+  Copilot documents no `systemMessage`. The finding still reaches the agent
+  on the next prompt.
+- The built-in general-purpose subagent fires no subagent events, so it
+  does not get the skill's text; the others (explore, task, your own
+  agents) do.
 
 ### Factory Droid
 
@@ -728,6 +784,9 @@ commit `stable` points at, and clones the default branch only when there
 is none; `qwen extensions update --all` updates them. Read from its
 source, not verified on a run.
 
+Copilot CLI installs from the repository's default branch, `main`: its
+`plugin marketplace add` documents no branch or tag.
+
 Cursor and Droid install from `main` for now. Cursor's import takes a
 repository URL and documents no branch or tag; it follows the branch the
 marketplace tracks. Factory documents `#<ref>` for Droid, and that a
@@ -763,7 +822,8 @@ has been run with a ref.
   agent still gets its reminders.
 - **For good:** uninstall from the host's plugin manager (`/plugin` on
   Claude Code, Customize → Plugins on Cursor, the `plugin` command on Codex
-  and Droid, `qwen extensions uninstall <plugin>` on Qwen Code). With no hook left to sweep it, the state directory stays
+  and Droid, `copilot plugin uninstall <plugin>` on Copilot CLI,
+  `qwen extensions uninstall <plugin>` on Qwen Code). With no hook left to sweep it, the state directory stays
   until the system's temp cleanup removes it or you delete it
   ([PRIVACY.md](PRIVACY.md) says where).
 
@@ -787,7 +847,8 @@ plugins/<name>/
   .codex-plugin/plugin.json       # Codex manifest (points at skills/ and hooks/hooks.json)
   .cursor-plugin/plugin.json      # Cursor manifest (points hooks at cursor/)
   skills/<name>/SKILL.md          # shared core - the single source of truth
-  hooks/                          # Claude Code + Codex (+ Droid, Qwen Code) hook adapter
+  hooks/                          # Claude Code + Codex (+ Droid, Qwen Code, Copilot CLI) hook adapter
+  com.github.copilot/hooks/       # Copilot CLI's hook file: hooks/hooks.json, made by scripts/copilot-hooks.js
   cursor/                         # Cursor hook adapter
   lib/                            # code shared by the adapters
 docs/                             # how it works, evidence, research, FAQ, lexicon
@@ -834,8 +895,8 @@ each candidate threshold — the number is the signal only if it stays rare.
 CI runs the suite on Ubuntu, Windows and macOS across Node 18/20/22/24/26 for every push
 and pull request. The tests drive each hook script with the JSON its host
 sends and inspect stdout, stderr and exit codes, so a change that breaks a
-Claude Code, Codex or Cursor contract, or Droid's documented one or Qwen
-Code's as its source builds it, fails
+Claude Code, Codex, Cursor or Copilot CLI contract, or Droid's documented
+one or Qwen Code's as its source builds it, fails
 before it ships.
 
 ## License

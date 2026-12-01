@@ -69,6 +69,14 @@ questions — so the design is agreed before code is written.
   returnDisplay}`. A matcher may name Claude Code's tools (Qwen takes them as
   aliases); a check inside a script names Qwen's too. `tests/qwen.test.js`
   holds both.
+- **Copilot CLI runs `hooks/` too, from its own file.** Copilot takes a
+  plugin's hooks from `com.github.copilot/hooks/hooks.json`; run
+  `node scripts/copilot-hooks.js` after any change to `hooks/hooks.json` (the
+  suite fails until you do). Under Copilot (`COPILOT_CLI=1`), `normalize()`
+  in `lib/host.js` turns its payload into Claude Code's and `context()` and
+  `hold()` answer in its envelope, so a script reads the Claude Code fields
+  and writes through those two. `tests/copilot.test.js` replays payloads
+  recorded from Copilot.
 - **Hooks write the envelope, never plain text.** Everything a `hooks/`
   script says to the model goes out as
   `{"hookSpecificOutput":{"hookEventName":…,"additionalContext":…}}`
@@ -98,6 +106,8 @@ questions — so the design is agreed before code is written.
    skills/<name>/SKILL.md          # frontmatter: name: <name>, description: ...
    hooks/hooks.json + *.js         # Claude Code + Codex adapter
    cursor/hooks.json + *.js        # Cursor adapter
+   com.github.copilot/hooks/hooks.json  # Copilot CLI hook file - written by node scripts/copilot-hooks.js
+   lib/host.js                     # a copy of the others', unchanged (host payloads and envelopes)
    lib/                            # host-neutral logic; keep the counters/parsers here, testable in isolation
    lib/statedir.js                 # the state directory - a copy of the others', unchanged
    lib/off.js                      # the off switch - a copy with the plugin's own <PREFIX>_OFF
@@ -255,7 +265,7 @@ or to a message.
 | behaviour (Codex) | `node scripts/codex-eval.js --probe`, then `… <plugin>` | the same question through `codex exec` — hooks AND skill, like the Claude Code arm, see below |
 
 The suite lives in `tests/`, one file per area: `structure`, `docs` and
-`logging` for the collection, one file per plugin, `droid`, `qwen`, `session-end`
+`logging` for the collection, one file per plugin, `copilot`, `droid`, `qwen`, `session-end`
 and `actors` for the hosts and subagents, and `harness` (the CI guard, the
 eval runners and judges), `bench-session`, `bench-runs` and `placebo` for the
 bench and eval tooling. `node scripts/test.js` runs every file, each in

@@ -32,6 +32,7 @@ const HOST = 'claude';
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   const actor = actorOf(data);
   if (actor === MAIN_ACTOR) return; // the main agent's record is not this hook's to drop
   const sid = data.session_id || 'nosession';

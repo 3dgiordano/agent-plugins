@@ -34,6 +34,7 @@ const EVERY_N_TURNS = 5; // after the session-start fire, remind every N turns
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
 
   // A background task's completion is not a turn (lib/host.js notification).
   if (notification(data.prompt)) return;

@@ -20,6 +20,7 @@ const { context } = require('../lib/host.js');
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   if (data.hook_event_name !== 'SubagentStart') return;
   process.stdout.write(context('SubagentStart', msg.LOAD));
 }

@@ -1,0 +1,16 @@
+{
+ "hook_event_name": "PostToolUse",
+ "session_id": "fef21475-37af-4341-9469-720033471703",
+ "timestamp": "2026-12-01T06:31:50.997Z",
+ "cwd": "C:\\work\\project",
+ "tool_use_id": "toolu_01PTyD6G5h63iQBHgbEr2UXR",
+ "tool_name": "Bash",
+ "tool_input": {
+  "command": "node test.js",
+  "description": "Run the test file"
+ },
+ "tool_result": {
+  "result_type": "success",
+  "text_result_for_llm": "FAIL: sum(2,3) = -1\n<shellId: 0 completed with exit code 1>"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "hook_event_name": "UserPromptSubmit",
+ "session_id": "23993d0f-7069-4f9a-90d5-6e11c434aba7",
+ "timestamp": "2026-12-01T06:32:43.597Z",
+ "cwd": "C:\\work\\project",
+ "agent_id": "23993d0f-7069-4f9a-90d5-6e11c434aba7",
+ "agent_type": "explore",
+ "parent_agent_id": "fef21475-37af-4341-9469-720033471703",
+ "prompt": "[aspiration self-monitoring] The aspiration-self-monitoring skill is loaded for this session. Its text:\n\n# Aspiration Self-Monitoring Skill\n\n## In short\n\n- Befo [... 54277 characters cut from this fixture: the text of 6 skills that the plugins' SubagentStart hooks prepended, then the task ...] Read the file sum.js in the current working directory and report what function it contains and what it returns, specific"
+}

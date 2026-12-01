@@ -23,6 +23,7 @@ const HOST = 'claude';
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   const sid = data.session_id || 'nosession';
   // A subagent's tool call goes to the subagent's own record: its edits are
   // rolled up at the parent's close, its reviews never count as the parent's.

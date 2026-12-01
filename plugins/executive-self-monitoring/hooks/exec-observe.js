@@ -27,6 +27,7 @@ const { cwdOf, actorOf } = require('../lib/host.js');
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   const sid = data.session_id || 'nosession';
   if (/^(?:Bash|PowerShell|Execute|run_shell_command)$/.test(String(data.tool_name || ''))) {
     reads.shellRan('claude', sid, data.tool_input && data.tool_input.command, actorOf(data));

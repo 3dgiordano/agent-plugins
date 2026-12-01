@@ -70,12 +70,103 @@ function notice(label, findings, tail) {
 
 // The stdout envelope for `text` on `event` (a hook event name as the host
 // spells it), and for `note`, the notice. Either may be empty; callers write
-// nothing when both are.
+// nothing when both are. GitHub Copilot CLI reads only a top-level
+// `additionalContext` (recorded on 1.0.117: the nested one never reached the
+// model), so under Copilot the text goes there.
 function context(event, text, note) {
   const out = {};
-  if (text) out.hookSpecificOutput = { hookEventName: event, additionalContext: text };
+  if (text && copilot()) out.additionalContext = text;
+  else if (text) out.hookSpecificOutput = { hookEventName: event, additionalContext: text };
   if (note) out.systemMessage = note;
   return JSON.stringify(out);
+}
+
+/*
+ * GitHub Copilot CLI runs these hooks from com.github.copilot/hooks/hooks.json
+ * and exports COPILOT_CLI=1 to them. Configured with Claude Code's event names
+ * it sends Claude Code's fields and tool names, with four differences, all
+ * recorded on Copilot CLI 1.0.117:
+ * - a tool's output is `tool_result.text_result_for_llm`, not `tool_response`;
+ * - `Stop` names the transcript and does not send the final message;
+ * - inside a subagent, `session_id` is the subagent's own id, and the
+ *   subagent's task prompt and close fire `UserPromptSubmit` and `Stop` -
+ *   Claude Code keeps the parent's id and fires neither (its `SubagentStop`,
+ *   which Copilot also fires, carries the close);
+ * - `SubagentStart` comes with camelCase fields and no event name, and a new
+ *   session's `source` is `new`.
+ * normalize() turns such a payload into the one Claude Code sends, or into
+ * null for an event Claude Code would not have sent. Any other host's payload
+ * is returned as it is.
+ */
+function copilot() { return Boolean(process.env.COPILOT_CLI); }
+
+function normalize(data) {
+  if (!data || typeof data !== 'object' || !copilot()) return data;
+  if (!data.hook_event_name && data.agent_id && data.agentName !== undefined) {
+    data.hook_event_name = 'SubagentStart';
+    if (!data.session_id && data.sessionId) data.session_id = data.sessionId;
+  }
+  // A held close's reason comes back as a user message (hold() below).
+  if (data.hook_event_name === 'UserPromptSubmit' && HOLD_RE.test(String(data.prompt || ''))) return null;
+  if (data.agent_id && data.parent_agent_id && data.session_id === data.agent_id) {
+    if (data.hook_event_name === 'Stop' || data.hook_event_name === 'UserPromptSubmit') return null;
+    data.session_id = data.parent_agent_id;
+  }
+  if (data.tool_response === undefined && data.tool_result && typeof data.tool_result === 'object') {
+    data.tool_response = typeof data.tool_result.text_result_for_llm === 'string' ? data.tool_result.text_result_for_llm : '';
+  }
+  if (data.hook_event_name === 'Stop' && typeof data.last_assistant_message !== 'string') {
+    data.last_assistant_message = copilotFinalMessage(data.transcript_path);
+  }
+  if (data.source === 'new') data.source = 'startup';
+  return data;
+}
+
+/*
+ * Hold the close once, with `reason` for the agent. Claude Code, Codex and
+ * Droid read exit 2 with the reason on stderr. Copilot treats exit 2 on a
+ * Stop as a warning and holds only on `{decision: 'block', reason}` on
+ * stdout; it then hands the reason to the agent as a user message, which
+ * fires UserPromptSubmit with the reason as the prompt. There the reason
+ * opens with the plugin's marker, so normalize() can tell it is no user's
+ * turn.
+ */
+const HOLD_RE = /^\s*\[\w+ self-monitoring\] /;
+function hold(label, reason) {
+  if (copilot()) { process.stdout.write(JSON.stringify({ decision: 'block', reason: `[${label}] ${reason}` })); return; }
+  process.stderr.write(reason);
+  process.exitCode = 2;
+}
+
+// The final message of the main agent's turn, from Copilot's events.jsonl:
+// the last `assistant.message` with text, after the last user message. A
+// subagent's lines carry an `agentId`; the main agent's do not.
+const TRANSCRIPT_TAIL = 2 * 1024 * 1024;
+function copilotFinalMessage(file) {
+  if (typeof file !== 'string' || !file) return '';
+  let raw = '';
+  try {
+    const fs = require('fs');
+    const fd = fs.openSync(file, 'r');
+    try {
+      const size = fs.fstatSync(fd).size;
+      const len = Math.min(size, TRANSCRIPT_TAIL);
+      const buf = Buffer.alloc(len);
+      fs.readSync(fd, buf, 0, len, size - len);
+      raw = buf.toString('utf8');
+      if (len < size) raw = raw.slice(raw.indexOf('\n') + 1);
+    } finally { fs.closeSync(fd); }
+  } catch (_) { return ''; }
+  const lines = raw.split('\n');
+  for (let i = lines.length - 1; i >= 0; i--) {
+    let o;
+    try { o = JSON.parse(lines[i]); } catch (_) { continue; }
+    if (!o || o.agentId) continue;
+    if (o.type === 'user.message') return '';
+    const c = o.type === 'assistant.message' && o.data && o.data.content;
+    if (typeof c === 'string' && c.trim()) return c;
+  }
+  return '';
 }
 
 /*
@@ -165,4 +256,4 @@ function readLimit(run, ms = READ_LIMIT_MS) {
   }, ms).unref();
 }
 
-module.exports = { cwdOf, actorOf, MAIN_ACTOR, context, notice, finding, userText, notification, skillText, INJECT_MAX, READ_LIMIT_MS, readLimit };
+module.exports = { cwdOf, actorOf, MAIN_ACTOR, context, normalize, copilot, hold, notice, finding, userText, notification, skillText, INJECT_MAX, READ_LIMIT_MS, readLimit };

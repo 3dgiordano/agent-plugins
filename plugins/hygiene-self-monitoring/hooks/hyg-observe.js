@@ -25,6 +25,7 @@ const HOST = 'claude';
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   const sid = data.session_id || 'nosession';
   const cwd = cwdOf(data);
   // A subagent's tool call goes to its own record, measured against the

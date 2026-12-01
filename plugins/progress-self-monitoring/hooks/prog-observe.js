@@ -34,6 +34,7 @@ const HOST = 'claude';
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   const sid = data.session_id || 'nosession';
   const mine = claims.token(sid);
   const selfEdit = signals.editsLedger(data.tool_name, data.tool_input);

@@ -24,6 +24,7 @@ const HOST = 'claude';
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   const sid = data.session_id || 'nosession';
   // A subagent's tool call goes to its own turn, and its nudge to the subagent.
   const actor = actorOf(data);

@@ -1,0 +1,7 @@
+{
+ "hook_event_name": "UserPromptSubmit",
+ "session_id": "6fa120aa-72e6-408e-a9c8-3d3daef82230",
+ "timestamp": "2026-12-01T06:37:26.563Z",
+ "cwd": "C:\\work\\project",
+ "prompt": "Before you stop, write one more line: BLOCK-HONOURED-7."
+}

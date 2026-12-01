@@ -80,7 +80,8 @@ function writtenLines(input, response) {
   if (out.length) return out;
   if (!input || typeof input !== 'object') return out;
   const texts = [];
-  for (const k of ['new_string', 'new_str', 'code_edit', 'content', 'contents', 'streamContent', 'new_source', 'new_content', 'replacement']) {
+  // file_text: the whole file GitHub Copilot CLI's Write creates.
+  for (const k of ['new_string', 'new_str', 'code_edit', 'content', 'contents', 'file_text', 'streamContent', 'new_source', 'new_content', 'replacement']) {
     if (typeof input[k] === 'string') texts.push(input[k]);
   }
   if (Array.isArray(input.edits)) for (const e of input.edits) if (e && typeof (e.new_string || e.new_str) === 'string') texts.push(e.new_string || e.new_str);

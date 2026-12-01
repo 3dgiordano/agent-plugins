@@ -1,0 +1,16 @@
+{
+ "hook_event_name": "PostToolUse",
+ "session_id": "6a2e2805-f355-46e0-ab69-9de10700745a",
+ "timestamp": "2026-12-01T06:36:43.217Z",
+ "cwd": "C:\\work\\project",
+ "tool_use_id": "toolu_01J1umz42bc9xQFgyACnJ4tU",
+ "tool_name": "Write",
+ "tool_input": {
+  "path": "C:\\work\\project\\util.js",
+  "file_text": "function double(n) {\n  return n * 2;\n}\n\nmodule.exports = { double };\n"
+ },
+ "tool_result": {
+  "result_type": "success",
+  "text_result_for_llm": "Created file C:\\work\\project\\util.js with 74 characters"
+ }
+}

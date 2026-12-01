@@ -43,6 +43,7 @@ const HOST = 'claude';
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   const sid = data.session_id || 'nosession';
   // A background task's completion is not a turn (lib/host.js notification).
   if (notification(data.prompt)) return;

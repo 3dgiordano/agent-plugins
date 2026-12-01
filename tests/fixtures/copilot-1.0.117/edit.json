@@ -1,0 +1,17 @@
+{
+ "hook_event_name": "PostToolUse",
+ "session_id": "fef21475-37af-4341-9469-720033471703",
+ "timestamp": "2026-12-01T06:34:01.591Z",
+ "cwd": "C:\\work\\project",
+ "tool_use_id": "toolu_01QTvmMvv4iQVYsKv7tXg529",
+ "tool_name": "Edit",
+ "tool_input": {
+  "path": "C:\\work\\project\\sum.js",
+  "old_str": "module.exports = (a, b) => a - b;",
+  "new_str": "module.exports = (a, b) => a + b;"
+ },
+ "tool_result": {
+  "result_type": "success",
+  "text_result_for_llm": "File C:\\work\\project\\sum.js updated with changes."
+ }
+}

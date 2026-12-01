@@ -30,6 +30,7 @@ const MAX_DISPUTED = 32;
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   const sid = data.session_id || 'nosession';
 
   // SubagentStop carries the same last_assistant_message as Stop, but a

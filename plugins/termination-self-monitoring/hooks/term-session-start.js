@@ -21,6 +21,7 @@ const state = require('../lib/state.js');
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   // A resume brings the transcript back whole, the earlier load in it: only a compaction loses it.
   if (data.source !== 'compact') return;
   state.update('claude', data.session_id || 'nosession', (st) => { st.reload = true; });

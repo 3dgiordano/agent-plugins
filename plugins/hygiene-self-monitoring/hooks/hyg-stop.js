@@ -34,6 +34,7 @@ const MAX_SETTLED = 400;
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   const sid = data.session_id || 'nosession';
   const subagent = data.hook_event_name === 'SubagentStop';
   const actor = actorOf(data);
@@ -86,8 +87,7 @@ function main(raw) {
   }
   if (!subagent && !blocking && res.violations.length && notices()) process.stdout.write(context('Stop', '', msg.notice(res.violations)));
   if (blocking) {
-    process.stderr.write(msg.blockReason(res.violations));
-    process.exitCode = 2;
+    require('../lib/host.js').hold('hygiene self-monitoring', msg.blockReason(res.violations));
   }
 }
 

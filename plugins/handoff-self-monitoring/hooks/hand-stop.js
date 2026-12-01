@@ -38,6 +38,7 @@ const HOST = 'claude';
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   const sid = data.session_id || 'nosession';
 
   // SubagentStop carries the same last_assistant_message as Stop, but a
@@ -90,8 +91,7 @@ function main(raw) {
   if (res.violations.length && !blocking && !subagent && notices()) process.stdout.write(context('Stop', '', msg.notice(res.violations)));
 
   if (blocking) {
-    process.stderr.write(msg.blockReason(res.violations));
-    process.exitCode = 2;
+    require('../lib/host.js').hold('handoff self-monitoring', msg.blockReason(res.violations));
   }
 }
 

@@ -27,6 +27,7 @@ const { cwdOf } = require('../lib/host.js');
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) {}
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   const sid = data.session_id || 'nosession';
   const cwd = cwdOf(data);
 

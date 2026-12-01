@@ -21,6 +21,7 @@ const statedir = require('../lib/statedir.js');
 function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
+  data = require('../lib/host.js').normalize(data); if (!data) return;
   // A resume brings the transcript back whole, the earlier load in it: only a compaction loses it.
   if (data.source !== 'compact') return;
   const sid = typeof data.session_id === 'string' && data.session_id ? data.session_id : 'nosession';
