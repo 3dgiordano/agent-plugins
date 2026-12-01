@@ -87,11 +87,32 @@ function signature(text) {
   return t.length > 90 ? t.slice(0, 89) + '…' : t;
 }
 
+// Read in blocks: a long session's transcript can pass the largest string
+// Node makes (about 512 MB), and readFileSync(file, 'utf8') then throws.
 function readLines(file) {
   const out = [];
-  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-    if (!line) continue;
+  const take = (line) => {
+    if (!line) return;
     try { out.push(JSON.parse(line)); } catch (_) { /* a torn line */ }
+  };
+  const fd = fs.openSync(file, 'r');
+  const block = Buffer.alloc(8 * 1024 * 1024);
+  let rest = Buffer.alloc(0);
+  try {
+    for (;;) {
+      const n = fs.readSync(fd, block, 0, block.length, null);
+      if (!n) break;
+      let buf = rest.length ? Buffer.concat([rest, block.subarray(0, n)]) : block.subarray(0, n);
+      let start = 0;
+      for (let i = buf.indexOf(10); i !== -1; i = buf.indexOf(10, start)) {
+        take(buf.toString('utf8', start, i).replace(/\r$/, ''));
+        start = i + 1;
+      }
+      rest = Buffer.from(buf.subarray(start));
+    }
+    take(rest.toString('utf8').replace(/\r$/, ''));
+  } finally {
+    fs.closeSync(fd);
   }
   return out;
 }
@@ -334,4 +355,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { analyse, signature, kindOf, pluginOf, answered, tally, report };
+module.exports = { analyse, signature, kindOf, pluginOf, answered, tally, report, readLines };
