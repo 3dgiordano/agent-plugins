@@ -54,10 +54,10 @@ And one where it stays quiet: "What is the difference between `module.exports` a
 
 ## Troubleshooting
 
-- **Nothing happens at all.** The hooks are Node.js scripts and need Node 18 or later on the `PATH` of the shell the host starts (`node --version`). In Claude chat only the skill loads; the hooks run in Claude Code, Cowork on the desktop, and Cursor.
+- **Nothing happens at all.** The hooks are Node.js scripts and need Node 18 or later on the `PATH` of the shell the host starts (`node --version`). In Claude chat only the skill loads; the hooks run in Claude Code, Cowork on the desktop, Cursor, and Grok Build (its terminal app).
 - **A close was held once.** By default the only close held is a `[HYGIENE CHECK]` that keeps what its Outside names while the edit record shows a public function changed that Request names does not name; with `HYGMON_STRICT=1` any finding holds the close once. See *The gate*.
 - **Too many notice lines.** `HYGMON_NOTICE=0` turns off the one line the user sees; what the agent is told does not change.
-- **Seeing what the hooks decided.** `HYGMON_LOG=1` writes `.claude/logs/hygiene-self-monitoring.jsonl` (`.cursor/logs/` on Cursor) in the project: local, size-capped, deleted by removing the file. See *Debug log* below.
+- **Seeing what the hooks decided.** `HYGMON_LOG=1` writes `.claude/logs/hygiene-self-monitoring.jsonl` (`.cursor/logs/` on Cursor, `.grok/logs/` on Grok Build) in the project: local, size-capped, deleted by removing the file. See *Debug log* below.
 - **Something else.** Open an issue at https://github.com/3dgiordano/agent-plugins/issues with the host, the plugin version and the log lines; leave out conversation text.
 
 ## What it does on your machine
@@ -76,7 +76,7 @@ And one where it stays quiet: "What is the difference between `module.exports` a
 # bash:        export HYGMON_LOG=1        export HYGMON_STRICT=1
 ```
 
-JSONL under `<project>/.claude/logs/hygiene-self-monitoring.jsonl` (Claude Code) or `<project>/.cursor/logs/…` (Cursor); override with `HYGMON_LOG_HOST=claude|cursor`. Rotates at ~256 KB to a single `.1` backup.
+JSONL under `<project>/.claude/logs/hygiene-self-monitoring.jsonl` (Claude Code) or `<project>/.cursor/logs/…` (Cursor) or `<project>/.grok/logs/…` (Grok Build); override with `HYGMON_LOG_HOST=claude|cursor|grok`. Rotates at ~256 KB to a single `.1` backup.
 
 | Event | Fields | Meaning |
 |-------|--------|---------|

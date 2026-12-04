@@ -1,0 +1,16 @@
+{
+ "hookEventName": "user_prompt_submit",
+ "sessionId": "00801483-e28f-4668-b51c-2486f07e1fae",
+ "cwd": "C:\\work\\project",
+ "workspaceRoot": "C:\\work\\project",
+ "timestamp": "2026-12-02T02:53:39.664426500+00:00",
+ "promptId": "b22ba141-09cd-47fa-81c8-5ad7552e9961",
+ "permissionMode": "bypassPermissions",
+ "prompt": "Read the file at C:\\work\\project\\NOTES.md and report only its first line as your final answer.",
+ "subagentType": "general-purpose",
+ "hook_event_name": "UserPromptSubmit",
+ "session_id": "00801483-e28f-4668-b51c-2486f07e1fae",
+ "permission_mode": "bypassPermissions",
+ "_grok_hook_event": "user_prompt_submit",
+ "_grok_session_id": "00801483-e28f-4668-b51c-2486f07e1fae"
+}

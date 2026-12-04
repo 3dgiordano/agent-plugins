@@ -1,0 +1,27 @@
+{
+  "name": "persistence-self-monitoring",
+  "displayName": "Persistence Self-Monitoring",
+  "version": "0.6.0",
+  "description": "Persist-or-quit signal: counts repeated attempts on the same file, command or error, and asks the agent to switch approach or report to you when a threshold is crossed. Part of the 3dgiordano agent-plugins collection.",
+  "author": {
+    "name": "David Giordano (3dgiordano)",
+    "url": "https://github.com/3dgiordano"
+  },
+  "homepage": "https://github.com/3dgiordano/agent-plugins/tree/main/plugins/persistence-self-monitoring",
+  "repository": "https://github.com/3dgiordano/agent-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "persistence",
+    "self-monitoring",
+    "sunk-cost",
+    "perseveration",
+    "stuck-detection",
+    "effort-regulation",
+    "metacognition",
+    "agent-loop",
+    "3dgiordano",
+    "agent-plugins"
+  ],
+  "skills": "./skills/",
+  "hooks": "./grok/hooks.json"
+}

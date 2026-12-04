@@ -1,0 +1,84 @@
+{
+ "hookEventName": "post_tool_use",
+ "sessionId": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "cwd": "C:\\work\\project",
+ "workspaceRoot": "C:\\work\\project",
+ "timestamp": "2026-12-02T02:53:17.419918900+00:00",
+ "transcriptPath": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "permissionMode": "bypassPermissions",
+ "toolName": "grep",
+ "toolUseId": "call-16944d8e-efa5-449b-b4e4-e36b60f4fc91-composer_call_4Szk0jBx\nfc_6d54909d-fafd-4ded-bddc-b2ec724cd057_0",
+ "toolInput": {
+  "pattern": "export",
+  "path": "C:\\work\\project"
+ },
+ "toolResult": {
+  "success": {
+   "pattern": "export",
+   "path": "C:\\work\\project",
+   "outputMode": "content",
+   "workspaceResults": {
+    "C:\\work\\project": {
+     "content": {
+      "matches": [
+       {
+        "file": ".\\src\\math.js",
+        "matches": [
+         {
+          "lineNumber": 1,
+          "content": "export function add(a, b) {"
+         }
+        ]
+       }
+      ],
+      "totalLines": 1,
+      "totalMatchedLines": 1
+     }
+    }
+   }
+  }
+ },
+ "toolInputTruncated": false,
+ "toolResultTruncated": false,
+ "durationMs": 91,
+ "isBackgrounded": false,
+ "hook_event_name": "PostToolUse",
+ "session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "transcript_path": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "permission_mode": "bypassPermissions",
+ "tool_name": "grep",
+ "tool_input": {
+  "pattern": "export",
+  "path": "C:\\work\\project"
+ },
+ "tool_response": {
+  "success": {
+   "pattern": "export",
+   "path": "C:\\work\\project",
+   "outputMode": "content",
+   "workspaceResults": {
+    "C:\\work\\project": {
+     "content": {
+      "matches": [
+       {
+        "file": ".\\src\\math.js",
+        "matches": [
+         {
+          "lineNumber": 1,
+          "content": "export function add(a, b) {"
+         }
+        ]
+       }
+      ],
+      "totalLines": 1,
+      "totalMatchedLines": 1
+     }
+    }
+   }
+  }
+ },
+ "tool_use_id": "call-16944d8e-efa5-449b-b4e4-e36b60f4fc91-composer_call_4Szk0jBx\nfc_6d54909d-fafd-4ded-bddc-b2ec724cd057_0",
+ "duration_ms": 91,
+ "_grok_hook_event": "post_tool_use",
+ "_grok_session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0"
+}

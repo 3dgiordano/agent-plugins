@@ -13,9 +13,11 @@ Every hook in this repository, on every host:
   **data** — it is never evaluated, executed, or passed to a shell;
 - writes at most two places: a small per-session state file in the state
   directory (on Claude Code and Codex, one
-  more per subagent of the session, its name ending `--<agent id>`), and — only when the corresponding
-  `*_LOG` env var is set — a JSONL log under `<project>/.claude/logs/` or
-  `<project>/.cursor/logs/`, rotated at ~256 KB. One directory, named after the
+  more per subagent of the session, its name ending `--<agent id>`; on Grok
+  Build also `grokq-<plugin>-<session>.jsonl`, what the plugin said waiting
+  for the next tool call), and — only when the corresponding
+  `*_LOG` env var is set — a JSONL log under `<project>/.claude/logs/`,
+  `<project>/.cursor/logs/` or `<project>/.grok/logs/`, rotated at ~256 KB. One directory, named after the
   marketplace, so you can see what put it there, list it, and remove it whole.
   It is the user's own: `<os-temp-dir>/3dgiordano-agent-plugins-<uid>/` on
   Linux and macOS, created `0700`, and used only while it is a real directory

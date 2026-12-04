@@ -1,0 +1,14 @@
+{
+ "hookEventName": "session_start",
+ "sessionId": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "cwd": "C:\\work\\project",
+ "workspaceRoot": "C:\\work\\project",
+ "timestamp": "2026-12-02T02:53:05.141383400+00:00",
+ "permissionMode": "bypassPermissions",
+ "source": "new",
+ "hook_event_name": "SessionStart",
+ "session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "permission_mode": "bypassPermissions",
+ "_grok_hook_event": "session_start",
+ "_grok_session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0"
+}

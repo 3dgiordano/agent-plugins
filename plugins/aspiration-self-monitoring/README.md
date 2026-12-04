@@ -122,7 +122,7 @@ The same rules for every plugin in the collection, and how to report a hook that
 # bash:        export ASPMON_LOG=1        export ASPMON_STRICT=1
 ```
 
-JSONL under `<project>/.claude/logs/aspiration-self-monitoring.jsonl` (Claude Code) or `<project>/.cursor/logs/…` (Cursor); override with `ASPMON_LOG_HOST=claude|cursor`. Rotates at ~256 KB to a single `.1` backup.
+JSONL under `<project>/.claude/logs/aspiration-self-monitoring.jsonl` (Claude Code) or `<project>/.cursor/logs/…` (Cursor) or `<project>/.grok/logs/…` (Grok Build); override with `ASPMON_LOG_HOST=claude|cursor|grok`. Rotates at ~256 KB to a single `.1` backup.
 
 | Event | Fields | Meaning |
 |-------|--------|---------|

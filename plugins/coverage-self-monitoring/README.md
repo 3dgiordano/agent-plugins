@@ -231,8 +231,8 @@ track nothing and write no files.
 ```
 
 JSONL under `<project>/.claude/logs/coverage-self-monitoring.jsonl` (Claude
-Code) or `<project>/.cursor/logs/…` (Cursor); override with
-`COVMON_LOG_HOST=claude|cursor`. Rotates at ~256 KB to a single `.1` backup.
+Code) or `<project>/.cursor/logs/…` (Cursor) or `<project>/.grok/logs/…` (Grok Build); override with
+`COVMON_LOG_HOST=claude|cursor|grok`. Rotates at ~256 KB to a single `.1` backup.
 
 | Event | Fields | Meaning |
 |-------|--------|---------|

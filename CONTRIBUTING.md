@@ -77,6 +77,21 @@ questions — so the design is agreed before code is written.
   `hold()` answer in its envelope, so a script reads the Claude Code fields
   and writes through those two. `tests/copilot.test.js` replays payloads
   recorded from Copilot.
+- **Grok Build has its own manifest and hook file.** Grok Build (the CLI
+  that grew out of Cursor, a host of its own beside it) reads `.grok-plugin/plugin.json` before
+  `.claude-plugin/`, and its Claude Code support differs where these hooks
+  depend on it, so each plugin ships `.grok-plugin/plugin.json` and
+  `grok/hooks.json`; run `node scripts/grok-hooks.js` after any change to
+  `hooks/hooks.json` or `.claude-plugin/plugin.json` (the suite fails until
+  you do). The scripts are the Claude Code ones: under Grok
+  (`GROK_HOOK_EVENT` set), `normalize()` in `lib/host.js` turns its payload
+  into Claude Code's - tool names, outputs, a subagent's own session - and
+  `context()` holds what a hook says where Grok gives the model nothing
+  (SessionStart, UserPromptSubmit, SubagentStart, Stop) for
+  `grok/deliver.js`, which hands it over with the result of the next tool
+  call that runs (PostToolUse and PostToolUseFailure). Never ship a
+  root `plugin.json`: Grok reads it before every host's own.
+  `tests/grok.test.js` replays payloads recorded from Grok.
 - **Hooks write the envelope, never plain text.** Everything a `hooks/`
   script says to the model goes out as
   `{"hookSpecificOutput":{"hookEventName":…,"additionalContext":…}}`
@@ -107,6 +122,8 @@ questions — so the design is agreed before code is written.
    hooks/hooks.json + *.js         # Claude Code + Codex adapter
    cursor/hooks.json + *.js        # Cursor adapter
    com.github.copilot/hooks/hooks.json  # Copilot CLI hook file - written by node scripts/copilot-hooks.js
+   .grok-plugin/plugin.json + grok/hooks.json  # Grok Build manifest and hook file - written by node scripts/grok-hooks.js
+   grok/deliver.js                 # Grok Build PostToolUse hook - a copy of the others', with the plugin's own <PREFIX>_OFF
    lib/host.js                     # a copy of the others', unchanged (host payloads and envelopes)
    lib/                            # host-neutral logic; keep the counters/parsers here, testable in isolation
    lib/statedir.js                 # the state directory - a copy of the others', unchanged
@@ -265,7 +282,7 @@ or to a message.
 | behaviour (Codex) | `node scripts/codex-eval.js --probe`, then `… <plugin>` | the same question through `codex exec` — hooks AND skill, like the Claude Code arm, see below |
 
 The suite lives in `tests/`, one file per area: `structure`, `docs` and
-`logging` for the collection, one file per plugin, `copilot`, `droid`, `qwen`, `session-end`
+`logging` for the collection, one file per plugin, `copilot`, `droid`, `grok`, `qwen`, `session-end`
 and `actors` for the hosts and subagents, and `harness` (the CI guard, the
 eval runners and judges), `bench-session`, `bench-runs` and `placebo` for the
 bench and eval tooling. `node scripts/test.js` runs every file, each in

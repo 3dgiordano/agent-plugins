@@ -196,11 +196,11 @@ And one where it stays quiet: reformatting a changelog entry without changing it
 
 ## Troubleshooting
 
-- **Nothing happens at all.** The hooks are Node.js scripts and need Node 18 or later on the `PATH` of the shell the host starts (`node --version`). In Claude chat only the skill loads; the hooks run in Claude Code, Cowork on the desktop, and Cursor.
+- **Nothing happens at all.** The hooks are Node.js scripts and need Node 18 or later on the `PATH` of the shell the host starts (`node --version`). In Claude chat only the skill loads; the hooks run in Claude Code, Cowork on the desktop, Cursor, and Grok Build (its terminal app).
 - **A closure was held.** With `EPIMON_STRICT=1` the closure gate holds a close once when an `[EPISTEMIC CLOSE]` block breaks a rule - a conjecture with no `Falsifier`, a `verified` with no `Verified by`, no `Scope`; the next close goes through. Without the variable nothing is held - the finding is one line on the next prompt.
 - **Too many notice lines.** `EPIMON_NOTICE=0` turns off the one line the user sees; what the agent is told does not change.
 - **A background command failed and no nudge came.** On Claude Code a command run in the background is read back with Read, from its task's output file, and Read is not watched: every Read would start the hook to find the few that are a command's output. A command run in the foreground is watched, whatever its exit code; so is a PowerShell cmdlet error that leaves the exit code at 0 (`Set-Location : Cannot find path…`, `… is not recognized as the name of a cmdlet`).
-- **Seeing what the hooks decided.** `EPIMON_LOG=1` writes `.claude/logs/epistemic-self-monitoring.jsonl` (`.cursor/logs/` on Cursor) in the project: local, size-capped, deleted by removing the file. See *Debug log* below.
+- **Seeing what the hooks decided.** `EPIMON_LOG=1` writes `.claude/logs/epistemic-self-monitoring.jsonl` (`.cursor/logs/` on Cursor, `.grok/logs/` on Grok Build) in the project: local, size-capped, deleted by removing the file. See *Debug log* below.
 - **Something else.** Open an issue at https://github.com/3dgiordano/agent-plugins/issues with the host, the plugin version and the log lines; leave out conversation text.
 
 ## What it does on your machine
@@ -226,8 +226,8 @@ track nothing and write no files.
 ```
 
 JSONL under `<project>/.claude/logs/epistemic-self-monitoring.jsonl` (Claude
-Code) or `<project>/.cursor/logs/…` (Cursor); override with
-`EPIMON_LOG_HOST=claude|cursor`. Rotates at ~256 KB to a single `.1` backup.
+Code) or `<project>/.cursor/logs/…` (Cursor) or `<project>/.grok/logs/…` (Grok Build); override with
+`EPIMON_LOG_HOST=claude|cursor|grok`. Rotates at ~256 KB to a single `.1` backup.
 
 | Event | Fields | Meaning |
 |-------|--------|---------|

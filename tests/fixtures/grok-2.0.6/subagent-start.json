@@ -1,0 +1,19 @@
+{
+ "hookEventName": "subagent_start",
+ "sessionId": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "cwd": "C:\\work\\project",
+ "workspaceRoot": "C:\\work\\project",
+ "timestamp": "2026-12-02T02:53:39.664471600+00:00",
+ "transcriptPath": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "promptId": "f86dd6f4-dc5c-4077-bfa8-09a37b420b9a",
+ "permissionMode": "bypassPermissions",
+ "subagentId": "00801483-e28f-4668-b51c-2486f07e1fae",
+ "subagentType": "general-purpose",
+ "description": "Read NOTES.md first line",
+ "hook_event_name": "SubagentStart",
+ "session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "transcript_path": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "permission_mode": "bypassPermissions",
+ "_grok_hook_event": "subagent_start",
+ "_grok_session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0"
+}

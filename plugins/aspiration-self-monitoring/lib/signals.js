@@ -37,9 +37,10 @@ const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|tiff?|ico|avif|svg)$/i;
 const SVG_EXT = /\.svg$/i;
 const LEDGER_RE = /(?:^|\/)\.agent\/progress(?:-[^/]+)?\.md$/;
 // The host's own notes about the work, like the ledger: the agent's memory
-// files, its plan files, and the session's scratchpad (Claude Code). What is
-// written there is not a result the request asked for.
-const NOTES_RE = /\/\.claude\/projects\/[^/]+\/memory\/|\/\.claude\/plans\/|\/claude\/[^/]+\/[^/]+\/scratchpad\//;
+// files, its plan files, and the session's scratchpad (Claude Code); Grok
+// Build's memory and a session's plan.md. What is written there is not a
+// result the request asked for.
+const NOTES_RE = /\/\.claude\/projects\/[^/]+\/memory\/|\/\.claude\/plans\/|\/claude\/[^/]+\/[^/]+\/scratchpad\/|\/\.grok\/memory(?:-v2)?\/|\/\.grok\/sessions\/[^/]+\/[^/]+\/plan\.md$/;
 const MAX_PENDING = 64;
 const MAX_SEEN = 500;
 const MAX_COUNT = 2000;

@@ -1,0 +1,27 @@
+{
+  "name": "coverage-self-monitoring",
+  "displayName": "Coverage Self-Monitoring",
+  "version": "0.7.4",
+  "description": "Parts-ledger discipline: the agent lists the parts of a request, takes the hardest first, and closes each one as done, blocked with a reason, or returned to you - none silently dropped. Part of the 3dgiordano agent-plugins collection.",
+  "author": {
+    "name": "David Giordano (3dgiordano)",
+    "url": "https://github.com/3dgiordano"
+  },
+  "homepage": "https://github.com/3dgiordano/agent-plugins/tree/main/plugins/coverage-self-monitoring",
+  "repository": "https://github.com/3dgiordano/agent-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "coverage",
+    "self-monitoring",
+    "partial-completion",
+    "goal-substitution",
+    "shortcut",
+    "stub-detection",
+    "metacognition",
+    "agent-loop",
+    "3dgiordano",
+    "agent-plugins"
+  ],
+  "skills": "./skills/",
+  "hooks": "./grok/hooks.json"
+}

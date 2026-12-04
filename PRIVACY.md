@@ -38,7 +38,8 @@ No hook ever repeats your prompt's text or a file's contents to the model.
 | What | Where | How long | How to remove it |
 | --- | --- | --- | --- |
 | Per-session state: counters, flags and paths, and short clipped pieces of what passed through the session (listed below) | `<os-temp-dir>/3dgiordano-agent-plugins-<your user id>/` on Linux and macOS, which only your user can open; `%TEMP%\3dgiordano-agent-plugins\` on Windows | Deleted automatically about seven days after the session's last use | Delete the directory |
-| Debug log, **off by default** (`*_LOG=1`) | `<project>/.claude/logs/` or `<project>/.cursor/logs/` | Until you delete it; capped at about 512 KB per plugin (one rotation) | Delete the `.jsonl` files, or unset the variable |
+| Grok Build only: what a hook said on a session or subagent start, a prompt or a close, waiting for the session's next tool call (Grok gives it to the model only there) | `grokq-<plugin>-<session>.jsonl` in the same temp directory | Until that tool call takes it; each plugin removes its own files older than a week when it hands a queue over, and when it queues at a session start | Delete the files |
+| Debug log, **off by default** (`*_LOG=1`) | `<project>/.claude/logs/`, `<project>/.cursor/logs/` or `<project>/.grok/logs/` | Until you delete it; capped at about 512 KB per plugin (one rotation) | Delete the `.jsonl` files, or unset the variable |
 | Coverage misread log, **off by default** (`COVMON_MISREAD_LOG`) | `~/.3dgiordano-agent-plugins/misreads/` | Until you delete it; at most 50 entries | Delete the file |
 
 Besides counters and paths, the state can hold, clipped: command lines the

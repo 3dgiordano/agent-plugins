@@ -57,6 +57,7 @@ Two pieces that install as one unit:
 | Factory Droid (from its hooks reference; not run on Droid yet) | the Claude Code adapters above; the `PostToolUse` matcher also names Droid's `Create`, `ApplyPatch` and `Execute` | the cadence as on Claude Code; no subagent start (Droid has no such event), and a [PLAN CHECK] at the close is not read (its `Stop` sends no final message) |
 | Qwen Code (from its source; not run on Qwen Code yet) | the Claude Code adapters above; the matchers' Claude Code names are aliases Qwen takes for its own tools, and the hooks read Qwen's ids (`read_file`, `edit`, `write_file`, `run_shell_command`) | as on Claude Code |
 | GitHub Copilot CLI (payloads recorded on 1.0.117) | the Claude Code adapters above, from `com.github.copilot/hooks/hooks.json`; Copilot sends Claude Code's tool names | as on Claude Code; the built-in general-purpose subagent fires no subagent events |
+| Grok Build (payloads recorded on 2.0.6, checked on 2.0.9) | the Claude Code adapters above, from `grok/hooks.json` (`.grok-plugin/plugin.json`); `lib/host.js` turns Grok's tool names and outputs into Claude Code's | the same cadence, but Grok gives the model nothing said on a prompt or at a session or subagent start: it goes out with the result of that session's next tool call (`grok/deliver.js`, `PostToolUse`) |
 | Agent Plugins client | *(none)* | skill only — the agent decides when to apply it |
 
 All adapters are plain Node (ships with Claude Code and Cursor), have no
@@ -132,9 +133,9 @@ And one where it stays quiet: "What is the UTC offset of `America/Montevideo`?" 
 
 ## Troubleshooting
 
-- **Nothing happens at all.** The hooks are Node.js scripts and need Node 18 or later on the `PATH` of the shell the host starts (`node --version`). In Claude chat only the skill loads; the hooks run in Claude Code, Cowork on the desktop, and Cursor.
+- **Nothing happens at all.** The hooks are Node.js scripts and need Node 18 or later on the `PATH` of the shell the host starts (`node --version`). In Claude chat only the skill loads; the hooks run in Claude Code, Cowork on the desktop, Cursor, and Grok Build (its terminal app).
 - **No checkpoint this turn.** The plan check comes on the first turn of a session and then every fifth turn, and again after a compaction - not on every turn (see *How it's built*).
-- **Seeing what the hooks decided.** `EXECMON_LOG=1` writes `.claude/logs/executive-self-monitoring.jsonl` (`.cursor/logs/` on Cursor) in the project: local, size-capped, deleted by removing the file. See *Debug log* below.
+- **Seeing what the hooks decided.** `EXECMON_LOG=1` writes `.claude/logs/executive-self-monitoring.jsonl` (`.cursor/logs/` on Cursor, `.grok/logs/` on Grok Build) in the project: local, size-capped, deleted by removing the file. See *Debug log* below.
 - **Something else.** Open an issue at https://github.com/3dgiordano/agent-plugins/issues with the host, the plugin version and the log lines; leave out conversation text.
 
 ## What it does on your machine
@@ -163,8 +164,8 @@ track nothing and write no files.
 
 When enabled, the hooks append JSONL to a host-routed folder —
 `<project>/.claude/logs/executive-self-monitoring.jsonl` under Claude Code,
-`<project>/.cursor/logs/…` under Cursor (auto-detected; override with
-`EXECMON_LOG_HOST=claude|cursor`). Event types:
+`<project>/.cursor/logs/…` under Cursor, `<project>/.grok/logs/…` under Grok
+Build (auto-detected; override with `EXECMON_LOG_HOST=claude|cursor|grok`). Event types:
 
 - `{"event":"prompt","count":N,"emitted":true|false,"writeback":null|"decisions"|"revision"}` — one per user prompt; `writeback` says which plan write-back line it carried
   (Claude Code), showing the cadence decision.
@@ -178,7 +179,7 @@ When enabled, the hooks append JSONL to a host-routed folder —
 - `{"event":"session_start","host":"cursor"}` — one per Cursor session.
 
 The log rotates at ~256 KB to a single `.1` backup, so disk use is bounded.
-Add `.claude/logs/` / `.cursor/logs/` to your project's `.gitignore`.
+Add `.claude/logs/` / `.cursor/logs/` / `.grok/logs/` to your project's `.gitignore`.
 
 ```
 # times the checkpoint was actually shown

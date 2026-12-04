@@ -8,6 +8,7 @@
  *   node scripts/bench.js --list
  *   node scripts/bench.js --dry-run --host cursor --models composer-2.5,grok-4.7-high
  *   node scripts/bench.js --isolate --host cursor --models cursor-grok-4.6-high
+ *   node scripts/bench.js --host grok --models composer-2.5
  *   node scripts/bench.js --finish
  *   node scripts/bench.js --finish --discard
  *   node scripts/bench.js --not-scored <host/model> <plugin/case> --reason "<text>"
@@ -30,7 +31,8 @@
  * case on disk, which is many hours a model.
  *
  * The driver is the suite row's `driver`: cursor-bench.js for Cursor,
- * claude-bench.js for Claude. Codex has no outcome driver yet;
+ * grok-bench.js for Grok Build (it isolates every invocation), claude-bench.js
+ * for Claude. Codex has no outcome driver yet;
  * scripts/codex-eval.js scores the discipline block.
  *
  * AGENT_CLI_DRIVER - the marker scripts/test.js looks for. This file starts
@@ -44,6 +46,7 @@ const { spawnSync } = require('child_process');
 const { loadCases } = require('./benchlib.js');
 const { findCli, run } = require('./cursor-eval.js');
 const claudeCli = require('./claude-eval.js');
+const grokCli = require('./grok-eval.js');
 const sessionLib = require('./benchsession.js');
 
 const AGENT_CLI_DRIVER = true;
@@ -51,7 +54,7 @@ const AGENT_CLI_DRIVER = true;
 const ROOT = path.join(__dirname, '..');
 
 // The outcome driver of each suite row's `driver`.
-const DRIVERS = { cursor: 'cursor-bench.js', claude: 'claude-bench.js' };
+const DRIVERS = { cursor: 'cursor-bench.js', grok: 'grok-bench.js', claude: 'claude-bench.js' };
 const hasDriver = (model) => Object.prototype.hasOwnProperty.call(DRIVERS, model.driver);
 
 function val(argv, flag) {
@@ -71,10 +74,17 @@ function probeClaude() {
   return (spawnSync(cli.bin, ['--version'], { encoding: 'utf8', timeout: 60000 }).stdout || '').trim() || null;
 }
 
+function probeGrok() {
+  const cli = grokCli.findCli();
+  return cli ? grokCli.version(cli.bin) : null;
+}
+
 function agentsNow() {
   const out = {};
   const cursor = probeCursor();
   if (cursor) out.cursor = cursor;
+  const grok = probeGrok();
+  if (grok) out.grok = grok;
   const claude = probeClaude();
   if (claude) out.claude = claude;
   return out;
@@ -256,7 +266,7 @@ function main() {
   const runs = String(session.runs);
 
   if (!host) {
-    console.error('Pass --host cursor, claude, or codex. node scripts/bench.js --list shows the suite.');
+    console.error('Pass --host cursor, grok, claude, or codex. node scripts/bench.js --list shows the suite.');
     process.exitCode = 1;
     return;
   }

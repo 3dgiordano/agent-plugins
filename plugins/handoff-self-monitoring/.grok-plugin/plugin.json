@@ -1,0 +1,27 @@
+{
+  "name": "handoff-self-monitoring",
+  "displayName": "Handoff Self-Monitoring",
+  "version": "0.9.0",
+  "description": "Structured handoff: the agent's final message opens with a status, states the situation in your terms, writes any choice as options with a default, and ends with one next action. Part of the 3dgiordano agent-plugins collection.",
+  "author": {
+    "name": "David Giordano (3dgiordano)",
+    "url": "https://github.com/3dgiordano"
+  },
+  "homepage": "https://github.com/3dgiordano/agent-plugins/tree/main/plugins/handoff-self-monitoring",
+  "repository": "https://github.com/3dgiordano/agent-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "handoff",
+    "self-monitoring",
+    "recipient-design",
+    "sbar",
+    "i-pass",
+    "curse-of-knowledge",
+    "metacognition",
+    "agent-loop",
+    "3dgiordano",
+    "agent-plugins"
+  ],
+  "skills": "./skills/",
+  "hooks": "./grok/hooks.json"
+}

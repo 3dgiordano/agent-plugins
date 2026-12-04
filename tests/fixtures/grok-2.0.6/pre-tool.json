@@ -1,0 +1,26 @@
+{
+ "hookEventName": "pre_tool_use",
+ "sessionId": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "cwd": "C:\\work\\project",
+ "workspaceRoot": "C:\\work\\project",
+ "timestamp": "2026-12-02T02:53:09.693036300+00:00",
+ "transcriptPath": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "permissionMode": "bypassPermissions",
+ "toolName": "read_file",
+ "toolUseId": "call-3958fd77-c3b3-48bf-b52e-0460b2ae9118-composer_call_5XTb2YMh\nfc_6a8282b4-c1e2-9998-bd09-9e5c4f5ebd73_0",
+ "toolInput": {
+  "target_file": "C:\\work\\project\\src\\math.js"
+ },
+ "toolInputTruncated": false,
+ "hook_event_name": "PreToolUse",
+ "session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "transcript_path": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "permission_mode": "bypassPermissions",
+ "tool_name": "read_file",
+ "tool_input": {
+  "target_file": "C:\\work\\project\\src\\math.js"
+ },
+ "tool_use_id": "call-3958fd77-c3b3-48bf-b52e-0460b2ae9118-composer_call_5XTb2YMh\nfc_6a8282b4-c1e2-9998-bd09-9e5c4f5ebd73_0",
+ "_grok_hook_event": "pre_tool_use",
+ "_grok_session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0"
+}

@@ -1,0 +1,28 @@
+{
+  "name": "progress-self-monitoring",
+  "displayName": "Progress Self-Monitoring",
+  "version": "0.11.0",
+  "description": "Cross-session ledger: what a session leaves blocked or returned, with the reason, and the next action, kept in .agent/progress.md and re-read before the next session works. Part of the 3dgiordano agent-plugins collection.",
+  "author": {
+    "name": "David Giordano (3dgiordano)",
+    "url": "https://github.com/3dgiordano"
+  },
+  "homepage": "https://github.com/3dgiordano/agent-plugins/tree/main/plugins/progress-self-monitoring",
+  "repository": "https://github.com/3dgiordano/agent-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "progress",
+    "self-monitoring",
+    "cross-session",
+    "prospective-memory",
+    "ledger",
+    "compaction",
+    "resume",
+    "metacognition",
+    "agent-loop",
+    "3dgiordano",
+    "agent-plugins"
+  ],
+  "skills": "./skills/",
+  "hooks": "./grok/hooks.json"
+}

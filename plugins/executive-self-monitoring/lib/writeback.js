@@ -125,6 +125,7 @@ function planPaths(field, cwd, known, fromLedger) {
  * the start of a turn is not in its final message, so the final message alone
  * would miss most of them. '' when the transcript cannot be read.
  */
+const STOP_FEEDBACK_RE = /^\s*(?:<timestamp>[\s\S]*?<\/timestamp>\s*)?(?:<user_query>\s*)?Stop hook feedback:/;
 function turnText(transcriptPath) {
   if (typeof transcriptPath !== 'string' || !transcriptPath) return '';
   let raw = '';
@@ -145,12 +146,17 @@ function turnText(transcriptPath) {
     let o;
     try { o = JSON.parse(lines[i]); } catch (_) { continue; }
     const c = o && o.message && o.message.content;
-    if (o.type === 'user') {
-      const owner = typeof c === 'string' ? !/^\s*</.test(c) : Array.isArray(c) && c.some((x) => x && x.type === 'text');
+    // Claude Code names an entry's side in `type`, Grok Build in `role`.
+    const kind = o && (o.type || o.role);
+    if (kind === 'user') {
+      // A held close's reason is no prompt: Grok Build writes it as a user line
+      // wrapped like one (`<timestamp>…</timestamp> <user_query> Stop hook feedback: …`).
+      const texts = Array.isArray(c) ? c.filter((x) => x && x.type === 'text').map((x) => String(x.text || '')) : [];
+      const owner = typeof c === 'string' ? !/^\s*</.test(c) : texts.length > 0 && !texts.some((t) => STOP_FEEDBACK_RE.test(t));
       if (owner && !o.isMeta) break;
       continue;
     }
-    if (o.type === 'assistant' && Array.isArray(c)) {
+    if (kind === 'assistant' && Array.isArray(c)) {
       for (let j = c.length - 1; j >= 0; j--) if (c[j] && c[j].type === 'text' && c[j].text) texts.push(c[j].text);
     }
   }

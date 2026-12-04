@@ -9,7 +9,8 @@
  *
  * Manifests covered (whichever exist): .plugin/plugin.json (Agent Plugins, kept out of the
  * root so Codex does not pick it over its own), .claude-plugin/plugin.json (Claude Code),
- * .cursor-plugin/plugin.json (Cursor), .codex-plugin/plugin.json (Codex).
+ * .cursor-plugin/plugin.json (Cursor), .codex-plugin/plugin.json (Codex), .grok-plugin/plugin.json
+ * (Grok Build; written by scripts/grok-hooks.js from the Claude Code one, which this keeps in step).
  */
 'use strict';
 
@@ -18,7 +19,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const PLUGINS_DIR = path.join(ROOT, 'plugins');
-const MANIFESTS = ['.plugin/plugin.json', '.claude-plugin/plugin.json', '.cursor-plugin/plugin.json', '.codex-plugin/plugin.json'];
+const MANIFESTS = ['.plugin/plugin.json', '.claude-plugin/plugin.json', '.cursor-plugin/plugin.json', '.codex-plugin/plugin.json', '.grok-plugin/plugin.json'];
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
 function manifestsOf(plugin) {

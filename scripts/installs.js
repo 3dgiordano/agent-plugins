@@ -20,6 +20,9 @@
  * Cursor keeps copies under ~/.cursor/plugins/local: --sync replaces each
  * stale one with a copy staged beside it and checked first, then renamed in;
  * no backup is kept - the repo is the source. Codex: reported, not managed.
+ * Grok Build loads the plugins installed for Claude Code, and its own under
+ * $GROK_HOME/installed-plugins (~/.grok by default): reported, not managed
+ * (`grok plugin update` refreshes them).
  * A plugin with uncommitted changes is not installed unless --allow-dirty.
  */
 'use strict';
@@ -43,9 +46,9 @@ function stateOf(repo, dir) {
   return { state: 'stale', version, why: version === repo.version ? `same version ${version}, other code` : `${version || '?'} -> ${repo.version}` };
 }
 
-function check(home = os.homedir(), root = ROOT) {
+function check(home = os.homedir(), root = ROOT, grokHome = home === os.homedir() ? process.env.GROK_HOME : null) {
   const repo = fingerprints(root);
-  const out = { repo, dirty: dirtyPlugins(root) || [], desktop: null, claude: {}, synced: {}, cursor: {}, codex: [] };
+  const out = { repo, dirty: dirtyPlugins(root) || [], desktop: null, claude: {}, synced: {}, cursor: {}, codex: [], grok: {}, grokless: [] };
 
   const markets = readJson(path.join(home, '.claude', 'plugins', 'known_marketplaces.json')) || {};
   const m = markets[MARKETPLACE];
@@ -56,12 +59,22 @@ function check(home = os.homedir(), root = ROOT) {
   for (const [name, r] of Object.entries(repo)) {
     const entry = [].concat(installed[`${name}@${MARKETPLACE}`] || [])[0];
     out.claude[name] = Object.assign(stateOf(r, entry && entry.installPath), { enabled: enabled[`${name}@${MARKETPLACE}`] === true });
+    // Grok Build loads this copy too; one from before the Grok adapter runs there without it.
+    if (entry && entry.installPath && fs.existsSync(entry.installPath) && !fs.existsSync(path.join(entry.installPath, '.grok-plugin', 'plugin.json'))) out.grokless.push(name);
     if (Object.prototype.hasOwnProperty.call(enabled, `${name}@synced`)) out.synced[name] = enabled[`${name}@synced`] ? 'enabled' : 'disabled';
     out.cursor[name] = stateOf(r, path.join(home, '.cursor', 'plugins', 'local', name));
   }
   let codexConfig = '';
   try { codexConfig = fs.readFileSync(path.join(home, '.codex', 'config.toml'), 'utf8'); } catch (_) {}
   out.codex = Object.keys(repo).filter((name) => codexConfig.includes(name));
+  // Grok Build's own installs: one folder each, named by Grok, holding the plugin's manifests.
+  const grokDir = path.join(grokHome || path.join(home, '.grok'), 'installed-plugins');
+  let grokDirs = [];
+  try { grokDirs = fs.readdirSync(grokDir).map((d) => path.join(grokDir, d)); } catch (_) {}
+  for (const dir of grokDirs) {
+    const m = readJson(path.join(dir, '.grok-plugin', 'plugin.json')) || readJson(path.join(dir, '.claude-plugin', 'plugin.json')) || {};
+    if (m.name && repo[m.name]) out.grok[m.name] = stateOf(repo[m.name], dir);
+  }
   return out;
 }
 
@@ -81,6 +94,9 @@ function report(c) {
   const synced = Object.entries(c.synced);
   if (synced.length) lines.push(`claude.ai synced copies: ${synced.map(([n, s]) => `${n} ${s}`).join(', ')}${synced.some(([, s]) => s === 'enabled') ? ' - an enabled one can shadow the repo in a synced session' : ''}`);
   lines.push(`Codex: ${c.codex.length ? `configured: ${c.codex.join(', ')} (not managed here)` : 'none installed'}`);
+  const grok = Object.keys(c.grok || {});
+  const grokBad = stale(c.grok || {});
+  lines.push(`Grok Build: ${grok.length ? `${grok.length} installed with grok plugin install, ${grokBad.length ? `${grokBad.length} not current: ${grokBad.join(', ')} (grok plugin update; not managed here)` : 'all current'}` : 'none installed with grok plugin install'}; it also loads the plugins installed for Claude Code${(c.grokless || []).length ? `, and ${c.grokless.length} of those have no Grok adapter (an older copy: update it): ${c.grokless.join(', ')}` : ''}`);
   return lines;
 }
 

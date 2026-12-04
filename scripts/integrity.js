@@ -178,7 +178,7 @@ function copyWithoutEvals(from, to) {
 function sanitizePlugin(dir) {
   const vm = require('vm');
   try { fs.rmSync(path.join(dir, 'README.md'), { force: true }); } catch (_) {}
-  for (const m of ['.plugin', '.claude-plugin', '.cursor-plugin', '.codex-plugin']) {
+  for (const m of ['.plugin', '.claude-plugin', '.cursor-plugin', '.codex-plugin', '.grok-plugin']) {
     const f = path.join(dir, m, 'plugin.json');
     if (!fs.existsSync(f)) continue;
     const j = JSON.parse(fs.readFileSync(f, 'utf8'));

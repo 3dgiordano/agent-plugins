@@ -161,10 +161,10 @@ And one where it stays quiet: renaming a variable in one function - nothing stop
 
 ## Troubleshooting
 
-- **Nothing happens at all.** The hooks are Node.js scripts and need Node 18 or later on the `PATH` of the shell the host starts (`node --version`). In Claude chat only the skill loads; the hooks run in Claude Code, Cowork on the desktop, and Cursor.
+- **Nothing happens at all.** The hooks are Node.js scripts and need Node 18 or later on the `PATH` of the shell the host starts (`node --version`). In Claude chat only the skill loads; the hooks run in Claude Code, Cowork on the desktop, Cursor, and Grok Build (its terminal app).
 - **A stop was held once.** Only with `TERMMON_STRICT=1`: a close that stops on a reason it cannot check - a feeling, a limit the agent does not manage - is held once; the next close goes through.
 - **Too many notice lines.** `TERMMON_NOTICE=0` turns off the one line the user sees; what the agent is told does not change.
-- **Seeing what the hooks decided.** `TERMMON_LOG=1` writes `.claude/logs/termination-self-monitoring.jsonl` (`.cursor/logs/` on Cursor) in the project: local, size-capped, deleted by removing the file. See *Debug log* below.
+- **Seeing what the hooks decided.** `TERMMON_LOG=1` writes `.claude/logs/termination-self-monitoring.jsonl` (`.cursor/logs/` on Cursor, `.grok/logs/` on Grok Build) in the project: local, size-capped, deleted by removing the file. See *Debug log* below.
 - **Something else.** Open an issue at https://github.com/3dgiordano/agent-plugins/issues with the host, the plugin version and the log lines; leave out conversation text.
 
 ## What it does on your machine
@@ -190,8 +190,8 @@ track nothing and write no files.
 ```
 
 JSONL under `<project>/.claude/logs/termination-self-monitoring.jsonl` (Claude
-Code) or `<project>/.cursor/logs/…` (Cursor); override with
-`TERMMON_LOG_HOST=claude|cursor`. Rotates at ~256 KB to a single `.1` backup.
+Code) or `<project>/.cursor/logs/…` (Cursor) or `<project>/.grok/logs/…` (Grok Build); override with
+`TERMMON_LOG_HOST=claude|cursor|grok`. Rotates at ~256 KB to a single `.1` backup.
 
 | Event | Fields | Meaning |
 |-------|--------|---------|

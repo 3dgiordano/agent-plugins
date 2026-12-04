@@ -31,6 +31,9 @@ function hostBaseDir() {
   const forced = (process.env.ASPMON_LOG_HOST || '').toLowerCase();
   if (forced === 'cursor') return '.cursor';
   if (forced === 'claude') return '.claude';
+  if (forced === 'grok') return '.grok';
+  // Grok Build exports GROK_HOOK_EVENT, and CLAUDE_PLUGIN_ROOT as an alias.
+  if (process.env.GROK_HOOK_EVENT) return '.grok';
   if (process.env.CLAUDE_PLUGIN_ROOT || process.env.CLAUDECODE) return '.claude';
   return '.cursor';
 }

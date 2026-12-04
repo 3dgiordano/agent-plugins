@@ -1,0 +1,24 @@
+{
+  "name": "executive-self-monitoring",
+  "displayName": "Executive Self-Monitoring",
+  "version": "1.11.3",
+  "description": "Plan-anchored self-check: the agent re-reads the plan or ticket that defines the work, quotes its goal and its gate, names what pulls away from it, and keeps the plan current as decisions change it. Part of the 3dgiordano agent-plugins collection.",
+  "author": {
+    "name": "David Giordano (3dgiordano)",
+    "url": "https://github.com/3dgiordano"
+  },
+  "homepage": "https://github.com/3dgiordano/agent-plugins/tree/main/plugins/executive-self-monitoring",
+  "repository": "https://github.com/3dgiordano/agent-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "drift",
+    "self-monitoring",
+    "executive-control",
+    "goal-maintenance",
+    "agent-loop",
+    "3dgiordano",
+    "agent-plugins"
+  ],
+  "skills": "./skills/",
+  "hooks": "./grok/hooks.json"
+}
