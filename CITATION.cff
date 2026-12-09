@@ -16,8 +16,8 @@ authors:
 repository-code: "https://github.com/3dgiordano/agent-plugins"
 url: "https://github.com/3dgiordano/agent-plugins"
 license: Apache-2.0
-version: 0.22.0
-date-released: "2026-11-15"
+version: 0.23.0
+date-released: "2026-12-09"
 keywords:
   - coding agents
   - agent skills

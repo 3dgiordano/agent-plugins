@@ -3,7 +3,9 @@
  * Which files the turn changed, and which of them nobody reviewed after their
  * last change - in the medium the result is used in.
  *
- * An edit is a write / edit / patch tool that names a file. What reviews it
+ * An edit is a write / edit / patch tool that names a file - in a field, or
+ * only inside a patch's text, as Codex's `apply_patch` does (lib/patch.js),
+ * where each file it adds or updates is one edit. What reviews it
  * depends on what the file is:
  *   - a document or data (text, markdown, csv, json, pdf, docx...) is read:
  *     a read tool on that path, or a command that names it;
@@ -21,6 +23,8 @@
  * The turn starts at the user's message (Claude Code, Codex) or after the
  * last response (Cursor, which has no prompt hook).
  */
+
+const { patchFiles } = require('./patch.js');
 
 // Droid names the tool that writes a new file Create.
 const EDIT_TOOL_RE = /edit|write|notebook|patch|replace|create_file|apply_diff|^create$/i;
@@ -78,7 +82,7 @@ function kindOf(toolName, toolInput) {
   if (RENDER_TOOL_RE.test(name)) return 'render';
   if (SHELL_TOOL_RE.test(name)) return 'run';
   if (READ_TOOL_RE.test(name) && filePathOf(toolInput)) return 'read';
-  if (EDIT_TOOL_RE.test(name) && !NOT_EDIT_RE.test(name) && filePathOf(toolInput)) return 'edit';
+  if (EDIT_TOOL_RE.test(name) && !NOT_EDIT_RE.test(name) && (filePathOf(toolInput) || patchFiles(toolInput).length)) return 'edit';
   return null;
 }
 
@@ -114,18 +118,22 @@ function observe(st, toolName, toolInput, now) {
   const reviewed = (k) => { if (k in st.reviewedAt || Object.keys(st.reviewedAt).length < MAX_SEEN) st.reviewedAt[k] = at; };
 
   if (kind === 'edit') {
-    const f = norm(filePathOf(toolInput));
-    // The cross-session ledger and its detail files (progress-self-monitoring),
-    // and the host's own notes (NOTES_RE), are notes about the work, not a
-    // result the request asked for.
-    if (LEDGER_RE.test(f) || NOTES_RE.test(f)) return kind;
-    st.edits = (st.edits || 0) + 1;
-    clear((k) => same(k, f));
-    if (Object.keys(pending).length < MAX_PENDING) pending[f] = mediumOf(f);
-    // Every file this actor edited and when, whatever it reviewed after: what
-    // a subagent changed is the parent's to review (delegated below).
-    if (!st.edited || typeof st.edited !== 'object') st.edited = {};
-    if (f in st.edited || Object.keys(st.edited).length < MAX_PENDING) st.edited[f] = { m: mediumOf(f), at };
+    const named = filePathOf(toolInput);
+    const targets = named ? [named] : patchFiles(toolInput).filter((p) => p.op !== 'delete').map((p) => p.file);
+    for (const t of targets) {
+      const f = norm(t);
+      // The cross-session ledger and its detail files (progress-self-monitoring),
+      // and the host's own notes (NOTES_RE), are notes about the work, not a
+      // result the request asked for.
+      if (LEDGER_RE.test(f) || NOTES_RE.test(f)) continue;
+      st.edits = (st.edits || 0) + 1;
+      clear((k) => same(k, f));
+      if (Object.keys(pending).length < MAX_PENDING) pending[f] = mediumOf(f);
+      // Every file this actor edited and when, whatever it reviewed after: what
+      // a subagent changed is the parent's to review (delegated below).
+      if (!st.edited || typeof st.edited !== 'object') st.edited = {};
+      if (f in st.edited || Object.keys(st.edited).length < MAX_PENDING) st.edited[f] = { m: mediumOf(f), at };
+    }
     return kind;
   }
   if (kind === 'read') {

@@ -12,7 +12,7 @@ It answers *"did I review the result after my last change, in the medium it will
 
 A job title does not raise the bar. "Act as a designer" gives the agent a costume and no observation that could reject the result. The bar has to be the objective the owner asked for, stated as a property that a passage, an output, a screenshot, a sound or the owner's last words could prove wrong - and it has to be held against the result, not against the agent's memory of it. Reviewing is not perceiving: the review compares what the result has with what the source has. A criterion written from memory and a result made from the same memory agree by construction, so `meets` is a claim about a comparison with a source outside the agent, never an impression; a difference the agent names is a defect unless something outside it tolerates the difference.
 
-What the hook can see is the order of the turn's tool calls. An **edit** is a write / edit / patch tool that names a file. What **reviews** it depends on what the file is:
+What the hook can see is the order of the turn's tool calls. An **edit** is a write / edit / patch tool that names a file, in a field or, for a patch such as Codex's `apply_patch`, inside its text (each file the patch adds or updates is one edit). What **reviews** it depends on what the file is:
 
 | The file | Is reviewed by |
 |---|---|

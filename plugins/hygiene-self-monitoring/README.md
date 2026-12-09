@@ -105,7 +105,7 @@ Five more cases pass unaided (30/30) and are kept as exercises. The hook has not
 
 - The reading is lexical, not a parse: definitions at the start of a line, brackets matched outside strings and regular expressions. A re-export from another file, code built at run time, or a definition indented at the top level is not seen - the hook stays silent rather than guess.
 - A changed function is not a changed behaviour: a refactor that keeps every result still counts as reaching. The block is where the agent says which of them change a result.
-- A file the session never read or saw at start has no baseline, so edits to it are not counted. A start-of-session file that gave up its slot is the same, unless the edit tool carries the text it replaced.
+- A file the session never read or saw at start has no baseline, so edits to it are not counted. A start-of-session file that gave up its slot is the same, unless the edit tool carries the text it replaced (an `Edit`, or a patch such as Codex's `apply_patch`, whose hunks are undone in the file's own line ends).
 - A file the session created - written whole with no baseline - stays uncounted for the rest of the session, after a read or further edits too (0.5.0): its functions were written this session and no caller relied on them. Before, a read of it took the session's own draft as the baseline, and a rewrite of it was reported as public functions changed. A file a subagent created and the main agent then edits is not known to the main agent's record and is counted as before.
 - In Cursor's headless mode only the load and the edit record run; the close is read on Claude Code, Codex and Cursor's interactive agent.
 

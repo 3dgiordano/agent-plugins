@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/social-preview.svg" width="90%" alt="3dgiordano-agent-plugins — cognitive scaffolding for coding agents: self-monitoring plugins for Claude Code, Codex, Cursor and Agent Plugins hosts">
+  <img src="assets/social-preview.svg" width="90%" alt="3dgiordano-agent-plugins — cognitive scaffolding for coding agents: self-monitoring plugins for Claude Code, Codex, Cursor, Copilot CLI, Grok Build and Agent Plugins hosts">
 </p>
 
 # 3dgiordano-agent-plugins
@@ -7,7 +7,7 @@
 [![CI](https://github.com/3dgiordano/agent-plugins/actions/workflows/ci.yml/badge.svg)](https://github.com/3dgiordano/agent-plugins/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Full support: Claude Code](https://img.shields.io/badge/full%20support-Claude%20Code-brightgreen)](ROADMAP.md#hosts)
-[![Also: Cursor, Codex, Copilot CLI and Grok Build (probe only), Factory Droid and Qwen Code (not run yet), Agent Plugins (skill only)](https://img.shields.io/badge/also-Cursor%20%C2%B7%20Codex%20%C2%B7%20Copilot%20CLI%20%C2%B7%20Grok%20Build%20%28probe%29%20%C2%B7%20Factory%20Droid%20%C2%B7%20Qwen%20Code%20%28not%20run%29%20%C2%B7%20Agent%20Plugins%20%28skill%29-informational)](ROADMAP.md#hosts)
+[![Also: Cursor, Codex, Copilot CLI and Grok Build; Factory Droid and Qwen Code (not run yet); Agent Plugins (skill only)](https://img.shields.io/badge/also-Cursor%20%C2%B7%20Codex%20%C2%B7%20Copilot%20CLI%20%C2%B7%20Grok%20Build%20%C2%B7%20Factory%20Droid%20%28not%20run%29%20%C2%B7%20Qwen%20Code%20%28not%20run%29%20%C2%B7%20Agent%20Plugins%20%28skill%29-informational)](ROADMAP.md#hosts)
 
 [![DeepWiki](https://img.shields.io/badge/DeepWiki-3dgiordano%2Fagent--plugins-blue.svg?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAyCAYAAAAnWDnqAAAAAXNSR0IArs4c6QAAA05JREFUaEPtmUtyEzEQhtWTQyQLHNak2AB7ZnyXZMEjXMGeK/AIi+QuHrMnbChYY7MIh8g01fJoopFb0uhhEqqcbWTp06/uv1saEDv4O3n3dV60RfP947Mm9/SQc0ICFQgzfc4CYZoTPAswgSJCCUJUnAAoRHOAUOcATwbmVLWdGoH//PB8mnKqScAhsD0kYP3j/Yt5LPQe2KvcXmGvRHcDnpxfL2zOYJ1mFwrryWTz0advv1Ut4CJgf5uhDuDj5eUcAUoahrdY/56ebRWeraTjMt/00Sh3UDtjgHtQNHwcRGOC98BJEAEymycmYcWwOprTgcB6VZ5JK5TAJ+fXGLBm3FDAmn6oPPjR4rKCAoJCal2eAiQp2x0vxTPB3ALO2CRkwmDy5WohzBDwSEFKRwPbknEggCPB/imwrycgxX2NzoMCHhPkDwqYMr9tRcP5qNrMZHkVnOjRMWwLCcr8ohBVb1OMjxLwGCvjTikrsBOiA6fNyCrm8V1rP93iVPpwaE+gO0SsWmPiXB+jikdf6SizrT5qKasx5j8ABbHpFTx+vFXp9EnYQmLx02h1QTTrl6eDqxLnGjporxl3NL3agEvXdT0WmEost648sQOYAeJS9Q7bfUVoMGnjo4AZdUMQku50McDcMWcBPvr0SzbTAFDfvJqwLzgxwATnCgnp4wDl6Aa+Ax283gghmj+vj7feE2KBBRMW3FzOpLOADl0Isb5587h/U4gGvkt5v60Z1VLG8BhYjbzRwyQZemwAd6cCR5/XFWLYZRIMpX39AR0tjaGGiGzLVyhse5C9RKC6ai42ppWPKiBagOvaYk8lO7DajerabOZP46Lby5wKjw1HCRx7p9sVMOWGzb/vA1hwiWc6jm3MvQDTogQkiqIhJV0nBQBTU+3okKCFDy9WwferkHjtxib7t3xIUQtHxnIwtx4mpg26/HfwVNVDb4oI9RHmx5WGelRVlrtiw43zboCLaxv46AZeB3IlTkwouebTr1y2NjSpHz68WNFjHvupy3q8TFn3Hos2IAk4Ju5dCo8B3wP7VPr/FGaKiG+T+v+TQqIrOqMTL1VdWV1DdmcbO8KXBz6esmYWYKPwDL5b5FA1a0hwapHiom0r/cKaoqr+27/XcrS5UwSMbQAAAABJRU5ErkJggg==)](https://deepwiki.com/3dgiordano/agent-plugins)
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/3dgiordano)](https://github.com/sponsors/3dgiordano)
@@ -581,6 +581,27 @@ The skill loads on install; the hooks run after `/hooks`. For scripted runs
 (`codex exec`) that already vet their hook sources, `--dangerously-bypass-hook-trust`
 runs them without the review. Verified on codex-cli 0.155.1 on Windows.
 
+**Payloads recorded, no outcome run yet.** Two headless runs on codex-cli
+0.155.1 (2026-12-09, GPT-5.6 Luna), the ten loaded as session hooks with
+their skills from a checkout: a build failing three times with one file
+written, and a function changed in one file with a plan updated in
+another. The tests replay those payloads. What they showed:
+
+- Every hook ran, and Codex sent Claude Code's payload fields. The six
+  skill texts at session start, the eight prompt reminders, epistemic's
+  note at the second failure and persistence's count at the third reached
+  the model, and it wrote the blocks.
+- Codex names a shell command `Bash` and a write `apply_patch`, with the
+  files named only inside the patch text (`*** Add File: <path>`,
+  `*** Update File: <path>`); one patch can change several files. Every
+  plugin that counts edits reads them there. In the second run aspiration
+  counted both files of one patch, and hygiene found that the change
+  reached the one function the request named. A shell command's result is
+  its output, with no exit code: a failure is read from its text.
+- Codex clamps a session end's hook timeout to 3 seconds.
+- Not checked yet: a held close, the one-line notice, a subagent, and the
+  plugin hooks after `/hooks` in an interactive session.
+
 ### Cursor
 
 Add this repo as a marketplace (Dashboard → Plugins → Add Marketplace → *Import
@@ -656,11 +677,15 @@ Cursor CLI to Grok's channel, which rewrites Cursor's own commands to start
 Grok. The installer adds `grok` and `agent` commands first on PATH, so
 beside Cursor, Cursor's CLI is `cursor-agent` from then on. Register this
 repository as a marketplace on the `stable` branch, which moves only when a
-release is cut, then install each plugin from it; installing asks you to
-trust the plugin's hooks, which `--trust` gives. The Grok adapter reaches
-`stable` with the first release that has it (see the changelog); until
-then it is on `main`. The install from this repository has not been run
-yet; from a local checkout (`grok plugin marketplace add <folder>`) it has.
+release is cut, then install each plugin from it. Installing asks you to
+trust the plugin's hooks, which `--trust` gives. The Grok adapter is in
+every release from v0.23.0. The install from this repository was run on
+Grok Build 2.0.9 (2026-12-09) with `--git-ref main`, before v0.23.0
+moved `stable` to the adapter. That run registered the marketplace as
+`agent-plugins`. Each copy landed in `~/.grok/installed-plugins/` and was read from
+`.grok-plugin/plugin.json`, which points the hooks at `grok/hooks.json`.
+`grok plugin list` showed them. A session already open keeps the plugin
+list it started with; a new session reads the install.
 
 ```
 grok plugin marketplace add 3dgiordano/agent-plugins --git-ref stable
@@ -675,6 +700,20 @@ grok plugin install progress-self-monitoring --trust
 grok plugin install integrity-self-monitoring --trust
 grok plugin install hygiene-self-monitoring --trust
 ```
+
+To update, refresh that marketplace and then the plugins. Omit the name
+to update every installed plugin. A plugin whose version did not change
+is still copied again (`0.5.0 → 0.5.0` on that run):
+
+```
+grok plugin marketplace update agent-plugins
+grok plugin update
+```
+
+`grok plugin update <name>` updates one. To change the ref,
+`grok plugin marketplace remove agent-plugins` (its help says this
+uninstalls that marketplace's plugins) and add it again at the ref, then
+install the ten again.
 
 Grok also loads the plugins you installed for Claude Code, and follows
 which of them Claude Code has turned off. A Claude Code copy from before
@@ -824,7 +863,7 @@ session has run them. What follows from it:
 
 ### Update, pin or roll back
 
-A release is a tag (`v0.22.0`) and a GitHub Release that lists each
+A release is a tag (`v0.23.0`) and a GitHub Release that lists each
 plugin's version and fingerprint. The `stable` branch is moved to each
 release tag and to nothing else. `main` carries the work between releases:
 a plugin there can hold unfinished changes under the version number of the
@@ -845,7 +884,7 @@ On Claude Code:
   An update is picked up when the plugin's version changes, so a plugin
   that did not change in a release stays as it is.
 - **Pin a release.** Add the marketplace at its tag instead of `#stable`:
-  `claude plugin marketplace add 3dgiordano/agent-plugins#v0.22.0`. A
+  `claude plugin marketplace add 3dgiordano/agent-plugins#v0.23.0`. A
   marketplace update does not move a tag.
 - **Change the branch or tag, or roll back.** Claude Code has no command
   to change a marketplace's ref or to install an older version. Remove the
@@ -855,7 +894,7 @@ On Claude Code:
 
   ```
   claude plugin marketplace remove 3dgiordano-agent-plugins
-  claude plugin marketplace add 3dgiordano/agent-plugins#v0.21.0
+  claude plugin marketplace add 3dgiordano/agent-plugins#v0.22.0
   claude plugin install executive-self-monitoring@3dgiordano-agent-plugins
   ```
 
@@ -873,7 +912,7 @@ On Codex the ref goes after `@` (or in `--ref`):
   moves the marketplace to the latest release on `stable` and updates the
   installed plugins with it. A plugin whose hooks changed asks for `/hooks`
   review again.
-- **Pin a release.** `codex plugin marketplace add 3dgiordano/agent-plugins@v0.22.0`.
+- **Pin a release.** `codex plugin marketplace add 3dgiordano/agent-plugins@v0.23.0`.
   An upgrade does not move a tag.
 - **Change the branch or tag, or roll back.** Codex refuses to add the
   marketplace again from another ref while it is registered. Remove it, add
@@ -881,12 +920,37 @@ On Codex the ref goes after `@` (or in `--ref`):
 
   ```
   codex plugin marketplace remove 3dgiordano-agent-plugins
-  codex plugin marketplace add 3dgiordano/agent-plugins@v0.21.0
+  codex plugin marketplace add 3dgiordano/agent-plugins@v0.22.0
   codex plugin add executive-self-monitoring@3dgiordano-agent-plugins
   ```
 
 - **Check which code you have.** The same `pluginsource.js` check, on
   `~/.codex/plugins/cache/3dgiordano-agent-plugins/<plugin>/<version>/`.
+
+On Grok Build the ref goes in `--git-ref`, the same idea as the other
+hosts (see [Grok Build](#grok-build)). The Grok adapter is in every
+release from v0.23.0; a tag before it installs a copy without
+`.grok-plugin/`, which Grok runs without the adapter. Checked on 2.0.9
+with the marketplace on `main` (2026-12-09), before v0.23.0:
+
+- **Update.** `grok plugin marketplace update agent-plugins`, then
+  `grok plugin update`. The marketplace name is `agent-plugins`, the
+  repository name, not `3dgiordano-agent-plugins`. A plugin whose version
+  did not change is copied again.
+- **Change the branch or tag, or roll back.** Remove the marketplace, add
+  it at the ref, and install the plugins again. The remove command's help
+  says it uninstalls the plugins that came from that marketplace. This is
+  also the way onto `stable` for an install made from `main`.
+
+  ```
+  grok plugin marketplace remove agent-plugins
+  grok plugin marketplace add 3dgiordano/agent-plugins --git-ref stable
+  grok plugin install executive-self-monitoring --trust
+  ```
+
+- **Check which code you have.** `grok plugin list` prints the version.
+  The copy is under `~/.grok/installed-plugins/`. From a checkout,
+  `node scripts/installs.js` compares it with the repo.
 
 Qwen Code installs a GitHub repository from its latest release first, the
 commit `stable` points at, and clones the default branch only when there

@@ -71,7 +71,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Create|ApplyPatch|Execute",
+        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Create|ApplyPatch|apply_patch|Execute",
         "hooks": [
           {
             "type": "command",

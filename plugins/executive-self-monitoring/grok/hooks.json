@@ -69,7 +69,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Create|ApplyPatch|Execute|read_file|hashline_read|write|search_replace|hashline_edit|run_terminal_command",
+        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Create|ApplyPatch|apply_patch|Execute|read_file|hashline_read|write|search_replace|hashline_edit|run_terminal_command",
         "hooks": [
           {
             "type": "command",
