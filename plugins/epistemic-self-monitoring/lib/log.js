@@ -31,11 +31,14 @@ function notices() { const v = (process.env.EPIMON_NOTICE || '').toLowerCase(); 
 function strict() { return truthy(process.env.EPIMON_STRICT); }
 
 // Claude Code exports CLAUDECODE / CLAUDE_PLUGIN_ROOT; the Cursor adapter does
-// not. EPIMON_LOG_HOST=claude|cursor overrides the detection.
+// not. EPIMON_LOG_HOST=claude|cursor|grok overrides the detection.
 function hostBaseDir() {
   const forced = (process.env.EPIMON_LOG_HOST || '').toLowerCase();
   if (forced === 'cursor') return '.cursor';
   if (forced === 'claude') return '.claude';
+  if (forced === 'grok') return '.grok';
+  // Grok Build exports GROK_HOOK_EVENT, and CLAUDE_PLUGIN_ROOT as an alias.
+  if (process.env.GROK_HOOK_EVENT) return '.grok';
   if (process.env.CLAUDE_PLUGIN_ROOT || process.env.CLAUDECODE) return '.claude';
   return '.cursor';
 }

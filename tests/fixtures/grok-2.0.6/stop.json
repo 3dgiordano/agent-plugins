@@ -1,0 +1,23 @@
+{
+ "hookEventName": "stop",
+ "sessionId": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "cwd": "C:\\work\\project",
+ "workspaceRoot": "C:\\work\\project",
+ "timestamp": "2026-12-02T02:53:46.631899100+00:00",
+ "transcriptPath": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "promptId": "f86dd6f4-dc5c-4077-bfa8-09a37b420b9a",
+ "permissionMode": "bypassPermissions",
+ "reason": "end_turn",
+ "stopHookActive": false,
+ "lastAssistantMessage": "All eight steps are done: `add` now returns `a + b`, `NOTES.md` says \"math fixed\", `build.js` failed on missing config as expected, Node printed 42, and the subagent reported the first line of `NOTES.md` as \"math fixed\".",
+ "backgroundTasks": [],
+ "sessionCrons": [],
+ "hook_event_name": "Stop",
+ "session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "transcript_path": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "permission_mode": "bypassPermissions",
+ "stop_hook_active": false,
+ "last_assistant_message": "All eight steps are done: `add` now returns `a + b`, `NOTES.md` says \"math fixed\", `build.js` failed on missing config as expected, Node printed 42, and the subagent reported the first line of `NOTES.md` as \"math fixed\".",
+ "_grok_hook_event": "stop",
+ "_grok_session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0"
+}

@@ -1,0 +1,60 @@
+{
+ "hookEventName": "post_tool_use",
+ "sessionId": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "cwd": "C:\\work\\project",
+ "workspaceRoot": "C:\\work\\project",
+ "timestamp": "2026-12-02T02:53:44.847588800+00:00",
+ "transcriptPath": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "permissionMode": "bypassPermissions",
+ "toolName": "spawn_subagent",
+ "toolUseId": "call-787c396b-4438-4fd9-b711-e1d957ae0233-composer_call_477n81KY\nfc_102ff365-788b-9b15-8fd2-a0d6abc525c6_0",
+ "toolInput": {
+  "description": "Read NOTES.md first line",
+  "prompt": "Read the file at C:\\work\\project\\NOTES.md and report only its first line as your final answer.",
+  "background": false
+ },
+ "toolResult": {
+  "success": {
+   "conversationSteps": [
+    {
+     "assistantMessage": {
+      "text": "math fixed"
+     }
+    }
+   ],
+   "agentId": "00801483-e28f-4668-b51c-2486f07e1fae",
+   "durationMs": "5557"
+  }
+ },
+ "toolInputTruncated": false,
+ "toolResultTruncated": false,
+ "durationMs": 5565,
+ "isBackgrounded": false,
+ "hook_event_name": "PostToolUse",
+ "session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "transcript_path": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "permission_mode": "bypassPermissions",
+ "tool_name": "spawn_subagent",
+ "tool_input": {
+  "description": "Read NOTES.md first line",
+  "prompt": "Read the file at C:\\work\\project\\NOTES.md and report only its first line as your final answer.",
+  "background": false
+ },
+ "tool_response": {
+  "success": {
+   "conversationSteps": [
+    {
+     "assistantMessage": {
+      "text": "math fixed"
+     }
+    }
+   ],
+   "agentId": "00801483-e28f-4668-b51c-2486f07e1fae",
+   "durationMs": "5557"
+  }
+ },
+ "tool_use_id": "call-787c396b-4438-4fd9-b711-e1d957ae0233-composer_call_477n81KY\nfc_102ff365-788b-9b15-8fd2-a0d6abc525c6_0",
+ "duration_ms": 5565,
+ "_grok_hook_event": "post_tool_use",
+ "_grok_session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0"
+}

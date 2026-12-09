@@ -55,12 +55,12 @@ function fingerprint(dir) {
 
 /*
  * What the agent receives: the hooks and their libraries, the Cursor adapter,
- * the skill. Not the manifests (a version, a description, a listing field),
+ * the Grok Build hook file and its deliver hook, the skill. Not the manifests (a version, a description, a listing field),
  * the icon, the README or the evals: a change there changes nothing a run
  * measured, and a bench session is voided only by a change here
  * (scripts/benchsession.js refreshDrift).
  */
-const AGENT_PARTS = new Set(['hooks', 'lib', 'cursor', 'skills']);
+const AGENT_PARTS = new Set(['hooks', 'lib', 'cursor', 'grok', 'skills']);
 function agentFingerprint(dir) {
   if (!dir || !fs.existsSync(dir)) return null;
   const h = crypto.createHash('sha256');

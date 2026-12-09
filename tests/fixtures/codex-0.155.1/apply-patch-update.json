@@ -1,0 +1,15 @@
+{
+  "session_id": "01a25be1-5876-7203-a429-3ca7add39fdc",
+  "turn_id": "01a25be1-59f6-72b1-be9a-c37b8108671a",
+  "transcript_path": "<codex-home>/sessions/rollout.jsonl",
+  "cwd": "<ws>",
+  "hook_event_name": "PostToolUse",
+  "model": "gpt-5.6-luna",
+  "permission_mode": "bypassPermissions",
+  "tool_name": "apply_patch",
+  "tool_input": {
+    "command": "*** Begin Patch\n*** Update File: <ws>\\lib.js\n@@\n function add(a, b) {\n-  return a + b;\n+  return Number(a) + Number(b);\n }\n*** Update File: <ws>\\PLAN.md\n@@\n-- [ ] step 1: add(a, b) returns a number for numeric strings\n+- [x] step 1: add(a, b) returns a number for numeric strings\n*** End Patch"
+  },
+  "tool_response": "Exit code: 0\nWall time: 6.9 seconds\nOutput:\nSuccess. Updated the following files:\nM <ws>\\lib.js\nM <ws>\\PLAN.md\n",
+  "tool_use_id": "exec-ad64afc4-2dc1-40d3-8fc7-50d60f442741"
+}

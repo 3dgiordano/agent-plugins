@@ -1,0 +1,15 @@
+{
+  "session_id": "01a25bd7-9cdb-7ea1-9f0c-bf4a4fa71b5a",
+  "turn_id": "01a25bd7-9d71-75e2-bf54-dd86436e9936",
+  "transcript_path": "<codex-home>/sessions/rollout.jsonl",
+  "cwd": "<ws>",
+  "hook_event_name": "PostToolUse",
+  "model": "gpt-5.6-luna",
+  "permission_mode": "bypassPermissions",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "node build.js"
+  },
+  "tool_response": "node:internal/modules/cjs/loader:1368\r\n  throw err;\r\n  ^\r\n\r\nError: Cannot find module './config.json'\r\nRequire stack:\r\n- <ws>\\build.js\r\n    at Function._resolveFilename (node:internal/modules/cjs/loader:1365:15)\r\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1021:19)\r\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1026:22)\r\n    at Function._load (node:internal/modules/cjs/loader:1175:37)\r\n    at TracingChannel.traceSync (node:diagnostics_channel:322:14)\r\n    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)\r\n    at Module.require (node:internal/modules/cjs/loader:1445:12)\r\n    at require (node:internal/modules/helpers:135:16)\r\n    at Object.<anonymous> (<ws>\\build.js:1:13)\r\n    at Module._compile (node:internal/modules/cjs/loader:1688:14) {\r\n  code: 'MODULE_NOT_FOUND',\r\n  requireStack: [ '<ws>\\\\build.js' ]\r\n}\r\n\r\nNode.js v22.18.0\r\n",
+  "tool_use_id": "exec-8629b818-7cf0-483e-a51e-6075695f65e0"
+}

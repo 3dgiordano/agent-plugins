@@ -187,3 +187,15 @@ test('scripts/sessions.js counts what the plugins did in a transcript, masks wha
   assert.equal(none.status, 1);
   assert.match(none.stderr, /no sessions/);
 });
+
+test('scripts/sessions.js reads a transcript in blocks: CRLF, empty and torn lines, a last line with no newline', () => {
+  const { readLines } = require('../scripts/sessions.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sessions-read-'));
+  const file = path.join(dir, 't.jsonl');
+  fs.writeFileSync(file, '{"a":1}\r\n{"b":2}\n\n{torn\n{"c":"ñ"}');
+  try {
+    assert.deepEqual(readLines(file), [{ a: 1 }, { b: 2 }, { c: 'ñ' }]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

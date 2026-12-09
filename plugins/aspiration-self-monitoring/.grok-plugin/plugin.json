@@ -1,0 +1,25 @@
+{
+  "name": "aspiration-self-monitoring",
+  "displayName": "Aspiration Self-Monitoring",
+  "version": "0.5.0",
+  "description": "Review before you close: the agent checks an edited result in the medium it will be used in - reads the document, runs the code, views the image - and compares it point by point with a source it did not write. Part of the 3dgiordano agent-plugins collection.",
+  "author": {
+    "name": "David Giordano (3dgiordano)",
+    "url": "https://github.com/3dgiordano"
+  },
+  "homepage": "https://github.com/3dgiordano/agent-plugins/tree/main/plugins/aspiration-self-monitoring",
+  "repository": "https://github.com/3dgiordano/agent-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "aspiration",
+    "self-monitoring",
+    "satisficing",
+    "criterion",
+    "metacognition",
+    "agent-loop",
+    "3dgiordano",
+    "agent-plugins"
+  ],
+  "skills": "./skills/",
+  "hooks": "./grok/hooks.json"
+}

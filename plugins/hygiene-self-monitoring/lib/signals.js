@@ -12,13 +12,16 @@
  * stays uncounted after a later read or edit too (createdList).
  *
  * Reads the tool's name, the path it names and, for an edit, the replaced and
- * replacing text; the file is read from disk. None of it is emitted: what
+ * replacing text; the file is read from disk. A patch that names its files
+ * only in its text (Codex's `apply_patch`, lib/patch.js) is read file by file,
+ * each hunk as the text it replaced and the text it wrote. None of it is emitted: what
  * leaves is a path, line numbers and counts.
  */
 
 const fs = require('fs');
 const path = require('path');
 const reach = require('./reach.js');
+const { patchFiles } = require('./patch.js');
 
 // Droid names the tool that writes a new file Create.
 const EDIT_TOOL_RE = /edit|write|notebook|patch|replace|create_file|apply_diff|^create$/i;
@@ -52,10 +55,38 @@ function filePathOf(input) {
 
 function kindOf(toolName, toolInput) {
   const name = String(toolName || '');
-  if (!name || !filePathOf(toolInput)) return null;
+  if (!name) return null;
+  const edit = EDIT_TOOL_RE.test(name) && !NOT_EDIT_RE.test(name);
+  if (!filePathOf(toolInput)) return edit && patchFiles(toolInput).length ? 'edit' : null;
   if (READ_TOOL_RE.test(name)) return 'read';
-  if (EDIT_TOOL_RE.test(name) && !NOT_EDIT_RE.test(name)) return 'edit';
+  if (edit) return 'edit';
   return null;
+}
+
+/*
+ * A patch with no file named outside its text: each file it adds or updates
+ * as the edit it is - an added file written whole, an updated one with its
+ * hunks to undo (in the file's own line ends). A deleted file has nothing on
+ * disk to read. The result is the first file's, grown if any file's grew.
+ */
+function observePatch(st, cwd, toolName, toolInput, baseOf, turn) {
+  let res = null;
+  for (const p of patchFiles(toolInput)) {
+    if (p.op === 'delete') continue;
+    let input;
+    if (p.op === 'add') input = { file_path: p.file, content: p.content };
+    else {
+      const abs = reach.isCode(p.file) ? absOf(cwd, p.file) : null;
+      const eol = abs && /\r\n/.test(readText(abs) || '') ? '\r\n' : '\n';
+      const fix = (t) => (eol === '\n' ? t : t.split('\n').join(eol));
+      input = { file_path: p.file, edits: p.edits.map((e) => ({ old_string: fix(e.old_string), new_string: fix(e.new_string) })) };
+    }
+    const r = observe(st, cwd, toolName, input, baseOf, turn);
+    if (!res) res = r;
+    else if (r.grew) res.grew = true;
+    if (!res.file && r.file) res = Object.assign({}, r, { grew: res.grew || r.grew });
+  }
+  return res || { kind: 'edit', file: null };
 }
 
 const keyOf = (p) => String(p).replace(/\\/g, '/').replace(/^\.\//, '').toLowerCase();
@@ -220,6 +251,7 @@ function observe(st, cwd, toolName, toolInput, baseOf, turn) {
   const kind = kindOf(toolName, toolInput);
   if (!kind) return { kind: null };
   const file = filePathOf(toolInput);
+  if (!file) return observePatch(st, cwd, toolName, toolInput, baseOf, turn);
   if (!reach.isCode(file)) return { kind, file: null };
   const abs = absOf(cwd, file);
   if (!abs) return { kind, file: null };

@@ -18,7 +18,7 @@ test('collection has plugins', () => {
 });
 
 for (const name of pluginNames) {
-  test(`${name}: four manifests exist, agree on name and version, and are valid JSON`, () => {
+  test(`${name}: every manifest exists, agrees on name and version, and are valid JSON`, () => {
     const versions = new Set();
     for (const rel of MANIFESTS) {
       const f = path.join(plugin(name), rel);

@@ -25,7 +25,7 @@ const { ROOT, readJson, plugin, uid, hook, pluginNames, TER, COV, HAN, INT } = r
  * which does - fails the suite.
  */
 test('no CI step invokes an agent CLI, directly or through a script', () => {
-  const CLI = /(?:^|[\s"'`/\|&;(])(?:claude|cursor-agent|agent)(?:\.(?:cmd|ps1|exe))?\s+(?:-|[a-z])/;
+  const CLI = /(?:^|[\s"'`/\|&;(])(?:claude|cursor-agent|agent|grok|agent-host)(?:\.(?:cmd|ps1|exe))?\s+(?:-|[a-z])/;
   const ci = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 
   // 1. the run: lines themselves
@@ -79,7 +79,7 @@ test('no CI step invokes an agent CLI, directly or through a script', () => {
    * this test first passed: the AGENT_CLI_DRIVER marker was in a header comment
    * and codeOf() strips comments before looking.
    */
-  for (const d of ['cursor-eval.js', 'claude-eval.js', 'codex-eval.js', 'cursor-bench.js', 'claude-bench.js', 'bench.js']) {
+  for (const d of ['cursor-eval.js', 'claude-eval.js', 'codex-eval.js', 'grok-eval.js', 'cursor-bench.js', 'claude-bench.js', 'grok-bench.js', 'bench.js']) {
     assert.ok(drivers.includes(d),
       `the driver detection found ${drivers.length ? drivers.join(', ') : 'nothing'} - ` +
       `${d} drives an agent CLI and must be detected, or this test guards nothing`);

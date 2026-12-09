@@ -281,10 +281,10 @@ And one where it stays quiet: "What do `some()` and `every()` return on an empty
 
 ## Troubleshooting
 
-- **Nothing happens at all.** The hooks are Node.js scripts and need Node 18 or later on the `PATH` of the shell the host starts (`node --version`). In Claude chat only the skill loads; the hooks run in Claude Code, Cowork on the desktop, and Cursor.
+- **Nothing happens at all.** The hooks are Node.js scripts and need Node 18 or later on the `PATH` of the shell the host starts (`node --version`). In Claude chat only the skill loads; the hooks run in Claude Code, Cowork on the desktop, Cursor, and Grok Build (its terminal app).
 - **It never mentions the ledger.** It speaks only when `.agent/progress.md` exists with open items that are not too old; with no ledger, or nothing open, it stays silent. It never writes the file - the agent does.
 - **Too many notice lines.** `PROGRESSMON_NOTICE=0` turns off the one line the user sees; what the agent is told does not change.
-- **Seeing what the hooks decided.** `PROGRESSMON_LOG=1` writes `.claude/logs/progress-self-monitoring.jsonl` (`.cursor/logs/` on Cursor) in the project: local, size-capped, deleted by removing the file. See *Debug log* below.
+- **Seeing what the hooks decided.** `PROGRESSMON_LOG=1` writes `.claude/logs/progress-self-monitoring.jsonl` (`.cursor/logs/` on Cursor, `.grok/logs/` on Grok Build) in the project: local, size-capped, deleted by removing the file. See *Debug log* below.
 - **Something else.** Open an issue at https://github.com/3dgiordano/agent-plugins/issues with the host, the plugin version and the log lines; leave out conversation text.
 
 ## What it does on your machine
@@ -310,8 +310,8 @@ the hooks track nothing and write no files.
 ```
 
 JSONL under `<project>/.claude/logs/progress-self-monitoring.jsonl` (Claude
-Code) or `<project>/.cursor/logs/…` (Cursor); override with
-`PROGRESSMON_LOG_HOST=claude|cursor`. Rotates at ~256 KB to a single `.1`
+Code) or `<project>/.cursor/logs/…` (Cursor) or `<project>/.grok/logs/…` (Grok Build); override with
+`PROGRESSMON_LOG_HOST=claude|cursor|grok`. Rotates at ~256 KB to a single `.1`
 backup.
 
 | Event | Fields | Meaning |

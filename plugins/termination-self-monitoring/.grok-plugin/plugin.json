@@ -1,0 +1,27 @@
+{
+  "name": "termination-self-monitoring",
+  "displayName": "Termination Self-Monitoring",
+  "version": "0.6.0",
+  "description": "Checkable reasons to stop: a stop on a feeling or a limit the agent does not manage - context, a long session, low confidence - is replaced by a checkable reason, or the work continues. Part of the 3dgiordano agent-plugins collection.",
+  "author": {
+    "name": "David Giordano (3dgiordano)",
+    "url": "https://github.com/3dgiordano"
+  },
+  "homepage": "https://github.com/3dgiordano/agent-plugins/tree/main/plugins/termination-self-monitoring",
+  "repository": "https://github.com/3dgiordano/agent-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "termination",
+    "self-monitoring",
+    "premature-termination",
+    "persona-artifact",
+    "faithfulness",
+    "confabulation",
+    "metacognition",
+    "agent-loop",
+    "3dgiordano",
+    "agent-plugins"
+  ],
+  "skills": "./skills/",
+  "hooks": "./grok/hooks.json"
+}

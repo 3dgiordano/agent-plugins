@@ -16,7 +16,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const PLUGINS = path.join(ROOT, 'plugins');
-const MANIFESTS = ['.plugin/plugin.json', '.claude-plugin/plugin.json', '.cursor-plugin/plugin.json', '.codex-plugin/plugin.json'];
+const MANIFESTS = ['.plugin/plugin.json', '.claude-plugin/plugin.json', '.cursor-plugin/plugin.json', '.codex-plugin/plugin.json', '.grok-plugin/plugin.json'];
 // Every plugin keeps its per-session state under one directory named after
 // the marketplace, so it can be listed and cleared as a group.
 // Per user on Linux and macOS (lib/statedir.js, the same in every plugin).

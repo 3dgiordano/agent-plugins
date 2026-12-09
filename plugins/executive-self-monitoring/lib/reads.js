@@ -35,6 +35,7 @@ const os = require('os');
 const path = require('path');
 const { DIR, ready } = require('./statedir.js');
 const { shown: asShown } = require('./shown.js');
+const { patchFiles } = require('./patch.js');
 
 const DOC_RE = /\.(?:md|markdown|txt|rst|adoc)$/i;
 const MAX_FILES = 50;
@@ -146,15 +147,23 @@ function observe(host, sid, toolName, toolInput, cwd, actor) {
   const name = String(toolName || '');
   const read = READ_TOOL_RE.test(name);
   if (!read && !WRITE_TOOL_RE.test(name)) return;
-  const p = pathOf(toolInput, cwd);
-  if (!p || !DOC_RE.test(p)) return;
-  const k = keyOf(p);
+  const named = pathOf(toolInput, cwd);
+  // A patch that names its files only in its text (Codex's apply_patch,
+  // lib/patch.js): each file it adds, updates or moves to is a write.
+  const paths = named ? [named] : read ? [] : patchFiles(toolInput).filter((x) => x.op !== 'delete').map((x) => pathOf({ file_path: x.file }, cwd)).filter(Boolean);
+  const docs = paths.filter((p) => DOC_RE.test(p));
+  if (!docs.length) return;
   update(host, sid, (st) => {
-    if (!read && !st.files[k]) return false; // a document it never read: nothing to compare later
-    const m = mtimeOf(p);
-    if (m === null) return false;
-    st.files[k] = { mtimeMs: m, seenAt: Date.now(), p: shown(p, st.files[k]) };
-    return true;
+    let moved = false;
+    for (const p of docs) {
+      const k = keyOf(p);
+      if (!read && !st.files[k]) continue; // a document it never read: nothing to compare later
+      const m = mtimeOf(p);
+      if (m === null) continue;
+      st.files[k] = { mtimeMs: m, seenAt: Date.now(), p: shown(p, st.files[k]) };
+      moved = true;
+    }
+    return moved;
   }, actor);
 }
 

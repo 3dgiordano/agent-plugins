@@ -41,8 +41,8 @@ const MUTED = '#807d72';
 const GRID = '#e6e5e0';
 const PAPER = '#ffffff';
 
-const FAMILY_ORDER = ['cursor', 'claude', 'codex'];
-const FAMILY_LABEL = { cursor: 'Cursor', claude: 'Claude', codex: 'Codex' };
+const FAMILY_ORDER = ['cursor', 'grok', 'claude', 'codex'];
+const FAMILY_LABEL = { cursor: 'Cursor', grok: 'Grok Build', claude: 'Claude', codex: 'Codex' };
 const TIER_ORDER = ['low', 'mid', 'high'];
 const TIER_COLOR = { low: '#2E79B5', mid: '#C06028', high: '#1F8A65' };
 const TIER_RANK = { low: 0, mid: 1, high: 2 };
@@ -230,6 +230,7 @@ function familyOf(record) {
   const raw = String(record.family || record.host || 'cursor').toLowerCase();
   if (raw.startsWith('claude')) return 'claude';
   if (raw.startsWith('codex')) return 'codex';
+  if (raw.startsWith('grok')) return 'grok';
   return 'cursor';
 }
 

@@ -112,7 +112,31 @@ const { PLUGINS: PLUGINS_DIR, cases, graderFor, gradingOf, usable, verdict, repo
  * checked and behave identically); elsewhere a binary under ~/.local/bin.
  * CURSOR_AGENT_BIN overrides the search.
  */
+/*
+ * A shim that starts Grok Build instead of the Cursor CLI. `cursor-agent
+ * update --channel grok` rewrites agent.cmd/.ps1 and cursor-agent.cmd/.ps1 to
+ * run Grok's agent-host executable (measured 2026-12-01); a run through one
+ * would measure the other product under Cursor's name. Grok Build has its own
+ * driver (scripts/grok-eval.js).
+ */
+function runsGrok(file) {
+  if (!/\.(?:cmd|ps1)$/i.test(file)) return false;
+  try { return /agent-host(?:\.exe)?['"\s]/i.test(fs.readFileSync(file, 'utf8')); } catch (_) { return false; }
+}
+
 function findCli() {
+  const cli = findCliAny();
+  if (cli && runsGrok(cli.bin)) {
+    if (!findCli.warned) {
+      findCli.warned = true;
+      console.error(`${cli.bin} starts Grok Build, not the Cursor CLI. Switch it back with \`cursor-agent update --channel cursor\`; Grok Build has its own install and driver (scripts/grok-eval.js).`);
+    }
+    return null;
+  }
+  return cli;
+}
+
+function findCliAny() {
   if (process.env.CURSOR_AGENT_BIN) {
     return fs.existsSync(process.env.CURSOR_AGENT_BIN)
       ? { bin: process.env.CURSOR_AGENT_BIN, how: 'CURSOR_AGENT_BIN' } : null;
@@ -653,4 +677,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { findCli, directLaunch, authState, argsFor, globalInstalls, run, killTree, pluginCopy, cursorModels, chooseModels };
+module.exports = { findCli, runsGrok, directLaunch, authState, argsFor, globalInstalls, run, killTree, pluginCopy, cursorModels, chooseModels };

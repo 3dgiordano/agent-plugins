@@ -1,0 +1,16 @@
+{
+ "hookEventName": "session_end",
+ "sessionId": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "cwd": "C:\\work\\project",
+ "workspaceRoot": "C:\\work\\project",
+ "timestamp": "2026-12-02T02:53:47.373386100+00:00",
+ "transcriptPath": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "permissionMode": "bypassPermissions",
+ "reason": "shutdown",
+ "hook_event_name": "SessionEnd",
+ "session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "transcript_path": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "permission_mode": "bypassPermissions",
+ "_grok_hook_event": "session_end",
+ "_grok_session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0"
+}

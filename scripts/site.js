@@ -271,7 +271,7 @@ ${results}
 </div></section>
 <section id="install"><div class="wrap">
 <h2>Install</h2>
-<p class="lead">Claude Code: register the marketplace on the <code>stable</code> branch, which moves only when a release is cut, then install the plugins. Codex, Cursor, GitHub Copilot CLI, Factory Droid and Qwen Code: see the <a href="${REPO}#install">README</a>.</p>
+<p class="lead">Claude Code: register the marketplace on the <code>stable</code> branch, which moves only when a release is cut, then install the plugins. Codex, Cursor, GitHub Copilot CLI, Grok Build, Factory Droid and Qwen Code: see the <a href="${REPO}#install">README</a>.</p>
 <pre>claude plugin marketplace add 3dgiordano/agent-plugins#stable
 ${esc(installs)}</pre>
 </div></section>

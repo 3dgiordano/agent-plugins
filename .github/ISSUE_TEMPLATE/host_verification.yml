@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Claude Code is the one fully supported host; Cursor is measured, Codex is probe-only, GitHub Copilot CLI has recorded payloads, Factory Droid and Qwen Code have not been
+        Claude Code is the one fully supported host; Cursor is measured, Codex, GitHub Copilot CLI and Grok Build have recorded payloads, Factory Droid and Qwen Code have not been
         run ([ROADMAP.md](https://github.com/3dgiordano/agent-plugins/blob/main/ROADMAP.md#hosts)). A report of what actually fires on a host moves it up. With the plugin's
         `*_LOG=1` set, its log in the project's `.claude/logs/` (or the host's equivalent) shows each hook that ran.
   - type: dropdown
@@ -17,6 +17,7 @@ body:
         - Cursor
         - Codex
         - GitHub Copilot CLI
+        - Grok Build
         - Factory Droid
         - Qwen Code
         - Other Agent Skills / Agent Plugins client (say which below)

@@ -1,0 +1,23 @@
+{
+ "hookEventName": "subagent_stop",
+ "sessionId": "00801483-e28f-4668-b51c-2486f07e1fae",
+ "cwd": "C:\\work\\project",
+ "workspaceRoot": "C:\\work\\project",
+ "timestamp": "2026-12-02T02:53:44.213018800+00:00",
+ "transcriptPath": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\subagents\\00801483-e28f-4668-b51c-2486f07e1fae\\00801483-e28f-4668-b51c-2486f07e1fae.jsonl",
+ "promptId": "b22ba141-09cd-47fa-81c8-5ad7552e9961",
+ "permissionMode": "bypassPermissions",
+ "phase": "gate",
+ "subagentId": "00801483-e28f-4668-b51c-2486f07e1fae",
+ "subagentType": "general-purpose",
+ "stopHookActive": false,
+ "lastAssistantMessage": "math fixed",
+ "hook_event_name": "SubagentStop",
+ "session_id": "00801483-e28f-4668-b51c-2486f07e1fae",
+ "transcript_path": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\subagents\\00801483-e28f-4668-b51c-2486f07e1fae\\00801483-e28f-4668-b51c-2486f07e1fae.jsonl",
+ "permission_mode": "bypassPermissions",
+ "stop_hook_active": false,
+ "last_assistant_message": "math fixed",
+ "_grok_hook_event": "subagent_stop",
+ "_grok_session_id": "00801483-e28f-4668-b51c-2486f07e1fae"
+}

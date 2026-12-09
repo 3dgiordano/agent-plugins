@@ -1,0 +1,7 @@
+{
+  "session_id": "01a25be1-5876-7203-a429-3ca7add39fdc",
+  "transcript_path": "<codex-home>/sessions/rollout.jsonl",
+  "cwd": "<ws>",
+  "hook_event_name": "SessionEnd",
+  "reason": "other"
+}

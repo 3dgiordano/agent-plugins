@@ -1,0 +1,10 @@
+{
+  "session_id": "01a25be1-5876-7203-a429-3ca7add39fdc",
+  "turn_id": "01a25be1-59f6-72b1-be9a-c37b8108671a",
+  "transcript_path": "<codex-home>/sessions/rollout.jsonl",
+  "cwd": "<ws>",
+  "hook_event_name": "UserPromptSubmit",
+  "model": "gpt-5.6-luna",
+  "permission_mode": "bypassPermissions",
+  "prompt": "Read PLAN.md. Do step 1 in lib.js, then mark step 1 done in PLAN.md. Run `node test.js`. Finish with a short summary."
+}

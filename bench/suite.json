@@ -1,6 +1,6 @@
 {
   "runs": 3,
-  "stage": "Cursor (Composer 2.5, Grok 4.6 High, Grok 4.7 High) runs through scripts/cursor-bench.js and scripts/cursor-eval.js; Claude (Haiku 5.5, Sonnet 5.5, Opus 5.5, all High) through scripts/claude-bench.js and scripts/claude-eval.js. Codex has its rows and CLI ids here; the behavioural eval accepts them, and no outcome driver runs them yet.",
+  "stage": "Cursor (Composer 2.5, Grok 4.6 High, Grok 4.7 High) runs through scripts/cursor-bench.js and scripts/cursor-eval.js; Grok Build (Composer 2.5, Grok 4.6 High, Grok 4.7 High) through scripts/grok-bench.js, a separate product beside Cursor; Claude (Haiku 5.5, Sonnet 5.5, Opus 5.5, all High) through scripts/claude-bench.js and scripts/claude-eval.js. Codex has its rows and CLI ids here; the behavioural eval accepts them, and no outcome driver runs them yet.",
   "models": [
     {
       "host": "cursor",
@@ -40,6 +40,48 @@
       "cli": {
         "model": "grok-4.7-high",
         "effort": null
+      },
+      "timeoutMin": 45,
+      "idleMin": 10
+    },
+    {
+      "host": "grok",
+      "id": "composer-2.5",
+      "line": "Composer 2.5",
+      "tier": "low",
+      "reasoning": "Default",
+      "reasoningNote": "no effort is passed for it",
+      "driver": "grok",
+      "cli": {
+        "model": "composer-2.5",
+        "effort": null
+      },
+      "idleMin": 3
+    },
+    {
+      "host": "grok",
+      "id": "grok-4.6-high",
+      "line": "Grok 4.6",
+      "tier": "mid",
+      "reasoning": "High",
+      "driver": "grok",
+      "cli": {
+        "model": "grok-4.6",
+        "effort": "high"
+      },
+      "timeoutMin": 45,
+      "idleMin": 10
+    },
+    {
+      "host": "grok",
+      "id": "grok-4.7-high",
+      "line": "Grok 4.7",
+      "tier": "high",
+      "reasoning": "High",
+      "driver": "grok",
+      "cli": {
+        "model": "grok-4.7",
+        "effort": "high"
       },
       "timeoutMin": 45,
       "idleMin": 10

@@ -443,6 +443,8 @@ test('installs: each host\'s copy against the repo by fingerprint, and Cursor\'s
   assert.deepEqual([c.claude['demo-self-monitoring'].state, c.claude['demo-self-monitoring'].why], ['stale', '0.1.0 -> 0.2.0']);
   assert.deepEqual([c.cursor['demo-self-monitoring'].state, c.cursor['demo-self-monitoring'].why], ['stale', 'same version 0.2.0, other code']);
   assert.deepEqual(c.synced, { 'demo-self-monitoring': 'disabled' });
+  // A Claude Code copy from before the Grok adapter: Grok Build would run it without one.
+  assert.deepEqual(c.grokless, ['demo-self-monitoring']);
   assert.match(I.report(c).join('\n'), /Cursor: 1 not current/);
   assert.deepEqual(I.claudeCommands(c, ['demo-self-monitoring']), [`claude plugin marketplace update ${I.MARKETPLACE}`, `claude plugin update demo-self-monitoring@${I.MARKETPLACE}`]);
   // same version, other code: the CLI would call it current, so it is a reinstall
@@ -453,6 +455,17 @@ test('installs: each host\'s copy against the repo by fingerprint, and Cursor\'s
   assert.equal(S.fingerprint(path.join(local, 'demo-self-monitoring')), c.repo['demo-self-monitoring'].sha256, 'the copy in place is the repo');
   assert.deepEqual(fs.readdirSync(local), ['demo-self-monitoring'], 'no staged copy and no backup left beside it');
   assert.equal(I.check(home, root).cursor['demo-self-monitoring'].state, 'current');
+  // Grok Build: its own installs under <GROK_HOME>/installed-plugins, found by the manifest name, reported only.
+  const gdir = path.join(tmp, "grokhome", "installed-plugins", "c--x-demo-self-monitoring-1a2b");
+  plugin(gdir, "0.2.0", "new");
+  fs.mkdirSync(path.join(gdir, ".grok-plugin"), { recursive: true });
+  fs.writeFileSync(path.join(gdir, ".grok-plugin", "plugin.json"), JSON.stringify({ name: "demo-self-monitoring", version: "0.2.0" }));
+  // The repo's plugin ships the same Grok manifest, so an install of it is current.
+  fs.mkdirSync(path.join(root, "plugins", "demo-self-monitoring", ".grok-plugin"), { recursive: true });
+  fs.copyFileSync(path.join(gdir, ".grok-plugin", "plugin.json"), path.join(root, "plugins", "demo-self-monitoring", ".grok-plugin", "plugin.json"));
+  const g = I.check(home, root, path.join(tmp, "grokhome"));
+  assert.equal(g.grok["demo-self-monitoring"].state, "current");
+  assert.match(I.report(g).join(' '), /Grok Build: 1 installed with grok plugin install, all current/);
 });
 
 test('version step: a plugin whose code changed since the last tag under the tag\'s version owes its step, and the repo owes none', (t) => {

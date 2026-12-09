@@ -1,0 +1,78 @@
+{
+ "hookEventName": "post_tool_use",
+ "sessionId": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "cwd": "C:\\work\\project",
+ "workspaceRoot": "C:\\work\\project",
+ "timestamp": "2026-12-02T02:53:15.172973200+00:00",
+ "transcriptPath": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "permissionMode": "bypassPermissions",
+ "toolName": "write",
+ "toolUseId": "call-8227a1de-0993-4cb6-9006-81de633aa91a-composer_call_ReFJ1XD3\nfc_c230c2ac-deb5-9710-8ab2-3d47716a7c90_0",
+ "toolInput": {
+  "file_path": "C:\\work\\project\\NOTES.md",
+  "content": "math fixed"
+ },
+ "toolResult": {
+  "type": "SearchReplace",
+  "EditsApplied": {
+   "old_string": "",
+   "new_string": "math fixed",
+   "tool_output_for_prompt": "The file C:\\work\\project\\NOTES.md has been created.",
+   "tool_output_for_prompt_concise": "The file C:\\work\\project\\NOTES.md has been created.",
+   "absolute_path": "C:\\work\\project\\NOTES.md",
+   "edits": {
+    "details": [
+     {
+      "old_string": "",
+      "old_line": 1,
+      "new_string": "math fixed",
+      "new_line": 1,
+      "context_before": "",
+      "context_after": "",
+      "line_prefix": ""
+     }
+    ]
+   }
+  }
+ },
+ "toolInputTruncated": false,
+ "toolResultTruncated": false,
+ "durationMs": 109,
+ "isBackgrounded": false,
+ "hook_event_name": "PostToolUse",
+ "session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0",
+ "transcript_path": "C:\\Users\\user\\.grok\\agent-host\\projects\\C-work-project\\agent-transcripts\\5f2ed627-4abc-45c6-85ff-5f231c5746e0\\5f2ed627-4abc-45c6-85ff-5f231c5746e0.jsonl",
+ "permission_mode": "bypassPermissions",
+ "tool_name": "write",
+ "tool_input": {
+  "file_path": "C:\\work\\project\\NOTES.md",
+  "content": "math fixed"
+ },
+ "tool_response": {
+  "type": "SearchReplace",
+  "EditsApplied": {
+   "old_string": "",
+   "new_string": "math fixed",
+   "tool_output_for_prompt": "The file C:\\work\\project\\NOTES.md has been created.",
+   "tool_output_for_prompt_concise": "The file C:\\work\\project\\NOTES.md has been created.",
+   "absolute_path": "C:\\work\\project\\NOTES.md",
+   "edits": {
+    "details": [
+     {
+      "old_string": "",
+      "old_line": 1,
+      "new_string": "math fixed",
+      "new_line": 1,
+      "context_before": "",
+      "context_after": "",
+      "line_prefix": ""
+     }
+    ]
+   }
+  }
+ },
+ "tool_use_id": "call-8227a1de-0993-4cb6-9006-81de633aa91a-composer_call_ReFJ1XD3\nfc_c230c2ac-deb5-9710-8ab2-3d47716a7c90_0",
+ "duration_ms": 109,
+ "_grok_hook_event": "post_tool_use",
+ "_grok_session_id": "5f2ed627-4abc-45c6-85ff-5f231c5746e0"
+}

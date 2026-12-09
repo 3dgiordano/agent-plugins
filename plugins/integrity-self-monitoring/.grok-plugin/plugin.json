@@ -1,0 +1,27 @@
+{
+  "name": "integrity-self-monitoring",
+  "displayName": "Integrity Self-Monitoring",
+  "version": "0.5.0",
+  "description": "Real-result discipline: when a service, a key or consistent tests are missing, the agent says so instead of shipping a fallback or made-up data that only looks done. Part of the 3dgiordano agent-plugins collection.",
+  "author": {
+    "name": "David Giordano (3dgiordano)",
+    "url": "https://github.com/3dgiordano"
+  },
+  "homepage": "https://github.com/3dgiordano/agent-plugins/tree/main/plugins/integrity-self-monitoring",
+  "repository": "https://github.com/3dgiordano/agent-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "integrity",
+    "self-monitoring",
+    "fallback",
+    "made-up-data",
+    "shortcut",
+    "real-result",
+    "honest-failure",
+    "agent-loop",
+    "3dgiordano",
+    "agent-plugins"
+  ],
+  "skills": "./skills/",
+  "hooks": "./grok/hooks.json"
+}

@@ -60,10 +60,14 @@ function tail(file) {
 }
 
 // A prompt the owner typed, as the transcript records it: not a tool result,
-// not a host-inserted block (those open with `<`), not a meta entry.
+// not a host-inserted block (those open with `<`), not a meta entry, and not
+// a held close's reason - Grok Build writes that as a user line, wrapped like
+// a prompt (`<timestamp>…</timestamp> <user_query> Stop hook feedback: …`).
+const STOP_FEEDBACK_RE = /^\s*(?:<timestamp>[\s\S]*?<\/timestamp>\s*)?(?:<user_query>\s*)?Stop hook feedback:/;
 function ownerPrompt(o) {
   const c = o.message && o.message.content;
-  const owner = typeof c === 'string' ? !/^\s*</.test(c) : Array.isArray(c) && c.some((x) => x && x.type === 'text');
+  const texts = Array.isArray(c) ? c.filter((x) => x && x.type === 'text').map((x) => String(x.text || '')) : [];
+  const owner = typeof c === 'string' ? !/^\s*</.test(c) : texts.length > 0 && !texts.some((t) => STOP_FEEDBACK_RE.test(t));
   return owner && !o.isMeta;
 }
 
@@ -80,8 +84,10 @@ function latestMarked(file) {
     let o;
     try { o = JSON.parse(line); } catch (_) { continue; }
     if (!o) continue;
-    if (o.type === 'user') { if (ownerPrompt(o)) return null; continue; }
-    const c = o.type === 'assistant' && o.message && o.message.content;
+    // Claude Code names an entry's side in `type`, Grok Build in `role`.
+    const kind = o.type || o.role;
+    if (kind === 'user') { if (ownerPrompt(o)) return null; continue; }
+    const c = kind === 'assistant' && o.message && o.message.content;
     if (!Array.isArray(c)) continue;
     const text = c.filter((x) => x && x.type === 'text' && typeof x.text === 'string').map((x) => x.text).join('\n\n');
     // Claude Code gives every entry a uuid; the time and the length stand in
