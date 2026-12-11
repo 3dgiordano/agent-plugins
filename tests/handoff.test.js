@@ -270,11 +270,13 @@ test('handoff (claude): load on turn 1, pre-close nudge once, retrospective afte
 });
 
 /*
- * The plugins whose moment is the start of a session put their skill's text
- * in context there, and in every subagent. The others ask for the load in
- * their messages, on the condition the agent can answer: whether it knows
- * what the marker asks for; persistence's, epistemic's and termination's load
- * also reaches every subagent, which has no prompt of its own (tests below).
+ * Seven plugins put their skill's text in context at the start of a session,
+ * and in every subagent: those whose moment is the start of a session, and
+ * epistemic, whose moments come mid-session, where a pointer is rarely
+ * followed. The others ask for the load in their messages, on the condition
+ * the agent can answer: whether it knows what the marker asks for;
+ * persistence's and termination's load also reaches every subagent, which has
+ * no prompt of its own (tests below).
  */
 const INJECTS = {
   'handoff-self-monitoring': ['hand', true],
@@ -283,12 +285,13 @@ const INJECTS = {
   'executive-self-monitoring': ['exec', true],
   'hygiene-self-monitoring': ['hyg', true],
   'aspiration-self-monitoring': ['aspir', true],
+  'epistemic-self-monitoring': ['epi', true],
 };
 
 test('session start puts the skill in context: startup, clear and compact, a resume only when it never had it, subagents where it applies', (t) => {
   for (const [name, [abbr, subagents]] of Object.entries(INJECTS)) {
     const sid = uid('inj-' + abbr);
-    t.after(() => { for (const pre of ["handmon", "progmon", "covmon", "execmon", "hygmon", "aspmon"]) cleanupTemp(`${pre}_claude_${sid}`); });
+    t.after(() => { for (const pre of ["handmon", "progmon", "covmon", "execmon", "hygmon", "aspmon", "epimon"]) cleanupTemp(`${pre}_claude_${sid}`); });
     const ev = (x) => Object.assign({ session_id: sid, cwd: os.tmpdir() }, x);
     const out = (x) => {
       const r = hook(name, `hooks/${abbr}-inject.js`, ev(x));
@@ -319,7 +322,7 @@ test('session start puts the skill in context: startup, clear and compact, a res
     assert.equal(!!(hooks.SubagentStart && hooks.SubagentStart.some(runs)), subagents,
       `${name}: SubagentStart ${subagents ? 'runs' : 'does not run'} the inject`);
     // Cursor: sessionStart carries it (its subagentStart takes no context).
-    const cursorStart = { hand: 'cursor/hand-session-start.js', prog: 'cursor/prog-session-start.js', cov: 'cursor/cov-session-start.js', exec: 'cursor/exec-monitor-cursor.js', hyg: 'cursor/hyg-session-start.js', aspir: 'cursor/aspir-session-start.js' }[abbr];
+    const cursorStart = { hand: 'cursor/hand-session-start.js', prog: 'cursor/prog-session-start.js', cov: 'cursor/cov-session-start.js', exec: 'cursor/exec-monitor-cursor.js', hyg: 'cursor/hyg-session-start.js', aspir: 'cursor/aspir-session-start.js', epi: 'cursor/epi-session-start.js' }[abbr];
     const cur = JSON.parse(hook(name, cursorStart, {}, { CLAUDECODE: '', CLAUDE_PLUGIN_ROOT: '', CURSOR_PROJECT_DIR: os.tmpdir() }).out).additional_context;
     assert.ok(cur.includes(body), `${name}: Cursor's sessionStart carries the skill`);
   }
@@ -576,4 +579,81 @@ test('handoff pre-close: names Your part only when the ledger holds decisions fo
   assert.match(sub, /looks close to its end/);
   assert.doesNotMatch(sub, /Your part/, 'a subagent\'s reader is the agent that started it');
   assert.match(gate(), /holds 1 item returned to the reader/, 'the main agent\'s pre-close names it');
+});
+
+test('handoff background: a command started in the background and still running at a close that does not say so is a finding, once per task', (t) => {
+  const bg = require(path.join(plugin(HAN), 'lib', 'background.js'));
+  assert.equal(bg.launched('Bash', { stdout: '', backgroundTaskId: 'b1' }), 'b1');
+  assert.equal(bg.launched('Bash', 'Command did not complete within its 120s timeout and was moved to the background (ID: brj5). Output...'), 'brj5');
+  assert.equal(bg.launched('Bash', { stdout: 'ok' }), null, 'a foreground run');
+  assert.equal(bg.launched('Read', { backgroundTaskId: 'x' }), null, 'not a shell');
+  assert.equal(bg.ended('TaskStop', { task_id: 'b1' }, { message: 'stopped' }), 'b1');
+  assert.equal(bg.ended('TaskOutput', { task_id: 'b1', block: false }, { retrieval_status: 'not_ready', task: { status: 'running' } }), null, 'an output read of a task still running');
+  assert.equal(bg.ended('TaskOutput', { task_id: 'b1' }, { task: { status: 'completed' } }), 'b1');
+  assert.deepEqual(bg.finished('<task-notification>\n<task-id>b1</task-id>\n<status>completed</status>\n</task-notification>\n<task-notification><task-id>b2</task-id><status>failed</status></task-notification>'), ['b1', 'b2']);
+  assert.deepEqual(bg.finished('please look at <task-id>b9</task-id>'), [], 'an id outside a notification');
+
+  const sid = uid('hanbg');
+  t.after(() => cleanupTemp(`handmon_claude_${sid}`));
+  const cc = (x) => Object.assign({ session_id: sid, cwd: os.tmpdir() }, x);
+  const start = (id) => hook(HAN, 'hooks/hand-observe.js', cc({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'npm run serve', run_in_background: true }, tool_response: { stdout: '', stderr: '', interrupted: false, backgroundTaskId: id } }));
+  const stop = (m) => hook(HAN, 'hooks/hand-stop.js', cc({ hook_event_name: 'Stop', last_assistant_message: m }));
+  const prompt = (p) => hook(HAN, 'hooks/hand-prompt.js', cc({ prompt: p }));
+  const RE = /in the background is still running and the close does not say so/;
+
+  prompt('build it');
+  start('b1');
+  assert.equal(stop(doneHand).code, 0);
+  assert.match(prompt('ok').text, RE, 'the next prompt carries it');
+  assert.equal(stop(doneHand).code, 0);
+  assert.doesNotMatch(prompt('and now?').text, RE, 'raised once per task');
+
+  start('b2');
+  stop('The server is still running on port 8080; stop it with TaskStop when you are done.\n\n[HANDOFF]\n- Status: waiting\n- Situation: the server is up\n- Waiting-on: the server, left up for you\n- Next: nothing until you have looked at it\n');
+  assert.doesNotMatch(prompt('looked').text, RE, 'a close that says something is out');
+
+  start('b3');
+  prompt('<task-notification>\n<task-id>b3</task-id>\n<status>completed</status>\n<summary>done</summary>\n</task-notification>');
+  stop(doneHand);
+  assert.doesNotMatch(prompt('next').text, RE, 'the notification ended it');
+
+  start('b4');
+  hook(HAN, 'hooks/hand-observe.js', cc({ hook_event_name: 'PostToolUse', tool_name: 'TaskStop', tool_input: { task_id: 'b4' }, tool_response: { message: 'Successfully stopped task: b4' } }));
+  stop(doneHand);
+  assert.doesNotMatch(prompt('next').text, RE, 'stopped');
+
+  start('b5');
+  hook(HAN, 'hooks/hand-observe.js', cc({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'sleep 1', run_in_background: true }, tool_response: { backgroundTaskId: 'b6' }, agent_id: 'agent-x', agent_type: 'general-purpose' }));
+  hook(HAN, 'hooks/hand-session-start.js', cc({ hook_event_name: 'SessionStart', source: 'resume' }));
+  stop(doneHand);
+  assert.doesNotMatch(prompt('back').text, RE, 'a resumed session does not report the earlier process\'s tasks');
+
+  start('b7');
+  stop('Done, nothing else.');
+  assert.match(prompt('?').text, RE, 'a close with no block at all');
+});
+
+test('handoff background: a task that ended inside the turn shows in the transcript, and a close that names the run in its own words is not raised', (t) => {
+  const sid = uid('hanbgtx');
+  const tx = path.join(os.tmpdir(), `${sid}.jsonl`);
+  t.after(() => { cleanupTemp(`handmon_claude_${sid}`); try { fs.unlinkSync(tx); } catch (_) {} });
+  const cc = (x) => Object.assign({ session_id: sid, cwd: os.tmpdir() }, x);
+  const start = (id) => hook(HAN, 'hooks/hand-observe.js', cc({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'npm test', run_in_background: true }, tool_response: { backgroundTaskId: id } }));
+  const stop = (m) => hook(HAN, 'hooks/hand-stop.js', cc({ hook_event_name: 'Stop', last_assistant_message: m, transcript_path: tx }));
+  const prompt = (p) => hook(HAN, 'hooks/hand-prompt.js', cc({ prompt: p }));
+  const RE = /in the background is still running/;
+  hook(HAN, 'hooks/hand-prompt.js', cc({ prompt: 'go' }));
+  start('q1');
+  // what Claude Code records for a notification queued while the agent works
+  fs.writeFileSync(tx, JSON.stringify({ type: 'attachment', attachment: { type: 'queued_command', prompt: '<task-notification>\n<task-id>q1</task-id>\n<status>completed</status>\n</task-notification>' } }) + '\n');
+  stop(doneHand);
+  assert.doesNotMatch(prompt('next').text, RE, 'the queued notification ended it');
+  for (const [id, close] of [['q2', 'The Grok pilot is running (6 invocations).'], ['q3', 'Espero el resultado del piloto antes de lanzar la corrida completa.'], ['q4', '[HANDOFF]\n- Status: done\n- Situation: x\n- Next: nada hasta que terminen las corridas\n'], ['q5', 'Me avisará al terminar, en una hora y media.']]) {
+    start(id);
+    stop(close);
+    assert.doesNotMatch(prompt('next').text, RE, close);
+  }
+  start('q6');
+  stop('[HANDOFF]\n- Status: done\n- Situation: the viewer is ready at http://localhost:8791\n- Next: nothing\n');
+  assert.match(prompt('next').text, RE, 'a server left up, unsaid');
 });

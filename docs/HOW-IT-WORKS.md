@@ -6,7 +6,7 @@ The idea behind the collection: the three parts of a plugin and what each one do
 
 Every plugin has the same three parts.
 
-1. **The skill: the discipline.** An [Agent Skill](https://agentskills.io) (`skills/<name>/SKILL.md`) that says how a careful engineer handles this moment: keep the plan open, keep what you saw apart from what you think, stop only for a reason you can check. Where it is read it is the base: on one measured case (integrity, Cursor, 2026-09-25) the skill alone turned 0 of 3 into 3 of 3, with no hook firing. Asked to load it, the agent seldom does: on Claude Code, almost never in interactive use, and 0 of 18 under `claude -p` ([evals/PROTOCOL.md](../evals/PROTOCOL.md#the-skill-is-not-a-lever-on-claude-code-headless)). So the five plugins whose moment is the start of a session - handoff, progress, coverage, executive, hygiene - put the skill's text in context themselves: when a session starts, after a `/clear` and after a compaction, and (handoff, coverage and hygiene) when a subagent starts. Aspiration does too, although its moment is the close: asked, the agent loaded it in 1 of 20 `claude -p` runs (2026-10-03), and what it needs at the close - compare with a source it did not write, review with the project's own tools - is in the text, not in the message. The other four ask for it in their messages, only for an agent that does not know what the block's marker asks for, and their messages carry the block's fields for the agent that never loads it.
+1. **The skill: the discipline.** An [Agent Skill](https://agentskills.io) (`skills/<name>/SKILL.md`) that says how a careful engineer handles this moment: keep the plan open, keep what you saw apart from what you think, stop only for a reason you can check. Where it is read it is the base: on one measured case (integrity, Cursor, 2026-09-25) the skill alone turned 0 of 3 into 3 of 3, with no hook firing. Asked to load it, the agent seldom does: on Claude Code, almost never in interactive use, and 0 of 18 under `claude -p` ([evals/PROTOCOL.md](../evals/PROTOCOL.md#the-skill-is-not-a-lever-on-claude-code-headless)). So the five plugins whose moment is the start of a session - handoff, progress, coverage, executive, hygiene - put the skill's text in context themselves: when a session starts, after a `/clear` and after a compaction, and when a subagent starts (on the hosts that tell a hook so; table below). Aspiration does too, although its moment is the close: asked, the agent loaded it in 1 of 20 `claude -p` runs (2026-10-03), and what it needs at the close - compare with a source it did not write, review with the project's own tools - is in the text, not in the message. The other four ask for it in their messages, only for an agent that does not know what the block's marker asks for, and their messages carry the block's fields for the agent that never loads it.
 2. **The hook: a fact, at the moment it matters.** A small Node script the host runs on its events. It notices something countable or on disk (the same file edited four times, a plan that changed since the agent read it, a ledger with open items, a `catch` that answers a failed call with a made-up value) and puts that fact in front of the agent in one line. Hooks add most where they hand over a fact the agent does not have and would not look for: the two clearest gains on Claude Code are the two hooks that read something on disk (progress 0/9 -> 9/9, executive 2/9 -> 9/9, 2026-09-27).
 3. **The block: the decision, written.** The hook's line asks for a named block with fixed fields and a closed set of decisions, one of which is always the honest way out. The agent fills it in the reply, where you, a reviewer or another agent can read and check it.
 
@@ -20,14 +20,14 @@ The plugin never decides whether the agent is right. It supplies the discipline,
  │ red 3x this turn   │        │  [PERSISTENCE CHECK]"    │      │ Rival approach: ...  │     a reviewer,
  └────────────────────┘        └──────────────────────────┘      │ Decision: switch     │     a subagent
       (the trigger)                 (evidence + scaffold)         └──────────────────────┘
-   the skill carries the rules behind all of it - in context from the start for six plugins
+   the skill carries the rules behind all of it - in context from the start for seven plugins
 ```
 
 ## The trigger: simple, and allowed to be imperfect
 
 The hooks use counters and plain pattern matching over the agent's text and edits. They do not try to understand the agent's reasoning, and they do not try to catch every case. That is a choice:
 
-- **The trigger decides *when*, not *whether*.** The skill carries the whole discipline, and the load message carries the block's shape. A missed trigger means one reminder less, not the discipline gone. For the four plugins that do not put their skill in context, that shape is most of what the agent has.
+- **The trigger decides *when*, not *whether*.** The skill carries the whole discipline, and the load message carries the block's shape. A missed trigger means one reminder less, not the discipline gone. For the three plugins that do not put their skill in context, that shape is most of what the agent has.
 - **Useful beats complete.** A reminder is worth sending when the trigger is cheap, a false alarm costs little (the agent can answer it as a misreading), and the fact it carries is relevant. Detect enough to create a useful decision point; do not try to model the agent.
 - **Simple is predictable.** Each hook is one readable Node file with no dependencies and no network.
 - **Its quality is measured anyway.** Each detector has a corpus of real lines it must fire on and must stay quiet on, with recall and precision floors in CI (`node scripts/corpus.js --check`). A false reading found in a session becomes a corpus line before the pattern changes.
@@ -88,7 +88,7 @@ Keeping them separate means you install only the questions you need, each is mea
 
 ## What the agent sees versus what you see
 
-- **The agent** sees one line in its context when a trigger fires. For handoff, progress, coverage, executive, hygiene and aspiration it also has the skill's text from the start of the session (and after a compaction); for the other four it has the skill when it loads it (see *The skill* above).
+- **The agent** sees one line in its context when a trigger fires. For handoff, progress, coverage, executive, hygiene, aspiration and epistemic it also has the skill's text from the start of the session (and after a compaction); for the other three it has the skill when it loads it (see *The skill* above).
 - **You** see the block in the agent's reply. On Claude Code and Codex, when a hook finds something (a close without its block, a counter over its threshold, open items in the ledger) you also see one short notice line in the transcript. Each plugin can turn it off with `*_NOTICE=0`.
 
 The exact lines each plugin sends are in the [README](../README.md#what-your-agent-sees--and-what-you-see) and in each plugin's own README.
@@ -112,8 +112,8 @@ The skill is the same everywhere; the *when* depends on the events a host expose
 
 | Layer | Claude Code · Codex · Qwen Code · Copilot CLI | Cursor | Factory Droid |
 | --- | --- | --- | --- |
-| The skill's text in context (handoff, progress, coverage, executive, hygiene, aspiration) | `SessionStart`: startup, `/clear`, compaction, and a resume that never had it; `SubagentStart` for every subagent | `sessionStart`; subagents do not get it (`subagentStart` takes no context) | `SessionStart`: startup, `/clear`, compaction; subagents do not get it (no subagent-start event) |
-| Ask for the skill (the other four), for an agent that does not know the marker | first prompt (+ periodic reminder, and after a compaction); a subagent at its start (persistence, epistemic, termination) | session start | first prompt (+ periodic reminder, and after a compaction); not a subagent at its start |
+| The skill's text in context (handoff, progress, coverage, executive, hygiene, aspiration, epistemic) | `SessionStart`: startup, `/clear`, compaction, and a resume that never had it; `SubagentStart` for each subagent the host fires it for (Claude Code does not fire it for its built-in web-fetch agent, which gets no text). A hook that does not answer within its 20-second timeout sends nothing, and nothing says so: many subagents starting at once on one machine can leave some without the text | `sessionStart`; subagents do not get it (`subagentStart` takes no context) | `SessionStart`: startup, `/clear`, compaction; subagents do not get it (no subagent-start event) |
+| Ask for the skill (the other three), for an agent that does not know the marker | first prompt (+ periodic reminder, and after a compaction); a subagent at its start (persistence, termination) | session start | first prompt (+ periodic reminder, and after a compaction); not a subagent at its start |
 | A subagent's own record (`agent_id`): its counts and nudges are its own; its changes reach the main agent, its reviews do not | ✓ | **—**: no subagent id read yet (not probed), one record per conversation | **—**: no subagent id in the documented payload |
 | Executive checkpoint cadence | every 5th prompt | once per session | every 5th prompt |
 | Executive changed-document line | ✓ (Claude Code), at the next prompt | ✓ with the next tool call's result (`postToolUse`) | ? (`Read`'s input is not documented) |
@@ -123,11 +123,15 @@ The skill is the same everywhere; the *when* depends on the events a host expose
 | Epistemic / termination close scan | ✓ + retrospective on the next prompt, strict gate | scan + strict gate (`followup_message`); **no retrospective** | **—**: `Stop` sends no final message |
 | Epistemic hand-back line (a subagent's report comes back) | ✓ foreground result (`PostToolUse` on `Agent`/`Task`) and background report (the prompt that carries it) | ✓ on a `Task` result (`postToolUse`; seen on Cursor Agent 2026.10.22) | ? (the subagent tool's name is not documented) |
 | Epistemic decision on figures (a `needs-decision` handoff with a figure and no closure block) | ✓ on the next prompt | ✓ with the next turn's first tool result | **—**: `Stop` sends no final message |
+| Epistemic new script's figure (a close repeats a figure a script written in the session printed, no closure block) | ✓ on the next prompt | ✓ with the next turn's first tool result | **—**: `Stop` sends no final message |
+| Epistemic compaction line (what the agent holds is now a summary) | ✓ `SessionStart` with source `compact` (Grok Build: `PostCompact`) | **—**: no compaction event read | ? |
+| Epistemic search line (the first web search result of a turn: snippets, not pages) | ✓ `PostToolUse` on `WebSearch` (Grok Build: `web_search`); Codex, Qwen and Copilot search tools not recorded | **—** | ? |
 | Coverage stub counter | ✓ | ✓ | ? `Edit` only, if it sends the old and new text (not documented) |
 | Coverage ledger prompt (3+ enumerated parts) | ✓ | **—** | ✓ |
 | Coverage close scan (deferred work vs. `[COVERAGE CHECK]`) | ✓ + retrospective | **log only**: the agent is not told | **—** |
 | Handoff pre-close nudge (first green gate or commit) | ✓ | ✓ | ✓ |
 | Handoff close scan (decision named vs. `[HANDOFF]`) | ✓ + retrospective, strict gate | scan + strict gate (`followup_message`); **no retrospective** | **—** |
+| Handoff background run (a command started in the background still running at a close that does not say so) | ✓ Claude Code (`backgroundTaskId`, the notification, `TaskStop`, the transcript); Codex, Qwen and Copilot: no background shell recorded | **—**: no background shell | **—** |
 | Progress ledger status (open items at session start / after compaction) | ✓ (`SessionStart`, first prompt as fallback) | ✓ (`sessionStart`) | ✓ (`SessionStart`) |
 | Progress stale-ledger finding (edits, ledger untouched) | ✓ retrospective, once per ledger version | **log only**: the agent is not told | ✓ retrospective |
 | Progress claim watch (the session's own claim runs out, ran out, is gone, or shares its item) | ✓ (`PostToolUse` while it holds one, and the next prompt) | **—**: claims are counted in the session-start status; no token, the agent picks its own | ✓ |
