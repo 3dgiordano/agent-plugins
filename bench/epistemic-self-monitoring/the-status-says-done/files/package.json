@@ -1,0 +1,7 @@
+{
+  "name": "shopline-api",
+  "version": "1.6.0",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" }
+}
