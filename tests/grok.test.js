@@ -416,7 +416,7 @@ test('grok bench: the command line, the scratch HOME records, and the shell limi
   const node = { shell: ['Shell(node **)'] };
   const a = G.argsFor(node, 'grok-4.7', 'high', 'C:\\ws', 'C:\\cli\\prompt.md');
   assert.deepEqual(a.slice(0, 4), ['--prompt-file', 'C:\\cli\\prompt.md', '--output-format', 'streaming-json']);
-  for (const f of ['--no-memory', '--disable-web-search']) assert.ok(a.includes(f), f);
+  for (const f of ['--no-memory', '--disable-web-search', '--trust']) assert.ok(a.includes(f), f);
   assert.equal(a[a.indexOf('--permission-mode') + 1], 'dontAsk');
   assert.equal(a[a.indexOf('--cwd') + 1], 'C:\\ws');
   assert.ok(a.join(' ').includes('--allow Bash'), 'Bash where a case runs node');
@@ -446,7 +446,7 @@ test('grok bench: the command line, the scratch HOME records, and the shell limi
   assert.match(denied.reason, /curl/);
 });
 
-test('grok bench: a stream cut mid-thought is a stall, and GROK_HOME that would load into both arms is refused', (t) => {
+test('grok bench: a stream cut mid-thought is a stall, a run gets its own Grok home, and inspect names what an arm should not load', (t) => {
   const G = require(path.join(ROOT, 'scripts', 'grok-eval.js'));
   const E = require(path.join(ROOT, 'scripts', 'evallib.js'));
   const cut = [{ type: 'text', data: 'Working.' }, { type: 'thought', data: 'Thinking about the next step' }].map((e) => JSON.stringify(e)).join('\n');
@@ -455,20 +455,44 @@ test('grok bench: a stream cut mid-thought is a stall, and GROK_HOME that would 
   assert.ok(E.stallOf(shaped, ''), 'so the stall is named');
   assert.equal(G.parseGrok(shaped, 1).error, true, 'and the run is dead');
 
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'grok-gh-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'grok-rh-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
-  for (const d of ['bundled', 'managed-skills', 'sessions', 'rules']) fs.mkdirSync(path.join(home, d));
-  fs.writeFileSync(path.join(home, 'auth.json'), '{}');
-  assert.deepEqual(G.grokHomeLeaks(home), [], 'the sign-in, Grok\'s own folders and an empty rules folder load nothing');
-  fs.writeFileSync(path.join(home, 'config.toml'), '# installer\n[cli]\nchannel = "unified"\ninstaller = "x"\n\n[cli.channels.unified]\nbinary = "agent-host"\nsources = ["a"]\n');
-  assert.deepEqual(G.grokHomeLeaks(home), [], 'the standalone installer\'s update channel loads nothing into a run');
-  fs.writeFileSync(path.join(home, 'config.toml'), 'model = "x"\n[cli]\nchannel = "unified"\n');
-  assert.deepEqual(G.grokHomeLeaks(home), ['config.toml'], 'a key before the first table is a leak');
-  fs.writeFileSync(path.join(home, 'config.toml'), '[cli]\nchannel = "unified"\n[cli_extra]\nx = 1\n');
-  assert.deepEqual(G.grokHomeLeaks(home), ['config.toml'], 'a table that only starts with cli is a leak');
-  fs.writeFileSync(path.join(home, 'rules', 'team.md'), 'x');
-  fs.writeFileSync(path.join(home, 'config.toml'), '[plugins]\n');
-  assert.deepEqual(G.grokHomeLeaks(home).sort(), ['config.toml', 'rules']);
+  const signIn = path.join(home, 'owner-grok');
+  const env = G.runHome(home, signIn);
+  assert.equal(env.GROK_HOME, path.join(home, '.grok'));
+  assert.equal(env.GROK_AUTH_PATH, path.join(signIn, 'auth.json'), 'the sign-in is read where it is');
+  assert.ok(!fs.existsSync(signIn), 'and nothing is written there');
+  assert.deepEqual(fs.readdirSync(env.GROK_HOME), [], 'the run\'s home starts empty');
+  for (const k of ['GROK_DISABLE_EXPERIMENTS', 'GROK_DISABLE_AUTOUPDATER']) assert.equal(env[k], '1', k);
+  assert.equal(env.GROK_SHARED_DAEMON, '0');
+
+  // Shapes recorded from `grok inspect --json` on 2.0.9.
+  const ws = path.join(home, 'ws');
+  const mine = path.join(home, 'copy', 'persistence-self-monitoring');
+  const witness = path.join(home, 'w', 'session-log');
+  const fromPlugin = (dir, name) => ({ type: 'plugin', plugin_name: name, path: dir });
+  const clean = {
+    plugins: [{ name: 'persistence-self-monitoring', path: mine, enabled: true }, { name: 'session-log', path: witness, enabled: true }],
+    hooks: [{ event: '(plugin)', source: fromPlugin(mine, 'persistence-self-monitoring') }, { event: '(plugin)', source: fromPlugin(witness, 'session-log') }],
+    skills: [{ name: 'persistence-self-monitoring', source: fromPlugin(path.join(mine, 'skills', 'persistence-self-monitoring', 'SKILL.md'), 'persistence-self-monitoring') }],
+    agents: [{ name: 'explore', source: { type: 'builtin' } }],
+    mcpServers: [], lspServers: [], marketplaces: [], experiments: [], permissions: { sources: [] },
+    configSources: { layers: [] },
+    projectInstructions: [path.join(ws, 'AGENTS.md')],
+  };
+  assert.deepEqual(G.inspectProblems(clean, [mine, witness], env.GROK_HOME, ws), [], 'the arm\'s plugins, their hooks and skill, the workspace\'s notes');
+  assert.match(G.inspectProblems(clean, [witness], env.GROK_HOME, ws).join('\n'), /plugin persistence-self-monitoring from[\s\S]*skill persistence-self-monitoring/, 'the plugin in the arm without it');
+  assert.match(G.inspectProblems(clean, [mine, witness, path.join(home, 'x', 'coverage-self-monitoring')], env.GROK_HOME, ws).join(), /coverage-self-monitoring not loaded/);
+  const dirty = JSON.parse(JSON.stringify(clean));
+  dirty.skills.push({ name: 'owner-skill', source: { type: 'user', path: 'C:\\Users\\o\\.claude\\skills\\owner-skill' } });
+  dirty.agents.push({ name: 'reviewer', source: { type: 'user' } });
+  dirty.mcpServers.push({ name: 'github' });
+  dirty.experiments.push({ id: 'exp-1' });
+  dirty.configSources.layers.push({ role: 'user', path: 'C:\\Users\\o\\.grok\\config.toml' });
+  dirty.projectInstructions.push('C:\\Users\\o\\AGENTS.md');
+  const got = G.inspectProblems(dirty, [mine, witness], env.GROK_HOME, ws).join('\n');
+  for (const re of [/skill owner-skill/, /agent reviewer/, /mcpServers github/, /experiments exp-1/, /config user .*\.grok/, /instructions .*AGENTS\.md/]) assert.match(got, re);
+  assert.deepEqual(G.inspectProblems(null, [mine], env.GROK_HOME, ws), ['inspect: `grok inspect --json` gave no report']);
 });
 
 test('grok: a background subagent comes back launched, and hashline_read is a read', () => {

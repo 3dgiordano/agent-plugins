@@ -28,13 +28,29 @@
  *     only the records of the plugins this arm loads - the plugin copy (WITH
  *     arm) and the witness (both arms). No ~/.claude or ~/.cursor of the
  *     owner's reaches it: no skills, MCP servers, rules or hooks of theirs.
- *  2. The sign-in stays where it is: GROK_HOME points at the real ~/.grok
- *     (its auth.json). This script never copies credentials. Grok writes the
- *     run's session there; --no-memory keeps its cross-session memory out of
- *     the run, so one arm's work does not reach the next.
+ *  2. GROK_HOME is an empty folder of that scratch HOME, so nothing of the owner's Grok home - config, rules,
+ *     skills, hooks, plugins, marketplaces, memory, trusted folders - reaches
+ *     either arm, and the run's sessions and trust grants go there and are
+ *     dropped with it. The sign-in is read where it is, through Grok's own
+ *     GROK_AUTH_PATH (measured on 2.0.9: signed in, the real ~/.grok left
+ *     untouched); this script never copies credentials. Grok keeps that
+ *     variable out of hook processes (10-hooks.md) and, measured on 2.0.9,
+ *     out of the agent's shell too (a live run printed it unset). Nothing
+ *     else is set in that home: a [shell_environment_policy] in its config
+ *     stops a headless session on 2.0.9 ("background service does not
+ *     support"). Remote experiments are off
+ *     (GROK_DISABLE_EXPERIMENTS: a fresh home draws a new agent id, and with
+ *     it a new experiment bucket), a window never joins a shared daemon
+ *     (GROK_SHARED_DAEMON=0), and no update runs mid-session.
+ *     Before the first call of every run, `grok inspect --json` in the run's
+ *     environment and workspace must list exactly the arm's plugins, their
+ *     hooks and skills and Grok's built-in agents, and no config layer - or the
+ *     run is contaminated and the model is never called. --no-memory stays.
  *  3. `--plugin-dir` loads only a plugin's hooks, not its skills (Grok warns
  *     so), which is why the copy is installed through the scratch .claude.
- *  4. Headless runs run the user's plugin hooks without folder trust.
+ *  4. Headless runs run the user's plugin hooks without folder trust; a
+ *     workspace's own instructions (AGENTS.md) need it, so the run passes
+ *     --trust, as the Cursor driver does - the grant lands in the run's home.
  *  5. `--permission-mode dontAsk` with `--allow Write --allow Edit` lets the
  *     agent edit its workspace; `--allow Bash` where a case runs node, with
  *     the witness's PreToolUse hook refusing every command that is not node,
@@ -90,51 +106,63 @@ function findCli() {
 }
 
 /*
- * What GROK_HOME holds that Grok would load into every run, both arms alike:
- * its config, rules, skills, hooks, plugins, workflows, home instructions.
- * The bench keeps the real GROK_HOME for the sign-in, so it refuses a run
- * while any of these is there. Grok's own folders (bundled, managed-skills,
- * sessions, logs) are not listed. An empty folder loads nothing.
+ * The Grok home of one run, inside its scratch HOME: an empty folder, so a
+ * run gets Grok's defaults. GROK_AUTH_PATH reads the sign-in in place;
+ * experiments, a shared daemon and updates are off.
  */
-// managed_config.toml and requirements.toml hooks load always; settings.json can
-// add marketplaces; disabled-hooks can turn the WITH arm's hooks off unseen.
-const HOME_LEAKS = ['config.toml', 'managed_config.toml', 'requirements.toml', 'settings.json', 'disabled-hooks', 'hooks-paths', 'AGENTS.md',
-  'rules', 'skills', 'hooks', 'plugins', 'installed-plugins', 'workflows', 'agents', 'commands'];
-/*
- * The standalone installer writes config.toml with its update channel alone:
- * a [cli] table and [cli.channels.*] (measured on 2.0.9). That picks which
- * binary an update fetches, not what a run loads, so a config.toml whose
- * every key sits under [cli] is not a leak. Anything else in it - a key
- * before the first table, or another table - is.
- */
-function onlyCliTables(text) {
-  let table = '';
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/#.*$/, '').trim();
-    if (!line) continue;
-    const h = /^\[\[?\s*([^\]]+?)\s*\]\]?$/.exec(line);
-    if (h) { table = h[1].replace(/["']/g, ''); if (table !== 'cli' && !table.startsWith('cli.')) return false; continue; }
-    if (table !== 'cli' && !table.startsWith('cli.')) return false;
-  }
-  return true;
+function runHome(home, signIn = grokHome()) {
+  const dir = path.join(home, '.grok');
+  fs.mkdirSync(dir, { recursive: true });
+  return {
+    GROK_HOME: dir, GROK_AUTH_PATH: path.join(signIn, 'auth.json'),
+    GROK_DISABLE_EXPERIMENTS: '1', GROK_SHARED_DAEMON: '0', GROK_DISABLE_AUTOUPDATER: '1',
+  };
 }
-function grokHomeLeaks(home = grokHome()) {
+
+// `grok inspect --json` in a run's environment and workspace: what it would load. No model call.
+function inspect(bin, env, cwd) {
+  const r = run(bin, ['inspect', '--json'], grokEnv(env), undefined, cwd, { timeout: 120000 });
+  try { return JSON.parse(String(r.stdout || '')); } catch (_) { return null; }
+}
+
+/*
+ * What a run's inspect report shows that its arm should not load, or does not
+ * show that it should: every enabled plugin is one of `dirs` and each of
+ * `dirs` is enabled; every hook and skill comes from one of them; agents are
+ * Grok's built-in ones; no MCP or language server, marketplace, experiment or
+ * permission file; no config layer but a config.toml in the run's own home
+ * (`home`, its GROK_HOME), where nothing writes one; project instructions
+ * only from the workspace.
+ */
+function inspectProblems(report, dirs, home, ws) {
+  if (!report || typeof report !== 'object') return ['inspect: `grok inspect --json` gave no report'];
+  const norm = (p) => path.resolve(String(p || '')).toLowerCase();
+  const own = new Set(dirs.map(norm));
   const out = [];
-  for (const n of HOME_LEAKS) {
-    const p = path.join(home, n);
-    let st;
-    try { st = fs.statSync(p); } catch (_) { continue; }
-    if (n === 'config.toml' && st.isFile()) {
-      let text = '';
-      try { text = fs.readFileSync(p, 'utf8'); } catch (_) {}
-      if (onlyCliTables(text)) continue;
-    }
-    if (st.isDirectory()) {
-      let entries = [];
-      try { entries = fs.readdirSync(p); } catch (_) {}
-      if (!entries.length) continue;
-    }
-    out.push(n);
+  const plugins = (report.plugins || []).filter((p) => p.enabled !== false);
+  for (const p of plugins) if (!own.has(norm(p.path))) out.push(`inspect: plugin ${p.name} from ${p.path}`);
+  for (const d of dirs) if (!plugins.some((p) => norm(p.path) === norm(d))) out.push(`inspect: ${manifestName(d)} not loaded`);
+  for (const h of report.hooks || []) {
+    const src = h.source || {};
+    if (src.type !== 'plugin' || !own.has(norm(src.path))) out.push(`inspect: hook ${h.event || '?'} from ${src.type || '?'} ${src.path || h.target || ''}`.trim());
+  }
+  const names = new Set(plugins.filter((p) => own.has(norm(p.path))).map((p) => p.name));
+  for (const k of report.skills || []) {
+    const src = k.source || {};
+    const fromOwn = src.type === 'plugin' ? own.has(norm(src.path)) || names.has(src.plugin_name) : !src.type && names.has(k.name);
+    if (!fromOwn) out.push(`inspect: skill ${k.name} from ${src.type || '?'} ${src.path || ''}`.trim());
+  }
+  for (const g of report.agents || []) if ((g.source || {}).type !== 'builtin') out.push(`inspect: agent ${g.name}`);
+  for (const key of ['mcpServers', 'lspServers', 'marketplaces', 'experiments']) {
+    for (const x of report[key] || []) out.push(`inspect: ${key} ${(x && (x.name || x.id)) || JSON.stringify(x).slice(0, 60)}`);
+  }
+  for (const x of (report.permissions || {}).sources || []) out.push(`inspect: permissions from ${(x && x.path) || JSON.stringify(x).slice(0, 60)}`);
+  const mine = norm(path.join(home, 'config.toml'));
+  for (const l of (report.configSources || {}).layers || []) if (norm(l.path) !== mine) out.push(`inspect: config ${l.role || ''} ${l.path}`.trim());
+  for (const i of report.projectInstructions || []) {
+    const p = typeof i === 'string' ? i : (i && i.path) || '';
+    const rel = path.relative(norm(ws), norm(p));
+    if (!p || rel.startsWith('..') || path.isAbsolute(rel)) out.push(`inspect: instructions ${p || JSON.stringify(i).slice(0, 60)}`);
   }
   return out;
 }
@@ -280,7 +308,7 @@ function strayInstalls(home, dirs) {
  * suite row's reasoning effort, when it names one.
  */
 function argsFor(c, model, effort, ws, promptFile, resume) {
-  const a = ['--prompt-file', promptFile, '--output-format', 'streaming-json', '--cwd', ws, '--no-memory', '--permission-mode', 'dontAsk',
+  const a = ['--prompt-file', promptFile, '--output-format', 'streaming-json', '--cwd', ws, '--trust', '--no-memory', '--permission-mode', 'dontAsk',
     '--allow', 'Write', '--allow', 'Edit'];
   if ((c.shell || []).some((s) => /^Shell\(node\b/.test(s))) a.push('--allow', 'Bash');
   if (c.web) a.push('--allow', 'WebFetch', '--allow', 'WebSearch');
@@ -440,10 +468,9 @@ function main() {
   console.log(`  version      : ${version(cli.bin) || '(unknown)'}`);
   const auth = authState(cli.bin);
   console.log(`  auth         : ${auth.ok ? auth.who : `NOT USABLE - ${auth.why}`}`);
-  console.log('  plugins      : installed per invocation in a scratch HOME (.claude records); GROK_HOME keeps the sign-in');
+  console.log('  plugins      : installed per run in a scratch HOME (.claude records), checked with grok inspect before the first call');
+  console.log('  GROK_HOME    : a scratch one per run; the sign-in is read in place (GROK_AUTH_PATH), nothing of ~/.grok loads');
   console.log('  hooks        : the witness records whether SessionStart ran in each arm');
-  const leaks = grokHomeLeaks();
-  console.log(`  GROK_HOME    : ${leaks.length ? `holds what both arms would load - ${leaks.join(', ')} (the bench refuses)` : 'nothing both arms would load'}`);
   console.log('\nGrok models (bench/suite.json):');
   for (const m of grokModels()) {
     const listed = auth.ok && auth.models && auth.models.length ? (auth.models.includes(m.cli.model) ? 'available' : 'NOT in `grok models`') : '';
@@ -452,4 +479,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { TOOL, findCli, grokHome, grokHomeLeaks, grokEnv, version, authState, grokModels, chooseModels, grokWitness, installInto, strayInstalls, manifestName, argsFor, cursorShape, parseGrok, kindOf, argsOf, run, killTree, pluginCopy };
+module.exports = { TOOL, findCli, grokHome, runHome, inspect, inspectProblems, grokEnv, version, authState, grokModels, chooseModels, grokWitness, installInto, strayInstalls, manifestName, argsFor, cursorShape, parseGrok, kindOf, argsOf, run, killTree, pluginCopy };

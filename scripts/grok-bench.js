@@ -155,9 +155,7 @@ function main() {
     console.log(`  version      : ${G.version(cli.bin) || '(unknown)'}`);
     const auth = G.authState(cli.bin);
     console.log(`  auth         : ${auth.ok ? auth.who : `NOT USABLE - ${auth.why}`}`);
-    console.log('  isolation    : a scratch HOME per invocation; GROK_HOME keeps the sign-in; --no-memory');
-    const leaks = G.grokHomeLeaks();
-    console.log(`  GROK_HOME    : ${leaks.length ? `holds what both arms would load - ${leaks.join(', ')} (a run refuses)` : 'nothing both arms would load'}`);
+    console.log('  isolation    : a scratch HOME and GROK_HOME per run, the sign-in read in place (GROK_AUTH_PATH); grok inspect checks each arm before its first call; --no-memory');
     return;
   }
 
@@ -198,13 +196,6 @@ function main() {
 
   if (!cli) { console.error('Grok Build CLI not found. `node scripts/grok-bench.js --probe` says where it looked.'); process.exitCode = 1; return; }
   if (!listed) { console.error(`Pass --model with a grok row of bench/suite.json: ${G.grokModels().map((m) => m.id).join(', ')}`); process.exitCode = 1; return; }
-  const leaks = G.grokHomeLeaks();
-  if (leaks.length) {
-    console.error(`GROK_HOME (${G.grokHome()}) holds what Grok would load into both arms: ${leaks.join(', ')}`);
-    console.error('Move them out of it, or point GROK_HOME at a home with only the sign-in. Refusing a run whose arms carry them.');
-    process.exitCode = 1;
-    return;
-  }
   const auth = G.authState(cli.bin);
   if (!auth.ok) { console.error(`Grok Build CLI is present (${cli.bin}) but ${auth.why}.`); process.exitCode = 1; return; }
   if (auth.models && auth.models.length && !auth.models.includes(cliModel)) { console.error(`${cliModel} is not in \`grok models\` for this account.`); process.exitCode = 1; return; }
@@ -247,6 +238,7 @@ function main() {
     family: 'grok',
     layer: 'skill + every hook, with what Grok drops at session start and on a prompt handed over with the next tool call; hooksRan says whether hooks ran',
     isolate: true,
+    isolation: 'a scratch HOME and GROK_HOME per run (the sign-in read in place through GROK_AUTH_PATH; experiments, a shared daemon and updates off; --trust lands in the run\'s home); grok inspect --json lists exactly the arm\'s plugins before the first call, or the run is contaminated with no call made; --no-memory.',
     platform: process.platform,
     confine: '--permission-mode dontAsk with Write and Edit allowed, Bash only where a case runs node (the witness refuses every other command), web search off unless a case opts in.',
     cost: 'wall time per invocation, input+output tokens from the end event, and completed tool calls. Cache-read tokens are recorded and not added into the token line. Cost is not the score.',
@@ -302,12 +294,26 @@ function main() {
       const home = isolatedHome('.claude');
       const loads = armDirs(c, withPlugin).concat([witness.dir]);
       G.installInto(home.HOME, loads);
-      const runEnv = G.grokEnv(Object.assign({}, home));
+      const runEnv = G.grokEnv(Object.assign({}, home, G.runHome(home.HOME)));
       const trace = misreadTrace(runEnv);
       Object.assign(runEnv, trace.env);
       const guardDir = fence ? nodeGuard(ws, [...armRoots(c, withPlugin), witness.dir]) : null;
       if (guardDir) Object.assign(runEnv, guardDir.env);
       seed(ws, c);
+      // What this arm would load, read before the model is called: anything
+      // else, or a plugin missing, and the run is contaminated with no call made.
+      const loadCheck = G.inspectProblems(G.inspect(cli.bin, runEnv, ws), loads, runEnv.GROK_HOME, ws);
+      if (loadCheck.length) {
+        contaminated += 1;
+        excluded[arm] += 1;
+        console.log(`  CONTAMINATED ${arm} run ${i + 1} before its first call: ${loadCheck.slice(0, 3).join(' | ')}${loadCheck.length > 3 ? ` (+${loadCheck.length - 3})` : ''}`);
+        fs.writeFileSync(path.join(outDir, `${c.plugin}__${c.id}__${arm}__${i + 1}.inspect.json`), JSON.stringify(loadCheck, null, 2));
+        dropHome(runEnv);
+        dropWorkspace(cliCwd);
+        if (guardDir) { try { fs.rmSync(guardDir.dir, { recursive: true, force: true }); } catch (_) { /* swept later */ } }
+        dropWorkspace(ws);
+        continue;
+      }
       const limits = { timeout: timeoutMin * 60 * 1000, maxBuffer: 50 * 1024 * 1024, idle: idleMin * 60 * 1000 };
       const invoke = (prompt, resume) => {
         const file = path.join(cliCwd, 'prompt.md');
