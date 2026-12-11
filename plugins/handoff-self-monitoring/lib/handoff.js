@@ -469,4 +469,27 @@ function checkLedger(res, st, cwd) {
   return true;
 }
 
-module.exports = { scan, closedStatus, stopOnNothing, ledgerGap, checkLedger, YOUR_PART_FIELD, STATUSES, CLOSING_LINES };
+/*
+ * The close says something is still out: Status waiting, a Waiting-on line,
+ * or one of the in-flight phrases above anywhere in the message. Read when a
+ * command started in the background has not ended (lib/background.js).
+ */
+// Read here only, beside IN_FLIGHT: a close that names the run without the
+// words a block over a run in flight uses ("the pilot is running", "espero el
+// resultado", "nada hasta que terminen las corridas").
+const OUT_TOO = [
+  /\b(?:is|are)\s+(?:now\s+|still\s+)?running\b/i,
+  /\buntil\s+(?:it|they|the\s+\w+)\s+(?:finishes|finish|ends|end|completes|complete|is\s+done)\b/i,
+  /\b(?:will|it'?ll)\s+notify\b/i,
+  /\b(?:waiting|wait)\s+for\s+(?:it|the\s+\w+|them)\s+to\s+(?:finish|end|complete)\b/i,
+  /(?<!\p{L})(?:espero|esperando|aguardo|aguardando)\s+(?:el|la|los|las|a\s+que)(?!\p{L})/iu,
+  /(?<!\p{L})hasta\s+que\s+(?:termine|terminen|acabe|acaben|llegue|lleguen)(?!\p{L})/iu,
+  /(?<!\p{L})(?:me\s+)?avisar[aá]n?\s+(?:al\s+terminar|cuando)(?!\p{L})/iu,
+];
+function saysOut(res, text) {
+  if (res && res.status === 'waiting') return true;
+  const t = String(text || '');
+  return /^\s*[-*]?\s*Waiting-on\s*:/im.test(t) || Boolean(inFlight(t)) || OUT_TOO.some((re) => re.test(t.replace(/`[^`\n]*`/g, ' ')));
+}
+
+module.exports = { saysOut, scan, closedStatus, stopOnNothing, ledgerGap, checkLedger, YOUR_PART_FIELD, STATUSES, CLOSING_LINES };

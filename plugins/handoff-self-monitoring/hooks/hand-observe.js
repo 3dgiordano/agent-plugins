@@ -21,6 +21,7 @@ const signals = require('../lib/signals.js');
 const msg = require('../lib/messages.js');
 const { cwdOf, context, actorOf, MAIN_ACTOR } = require('../lib/host.js');
 const ledger = require('../lib/ledger.js');
+const background = require('../lib/background.js');
 
 const HOST = 'claude';
 
@@ -38,6 +39,7 @@ function main(raw) {
   const fired = state.update(HOST, sid, (s) => {
     st = s;
     if (!st.turn) st.turn = signals.freshTurn();
+    background.observe(st, data.tool_name, data.tool_input, out);
     return signals.observe(st.turn, data.tool_name, data.tool_input, out);
   }, actor);
 

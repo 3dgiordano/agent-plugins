@@ -22,6 +22,9 @@ function main(raw) {
   let data = {};
   try { data = JSON.parse(raw) || {}; } catch (_) { return; }
   data = require('../lib/host.js').normalize(data); if (!data) return;
+  // A resumed session runs in a new process: what the earlier one left in the
+  // background is not this one's to report (lib/background.js).
+  if (data.source === 'resume') state.update('claude', data.session_id || 'nosession', (st) => { st.bg = []; st.bgTold = []; });
   // A resume brings the transcript back whole, the earlier load in it: only a compaction loses it.
   if (data.source !== 'compact') return;
   state.update('claude', data.session_id || 'nosession', (st) => { st.reload = true; });

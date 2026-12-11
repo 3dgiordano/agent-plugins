@@ -29,7 +29,8 @@ if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume
 const { logEvent, strict, notices } = require('../lib/log.js');
 const state = require('../lib/state.js');
 const signals = require('../lib/signals.js');
-const { scan, stopOnNothing, checkLedger } = require('../lib/handoff.js');
+const { scan, stopOnNothing, checkLedger, saysOut } = require('../lib/handoff.js');
+const background = require('../lib/background.js');
 const msg = require('../lib/messages.js');
 const { cwdOf, context, actorOf } = require('../lib/host.js');
 
@@ -67,6 +68,13 @@ function main(raw) {
   // Once per ledger version - a close that named them, or one already told,
   // settles that version.
   const changedLedger = !subagent && checkLedger(res, st, cwdOf(data));
+  // A command the main agent started in the background still running, and a
+  // close that does not say something is out. Each task is raised once.
+  if (!subagent) background.clear(st, background.endedIn(data.transcript_path, Array.isArray(st.bg) ? st.bg : []));
+  const running = subagent ? [] : background.unsaid(st);
+  const silentRun = running.length > 0 && !saysOut(res, data.last_assistant_message);
+  if (silentRun) res.violations.push(msg.stillRunning(running.length));
+  if (running.length) background.told(st, running);
   // The continuation of a held blocked close may hand the work back as a
   // question instead: that is held once more, and that is the last - two holds
   // in a turn, and only when the kind changes, so it never loops.
@@ -80,13 +88,14 @@ function main(raw) {
 
   logEvent(cwdOf(data), Object.assign({
     event: subagent ? 'subagent_stop' : 'stop', session: sid, actor, agent: data.agent_type || null, hits: res.hits, blocks: res.blocks, status: res.status,
-    violations: res.violations, strict: strict(), blocked: blocking
+    violations: res.violations, background: running.length, strict: strict(), blocked: blocking
   }, signals.summary(st.turn || signals.freshTurn())));
 
   if (res.violations.length && !blocking && !subagent) {
     st.pending = res.violations;
     state.save(HOST, sid, st);
-  } else if (changedLedger) state.save(HOST, sid, st, actor);
+  } else if (changedLedger || running.length) state.save(HOST, sid, st, actor);
+  else if (blocking && running.length) state.save(HOST, sid, st, actor);
   // The finding reaches the user now, the model on the next prompt (lib/host.js).
   if (res.violations.length && !blocking && !subagent && notices()) process.stdout.write(context('Stop', '', msg.notice(res.violations)));
 

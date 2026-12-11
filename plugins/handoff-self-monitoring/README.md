@@ -233,6 +233,22 @@ without formulating it, and how often does the agent write the block on its
 own once the pre-close nudge arrives? Only if that is not enough is a forced
 extra turn worth its cost.
 
+### A command still running in the background
+
+The hooks keep the commands the agent starts in the background (Claude
+Code's shell tool answers with a task id) until one of three things ends
+them: the host's notification that the task finished, a `TaskStop` call, or
+an output read that reports it ended. A task that ends while the agent is
+still working reaches it as a notification queued inside the turn, with no
+prompt event, so the Stop hook also looks for its id in the transcript's
+last 4 MB (`lib/background.js`). What is left at the close is still running
+on the reader's machine. A close that does not say something is out - no
+`waiting`, no `Waiting-on`, none of the in-flight phrases - is a finding,
+once per command: name it and what happens when it ends, stop it, or, for a
+server left up on purpose, say that it stays up and how to stop it. A
+resumed session starts with an empty list: the earlier process's tasks are
+gone. Hosts without a background shell never fill it.
+
 ### What it does not catch
 
 A close that is silent about a decision *and* had no closing-shaped tool
@@ -347,7 +363,7 @@ Code) or `<project>/.cursor/logs/…` (Cursor) or `<project>/.grok/logs/…` (Gr
 | `prompt` | `turn`, `load`, `retrospective` | cadence decision per user prompt (Claude Code) |
 | `session_start` | — | once per Cursor session |
 | `signal` | `actor`, `tools`, `signals: [{kind: closing, what: gate\|commit, label}]` or `[{kind: empty, label}]` | the pre-close nudge or the found-nothing nudge fired |
-| `stop` | `actor`, `hits`, `blocks`, `status`, `violations`, `preclose`, `tools`, `strict`, `blocked` | per final message: which kinds hit, whether a block was there and complete, whether the pre-close nudge had fired this turn |
+| `stop` | `actor`, `hits`, `blocks`, `status`, `violations`, `background` (commands still running, not yet raised), `preclose`, `tools`, `strict`, `blocked` | per final message: which kinds hit, whether a block was there and complete, whether the pre-close nudge had fired this turn |
 | `subagent_stop` | same as `stop`, plus `agent` | a subagent's final message. Measured only: never blocks even under `HANDMON_STRICT`, and never parks a retrospective |
 
 ```
@@ -394,6 +410,7 @@ cursor/hand-observe-cursor.js
 cursor/hand-response-cursor.js
 cursor/hand-stop-cursor.js
 lib/handoff.js                     # final-message scanner + [HANDOFF] rules
+lib/background.js                  # commands started in the background and not ended: task id, notification, stop, transcript tail
 lib/signals.js                     # pre-close signals: first green gate or commit, first search that found nothing
 lib/fail.js                        # did a shell output look like a failure? (copy shared with persistence / epistemic)
 lib/ledger.js                      # the project's .agent/progress.md: returned and blocked counts, its time (copy of progress's finder)

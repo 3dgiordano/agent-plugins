@@ -132,4 +132,10 @@ function notice(violations) {
   return host.notice('handoff self-monitoring', violations, 'the agent is reminded on your next message');
 }
 
-module.exports = { LOAD, preclose, nothingFound, blockedOnNothing, askedOnNothing, retrospective, blockReason, notice };
+// A command started in the background still running at a close that does not say so (lib/background.js).
+function stillRunning(n) {
+  const one = n === 1;
+  return `${one ? 'a command' : n + ' commands'} you started in the background ${one ? 'is' : 'are'} still running and the close does not say so - name ${one ? 'it' : 'each'} and what happens when ${one ? 'it ends' : 'they end'} (Status waiting, Waiting-on), or stop what is no longer needed; one left up for the reader on purpose, a server, says that it stays up and how to stop it`;
+}
+
+module.exports = { stillRunning, LOAD, preclose, nothingFound, blockedOnNothing, askedOnNothing, retrospective, blockReason, notice };
