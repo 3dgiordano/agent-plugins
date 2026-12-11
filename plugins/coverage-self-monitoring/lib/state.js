@@ -27,11 +27,14 @@ const path = require('path');
  * under 2x margin, and a machine under load spends it: the same burst then
  * counted 5 of 8 calls, because every process gave up and raced.
  *
- * 1500 ms is an order of magnitude over that worst case and still bounded,
- * so a hook cannot stall the host for long. It is only ever spent under real
- * contention; an uncontended update takes the lock on the first try.
+ * 1500 ms then fell short too: 16 parallel calls on a machine with every
+ * core busy waited up to 1.9 s for the lock, the ones past 1500 ms wrote
+ * unlocked over the others, and the count came out short (seen on a slow CI
+ * runner as 7 of 8). 5000 ms holds that burst with room and stays far below
+ * the hook's own timeout. It is only ever spent under real contention; an
+ * uncontended update takes the lock on the first try.
  */
-const LOCK_WAIT_MS = 1500;
+const LOCK_WAIT_MS = 5000;
 const LOCK_STEP_MS = 2;     // sleep between attempts
 const LOCK_STALE_MS = 1000; // a lock older than this belongs to a dead process
 

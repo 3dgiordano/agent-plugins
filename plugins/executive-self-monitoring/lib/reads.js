@@ -46,7 +46,9 @@ const WRITE_TOOL_RE = /^(?:Write|Edit|MultiEdit|NotebookEdit|edit_file|write|app
 // The lock: `wx` create, a real sleep between tries, a bounded wait, and a
 // stale-lock breaker for a process that died holding it. If it cannot be had
 // in time the update goes ahead without it - the hook must never stall the host.
-const LOCK_WAIT_MS = 1500;
+// 1500 ms fell short under load: 16 parallel reads with every core busy waited
+// up to 1.9 s, and the ones that gave up wrote over the others' records.
+const LOCK_WAIT_MS = 5000;
 const LOCK_STEP_MS = 2;
 const LOCK_STALE_MS = 1000;
 

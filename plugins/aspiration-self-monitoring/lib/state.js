@@ -21,7 +21,11 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const LOCK_WAIT_MS = 1500;
+// How long an update waits for the lock before going ahead without it. 1500 ms
+// fell short under load: 16 parallel calls with every core busy waited up to
+// 1.9 s, and the ones that gave up wrote over the others' updates. Spent only
+// under contention; an uncontended update takes the lock on the first try.
+const LOCK_WAIT_MS = 5000;
 const LOCK_STEP_MS = 2;
 const LOCK_STALE_MS = 1000;
 
