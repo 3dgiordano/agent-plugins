@@ -45,12 +45,15 @@ function main(raw) {
 
   const st = state.load(HOST, sid);
   st.turns = (st.turns || 0) + 1;
+  if (!st.since) st.since = Date.now(); // the session's start, for a script written in it (lib/newscript.js)
   const reload = !!st.reload; // a resumed or compacted session (hooks/*-session-start.js)
   st.reload = false;
   const pending = Array.isArray(st.pending) ? st.pending : [];
   st.pending = [];
   const decision = !!st.decisionDue; // the last close offered a decision on figures with no block (lib/decision.js)
   st.decisionDue = false;
+  const scriptCount = !!st.scriptDue; // the last close handed on a new script's figure with no block (lib/newscript.js)
+  st.scriptDue = false;
   state.save(HOST, sid, st);
 
   const load = st.turns === 1 || reload || st.turns % EVERY_N_TURNS === 0;
@@ -58,8 +61,9 @@ function main(raw) {
   if (load) parts.push(msg.LOAD);
   if (pending.length) parts.push(msg.retrospective(pending));
   if (decision) parts.push(msg.DECISION);
+  if (scriptCount) parts.push(msg.SCRIPT_COUNT);
 
-  logEvent(cwdOf(data), { event: 'prompt', session: sid, turn: st.turns, load: load, retrospective: pending.length, decision });
+  logEvent(cwdOf(data), { event: 'prompt', session: sid, turn: st.turns, load: load, retrospective: pending.length, decision, scriptCount });
   if (parts.length) process.stdout.write(context('UserPromptSubmit', parts.join('\n')));
 }
 

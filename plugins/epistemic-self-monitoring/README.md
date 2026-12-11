@@ -46,10 +46,12 @@ choosing your own.
 
 | Layer | Claude Code | Cursor |
 |-------|-------------|--------|
+| **The skill** in context | `SessionStart` (startup, `/clear`, compaction; a resume only when it never had it) and `SubagentStart` → the skill's text, `hooks/epi-inject.js` (0.8.0); a subagent gets the load message if the text cannot be sent | `sessionStart` → `additional_context`, with the load message; subagents: no (`subagentStart` takes no context) |
 | **Load** the discipline | `UserPromptSubmit`: first turn, then every 10th | `sessionStart` → `additional_context` |
 | **Observe** — expectation vs. observation nudge right after a shell result | `PostToolUse` and `PostToolUseFailure` (matcher `Bash\|PowerShell\|Monitor\|BashOutput\|TaskOutput`: every tool that returns a command's output) → `additionalContext`; on output that `lib/fail.js` classes as a failure — the same line rules as persistence, never a bare "error" or "failed" - on the second such command of a turn, once (`lib/cadence.js`, 0.7.0). A command that exits non-zero arrives only as `PostToolUseFailure`: exit 2 and above is a failure, exit 1 only with output that reads as one (grep, test and diff answer "no" with 1), an abort is not. Not a failed attempt (`lib/quiet.js`, 0.7.0): a command whose every step only prints - `cat`, `sed -n`, `head`, `tail`, `grep`, `ls`, `git log`, `Get-Content` - and exited 0 (a log or a file with error lines in it shows what is written there); a program the shell cannot find (`command not found`, `is not recognized as the name of a cmdlet`: the cause is in the line); a read-only command that found a path absent. After a claim the agent marked as a conjecture, the claim nudge instead (`lib/conjecture.js`) | `postToolUse` (self-filtered to shell tools) and `postToolUseFailure` → `additional_context`; a call Cursor reports as failed (`failure_type: error`) is a failure whatever its `error_message` reads - Cursor sends a failed call there, never to `postToolUse`; the claim nudge after a response that marked a conjecture |
 | **Hand-back** — a subagent's report reaches the agent that started it | a foreground result: `PostToolUse` (matcher `Agent\|Task`), once a turn; a background report: `UserPromptSubmit` on the hand-back or the agent's task notification (`lib/handback.js`) → `additionalContext` | `postToolUse` on `Task`, once a turn |
-| **Close** — scan the final message for `[EPISTEMIC CLOSE]` blocks, and for a decision on figures with none | `Stop` reads `last_assistant_message` | `afterAgentResponse` scans `text`, `stop` acts on it |
+| **Stand-ins on arrival** — a compaction, a web search result | `SessionStart` with source `compact` (`hooks/epi-session-start.js`) and `PostToolUse` (matcher `WebSearch`, `hooks/epi-web.js`, first result of a turn) → `additionalContext` (0.8.0) | — |
+| **Close** — scan the final message for `[EPISTEMIC CLOSE]` blocks, and for a decision on figures or a new script's figure with none | `Stop` reads `last_assistant_message` | `afterAgentResponse` scans `text`, `stop` acts on it |
 
 The load's cadence sits at the top of the prompt hook (`EVERY_N_TURNS`); the
 failure nudge's in `lib/cadence.js` (`NTH`). From 0.5.0 a command that went
@@ -120,9 +122,12 @@ and only then decide whether a hold is worth a forced extra turn per
 closure — and whether it raised the rate of *verification* or only the rate of
 *tags*.
 
-## A subagent's report, and a decision on figures
+## Stand-ins, a decision on figures, a new script's count
 
-From 0.7.0 two moments get a line of their own.
+From 0.7.0 two moments get a line of their own; 0.8.0 adds three. Each is a
+moment where what the agent holds is not the thing itself, said when it
+arrives or at the close that hands it on - a hook cannot tell which claim
+came from memory, but it can tell when a summary came in.
 
 **A subagent's report.** What a report says is the subagent's reading of the
 sources it names; to the agent that receives it, its claims are conjectures
@@ -151,8 +156,9 @@ model, one person's sessions, one week - travels into a recommendation for
 another without its scope, and the rule that turns the figure into the
 decision is chosen after the figure is seen. When the close's `[HANDOFF]`
 block (handoff-self-monitoring) asks for a decision - `Status:
-needs-decision` - with a figure in its own lines (a percentage, or "N of M",
-English or Spanish) and the message has no `[EPISTEMIC CLOSE]` block, the next
+needs-decision` - with a figure in its own lines (a percentage, "N of M" in
+English or Spanish, or "N/M" from 0.8.0; a date, a path or a version written
+that way does not count) and the message has no `[EPISTEMIC CLOSE]` block, the next
 prompt asks for one: Scope naming the sample measured and the one decided
 for, and Falsifier naming the result that would change the decision. On
 Cursor the line rides the next turn's first tool result. Without a handoff
@@ -161,9 +167,36 @@ in the message - a test count beside the decision - does not count; a figure
 in the decision's lines that is a threshold or a budget rather than a
 measurement does, and there the block costs a few lines.
 
+**A compaction and a web search** (0.8.0). After a compaction, what the
+agent holds about the earlier work is a summary of it: what the summary says
+a file contains, a run showed, the user asked or decided, or is done, is a
+stand-in for the thing. The session-start hook says so right after the
+compaction (Grok Build: `PostCompact`). A web search answers with titles and
+snippets written about pages; on the first search result of a turn the agent
+gets one line saying a claim about what a source says needs the page opened.
+Each actor gets its own: a subagent's search speaks to that subagent. The
+search line runs on Claude Code's `WebSearch` and Grok Build's `web_search`;
+the search tools of Codex, Qwen Code and Copilot CLI are not recorded, and
+Cursor reads neither moment.
+
+**A count from a new script** (0.8.0). A script written in the session is an
+instrument nobody has checked - a filter on the wrong field, a join that
+drops rows - and its output reads as a fact about the data. When a shell
+command runs such a script and does not fail, the hook keeps the figures it
+printed (percentages, "N of M", "N/M"; not an all-pass count like "12/12",
+not 0% or 100%). When the close hands one of them on and has no
+`[EPISTEMIC CLOSE]` block, the next prompt asks for one case traced by hand
+from the source to the output, or the claim written as a conjecture with
+Scope naming what the script read. A script counts as written in the session
+when its file was created after the session started (last written, where the
+file system keeps no creation time), or when the same command writes it with
+a heredoc and runs it; a path the shell expands from a variable is not
+resolved, and is not counted. Main agent only. On Cursor the line rides the
+next turn's first tool result.
+
 ## Subagents
 
-From 0.4.0 each agent keeps its own command cadence: a subagent's shell commands are counted for it, its reminders go to it, and they neither spend nor fill the main agent's. A subagent has no prompt of its own, so it gets the load the main agent gets on its prompts at its start (`SubagentStart`). Its close is measured only. On Cursor, where the plugins read no subagent id yet (whether its tool events carry one is not probed), everything stays in one count as before.
+From 0.4.0 each agent keeps its own command cadence: a subagent's shell commands are counted for it, its reminders go to it, and they neither spend nor fill the main agent's. A subagent has no prompt of its own, so it gets the skill's text at its start (`SubagentStart`, from 0.8.0; before, the load message the main agent gets on its prompts). Its close is measured only. On Cursor, where the plugins read no subagent id yet (whether its tool events carry one is not probed), everything stays in one count as before.
 
 ## What the user sees
 
@@ -209,8 +242,8 @@ And one where it stays quiet: reformatting a changelog entry without changing it
 
 The hooks are Node scripts in `hooks/` and `lib/`, run by the host with `node`. They load only Node's `fs`, `os` and `path`, make no network call and start no process; nothing leaves the machine.
 
-- **Reads:** the JSON event the host sends on stdin (session id, tool name, tool input and output, the final message), which is measured and never executed.
-- **Writes:** one small state file per session, and on Claude Code and Codex one per subagent of it (its name ending `--<agent id>`), in `<temp>/3dgiordano-agent-plugins[-<uid>]/`, named `epimon_…`, kept for a resumed session and swept with this plugin's files there older than seven days; only with `EPIMON_LOG` set, the debug log below, under `<project>/.claude/logs/` or `<project>/.cursor/logs/`.
+- **Reads:** the JSON event the host sends on stdin (session id, tool name, tool input and output, the final message), which is measured and never executed. It also reads the plugin's own `skills/epistemic-self-monitoring/SKILL.md`, whose text it puts in context when a session or a subagent starts.
+- **Writes:** one small state file per session, and on Claude Code and Codex one per subagent of it (its name ending `--<agent id>`), in `<temp>/3dgiordano-agent-plugins[-<uid>]/`, named `epimon_…` (with a marker, `….injected`, that the session was given the skill's text), kept for a resumed session and swept with this plugin's files there older than seven days; only with `EPIMON_LOG` set, the debug log below, under `<project>/.claude/logs/` or `<project>/.cursor/logs/`.
 - **Not installed: the eval cases.** They live in the repository's `evals/suites/epistemic-self-monitoring/`, and `node scripts/plugin-eval.js epistemic-self-monitoring` runs them with `claude plugin eval`: prompts, graders and small fixture projects. The plugin never runs them.
 
 The same rules for every plugin in the collection, and how to report a hook that breaks them, are in [SECURITY.md](https://github.com/3dgiordano/agent-plugins/blob/main/SECURITY.md).
@@ -231,12 +264,14 @@ Code) or `<project>/.cursor/logs/…` (Cursor) or `<project>/.grok/logs/…` (Gr
 
 | Event | Fields | Meaning |
 |-------|--------|---------|
-| `prompt` | `turn`, `load`, `retrospective`, `decision` | cadence decision per user prompt (Claude Code); `decision`: the line for a decision on figures went out |
+| `prompt` | `turn`, `load`, `retrospective`, `decision`, `scriptCount` | cadence decision per user prompt (Claude Code); `decision`: the line for a decision on figures went out; `scriptCount`: the line for a new script's figure |
 | `handback` | `actor`, `via` (`prompt` or `tool`), `emitted` | a subagent's report arrived |
+| `search` | `actor`, `emitted` | a web search result arrived; `emitted`: the line went out (first of the turn) |
 | `handback_close` | `actor`, `looks`, `edits`, `agents`, `closeBlocks` | the close after a report: tool calls after its arrival - reads and runs, edits, agents started - and closure blocks in the close |
 | `decision_on_figures` | — | a close offered a decision on figures with no closure block |
+| `script_count` | — | a close handed on a figure a script written in the session printed, with no closure block |
 | `session_start` | — | once per Cursor session |
-| `observe` | `actor`, `shell`, `failed`, `emitted`, `kind` | per shell command: did a nudge fire, and which (`failure` or `claim`) |
+| `observe` | `actor`, `shell`, `failed`, `newScript`, `emitted`, `kind` | per shell command: did a nudge fire, and which (`failure` or `claim`); `newScript`: it ran a script written in the session |
 | `close` | `actor`, `blocks`, `tags`, `violations`, `strict`, `blocked` | per final message: closure scan result |
 | `subagent_close` | same as `close`, plus `agent` | a subagent's final message. Measured only: never blocks even under `EPIMON_STRICT`, and never parks a retrospective |
 | `stop` | `status`, `violations`, `blocked` | Cursor stop decision |
@@ -266,13 +301,14 @@ Inspiration for the design, or evidence that the problem exists; none of these t
 .cursor-plugin/plugin.json         # Cursor manifest (skills: ./skills, hooks: ./cursor/hooks.json)
 assets/                            # plugin mark: SVG (Cursor marketplace logo; shown at the top of this README) and a 512 px PNG of it (Claude directory icon)
 skills/epistemic-self-monitoring/SKILL.md
-hooks/hooks.json                   # Claude Code + Codex: SessionStart(resume|compact), SubagentStart, UserPromptSubmit, PostToolUse and PostToolUseFailure(Bash|PowerShell|Monitor|BashOutput|TaskOutput), PostToolUse(Agent|Task), Stop, SubagentStop, SessionEnd
-hooks/epi-prompt.js                # also: a background subagent's report gets the hand-back line; the line for a decision on figures
+hooks/hooks.json                   # Claude Code + Codex: SessionStart(resume|compact; startup|resume|clear|compact), SubagentStart, UserPromptSubmit, PostToolUse and PostToolUseFailure(Bash|PowerShell|Monitor|BashOutput|TaskOutput), PostToolUse(Agent|Task), PostToolUse(WebSearch), Stop, SubagentStop, SessionEnd
+hooks/epi-prompt.js                # also: a background subagent's report gets the hand-back line; the lines for a decision on figures and a new script's figure
 hooks/epi-handback.js              # a foreground subagent's result gets the hand-back line, once a turn
-hooks/epi-subagent-start.js        # a subagent, which has no prompt of its own, gets the load at its start
+hooks/epi-web.js                   # the first web search result of a turn: snippets, not the pages
+hooks/epi-inject.js                # the skill's text at session start, after /clear or compaction, and for a subagent
 hooks/epi-observe.js
 hooks/epi-stop.js
-hooks/epi-session-start.js          # a compacted session loads the discipline again; a resumed one keeps it
+hooks/epi-session-start.js          # a compacted session loads the discipline again and is told it now holds a summary; a resumed one keeps it
 hooks/epi-session-end.js
 cursor/hooks.json                  # Cursor: sessionStart, postToolUse, postToolUseFailure, afterAgentResponse, stop
 cursor/epi-session-start.js   # also sweeps aged state (Cursor has no session-end event)
@@ -283,6 +319,8 @@ lib/scan.js                        # [EPISTEMIC CLOSE] block parser + rules
 lib/conjecture.js                  # the agent's own conjecture marks, read from the end of the transcript
 lib/handback.js                    # a subagent's report: background prompt or foreground result; what the turn did after it (log only)
 lib/decision.js                    # a needs-decision handoff with a figure in its own lines and no closure block
+lib/figures.js                     # figures in a text as tokens: a percentage, "N of M", "N/M" (not a date, a path or a version)
+lib/newscript.js                   # a command that runs a script written in the session; the figures it printed; a close that hands one on
 lib/messages.js                    # reminder texts shared by both adapters
 lib/state.js                       # per-session state (<temp>/3dgiordano-agent-plugins[-<uid>]/); lockfile-guarded update(); sweep() drops its files older than seven days
 lib/host.js                        # cwdOf(): the project dir from the event, else the host env var, else null

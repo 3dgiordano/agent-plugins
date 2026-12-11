@@ -71,6 +71,30 @@ const DECISION =
   'figures were measured on and the one the decision is for - a wider one is a conjecture; Falsifier names ' +
   `the result that would change the decision. ${PROTOCOL}`;
 
+/*
+ * The next prompt after a close that handed on a figure printed by a script
+ * written in this session, with no closure block (lib/newscript.js).
+ */
+const SCRIPT_COUNT =
+  '[epistemic self-monitoring] Your previous turn closed on figures a script written in this session ' +
+  'printed, with no [EPISTEMIC CLOSE] block. Until one case has been traced by hand from the source to the ' +
+  'output, the figure describes the script, not what it read: trace one, or write the block with the claim ' +
+  `as a conjecture and Scope naming what the script read. ${PROTOCOL}`;
+
+/*
+ * Two moments where what the agent holds is someone's summary of the thing,
+ * said when it arrives: a compaction (hooks/epi-session-start.js) and a web
+ * search's results (hooks/epi-web.js). A subagent's report is HANDBACK above.
+ */
+const COMPACTED =
+  '[epistemic self-monitoring] The conversation was just compacted: what you hold about the earlier work ' +
+  'is now a summary of it. What it says a file contains, a run showed, the user asked or decided, or is done, ' +
+  'is a stand-in for the thing: open the thing before you act on it, or say it is unchecked.';
+const SEARCH =
+  '[epistemic self-monitoring] Search results are titles and snippets written about pages, not the pages. ' +
+  'What a source says, or that it supports a claim, needs the page opened; until then it is the snippet\'s ' +
+  'reading, unchecked.';
+
 function retrospective(violations) {
   return '[epistemic self-monitoring] Your previous turn closed with unresolved epistemic gaps: ' +
     violations.join('; ') + '. Either supply the missing Falsifier, "Verified by" or Scope, or restate ' +
@@ -89,4 +113,4 @@ function notice(violations) {
   return host.notice('epistemic self-monitoring', violations, 'the agent is reminded on your next message');
 }
 
-module.exports = { LOAD, OBSERVE, CLAIM, HANDBACK, DECISION, retrospective, blockReason, notice };
+module.exports = { LOAD, OBSERVE, CLAIM, HANDBACK, DECISION, SCRIPT_COUNT, COMPACTED, SEARCH, retrospective, blockReason, notice };

@@ -33,6 +33,7 @@ if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume
 
 const { logEvent, strict, notices, enabled } = require('../lib/log.js');
 const { decisionOnFigures } = require('../lib/decision.js');
+const newscript = require('../lib/newscript.js');
 const { after } = require('../lib/handback.js');
 const { transcriptOf } = require('../lib/conjecture.js');
 const state = require('../lib/state.js');
@@ -68,6 +69,7 @@ function main(raw) {
   // A decision on figures with no block (lib/decision.js): the next prompt carries the line.
   const decision = !subagent && decisionOnFigures(data.last_assistant_message || '');
   const actor = actorOf(data);
+  let scriptCount = false; // the close hands on a figure a new script printed, with no block (lib/newscript.js)
   let reportAt = null; // a subagent report that reached this actor during the turn (lib/handback.js)
   state.update(HOST, sid, (st) => {
     if (st.handbackAt) { reportAt = st.handbackAt; st.handbackAt = null; }
@@ -75,8 +77,12 @@ function main(raw) {
     st.carry = res.conjectures > 0;
     if (res.violations.length && !blocking) st.pending = res.violations;
     if (decision) st.decisionDue = true;
+    scriptCount = res.blocks === 0 && newscript.handsOn(data.last_assistant_message || '', st.scriptFigs);
+    if (scriptCount) st.scriptDue = true;
+    st.scriptFigs = [];
   }, subagent ? actor : undefined);
   if (decision) logEvent(cwdOf(data), { event: 'decision_on_figures', session: sid });
+  if (scriptCount) logEvent(cwdOf(data), { event: 'script_count', session: sid });
   // What the turn did after the report, for the opt-in log only.
   if (reportAt && enabled()) logEvent(cwdOf(data), Object.assign({ event: 'handback_close', session: sid, actor, closeBlocks: res.blocks }, after(transcriptOf(data, actor), reportAt)));
   // The finding reaches the user now, the model on the next prompt (lib/host.js).

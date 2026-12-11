@@ -26,8 +26,8 @@ part?*, *can the reader act on what I wrote?*, *can the next session pick this
 up?*, *is the result real?*, *did I review it?*, *did the change stay inside the
 request?* — in three parts:
 
-- a **skill**, the discipline: six plugins put its text in context when the
-  session starts, the other four ask for it, and every hook line carries the
+- a **skill**, the discipline: seven plugins put its text in context when the
+  session starts, the other three ask for it, and every hook line carries the
   block's shape too ([docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md));
 - a **hook** that notices a fact the agent is not tracking (the same file
   edited four times, a plan that changed on disk, a ledger with open items)
@@ -53,9 +53,9 @@ not in it yet.
 **Install all ten.** Each one watches a different moment of the same work,
 and the recommended setup is the whole set. All ten together have not been
 measured yet: the bench runs one plugin at a time, and the all-ten
-measurement is the next one planned. On Claude Code with all ten, a session start runs 14
+measurement is the next one planned. On Claude Code with all ten, a session start runs 15
 hooks, each prompt 9 and each tool call 7 to 9, every one a short Node
-process; six of them put their skill text in context at the start of a
+process; seven of them put their skill text in context at the start of a
 session ([FAQ](docs/FAQ.md#will-they-slow-the-agent-down-or-fill-its-context)).
 If one brings nothing to your project, turn it off there with one variable
 or uninstall it ([Turn a plugin off](#turn-a-plugin-off)).

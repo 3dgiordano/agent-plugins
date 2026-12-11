@@ -10,6 +10,17 @@
             "timeout": 20
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/epi-inject.js\"",
+            "additionalContextLimit": 4000,
+            "timeout": 20
+          }
+        ]
       }
     ],
     "SubagentStart": [
@@ -17,7 +28,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/epi-subagent-start.js\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/epi-inject.js\"",
+            "additionalContextLimit": 4000,
             "timeout": 20
           }
         ]
@@ -51,6 +63,16 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/epi-handback.js\"",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "WebSearch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/epi-web.js\"",
             "timeout": 20
           }
         ]

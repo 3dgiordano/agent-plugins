@@ -135,11 +135,11 @@ latest marked entry and whether the last close marked one, never text, and its
 message quotes nothing: it says only that the result comes after a claim the
 agent marked. It reads no other path.
 
-Six plugins also read **their own skill file** - handoff, progress, coverage,
-executive, hygiene and aspiration, `<plugin install dir>/skills/<name>/SKILL.md` -
+Seven plugins also read **their own skill file** - handoff, progress, coverage,
+executive, hygiene, aspiration and epistemic, `<plugin install dir>/skills/<name>/SKILL.md` -
 and emit its text, without the frontmatter, when a session starts, after a
 `/clear` or a compaction, and (Claude Code and Codex) when a subagent starts.
-Persistence, epistemic and termination give a subagent, at its start, the same
+Persistence and termination give a subagent, at its start, the same
 fixed load message their prompt hook gives the main agent. That text is the plugin's own, shipped with it; no project file, tool
 result or prompt reaches it. Over 9,800 characters nothing is sent.
 

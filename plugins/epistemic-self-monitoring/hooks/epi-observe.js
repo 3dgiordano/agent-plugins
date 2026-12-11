@@ -28,6 +28,9 @@
  * instead, once per mark (lib/conjecture.js): whether or not the command
  * failed, it is the result that can test the claim.
  *
+ * A command that runs a script written in this session keeps the figures it
+ * printed; the close is read against them (lib/newscript.js, hooks/epi-stop.js).
+ *
  * Output: JSON with hookSpecificOutput.additionalContext (non-blocking).
  * Fails silent: never blocks or alters the tool result.
  */
@@ -42,6 +45,7 @@ const { outputText, looksFailed, failureWindow } = require('../lib/fail.js');
 const quiet = require('../lib/quiet.js');
 const cadence = require('../lib/cadence.js');
 const conjecture = require('../lib/conjecture.js');
+const newscript = require('../lib/newscript.js');
 const { cwdOf, context, actorOf } = require('../lib/host.js');
 
 // Execute: Droid's shell. run_shell_command: Qwen Code's, which its matcher
@@ -97,10 +101,16 @@ function main(raw) {
   const text = failureWindow(failure ? failure.text : outputOf(data));
   const failed = (failure ? Boolean(failure.failed) : looksFailed(text)) && !quietFailure(data, text, event);
   const marked = conjecture.latestMarked(conjecture.transcriptOf(data, actor));
+  // A script written in this session ran and did not fail: keep the figures it
+  // printed, for the close to be read against (lib/newscript.js). Main agent only.
+  const cmd = data.tool_input && typeof data.tool_input === 'object' ? String(data.tool_input.command || '') : '';
+  const since = actor === state.MAIN && event === 'PostToolUse' && !failed && newscript.scriptsRun(cmd).length ? (state.load(HOST, sid).since || 0) : null;
+  const fresh = since !== null && newscript.runsNewScript(cmd, cwdOf(data), since);
   let st;
   const fire = state.update(HOST, sid, (s) => {
     st = s;
     st.shell = (st.shell || 0) + 1;
+    if (fresh) st.scriptFigs = newscript.keep(st.scriptFigs, outputOf(data));
     // The turn's second failure (lib/cadence.js); counted even when the claim nudge takes its place.
     const due = cadence.failureDue(st, st.turns, failed);
     if ((marked && marked !== st.conjSeen) || st.carry) {
@@ -111,7 +121,7 @@ function main(raw) {
     return due ? 'failure' : null;
   }, actor);
 
-  logEvent(cwdOf(data), { event: 'observe', session: sid, actor, hook: event, shell: st.shell, failed: failed, emitted: !!fire, kind: fire || null });
+  logEvent(cwdOf(data), { event: 'observe', session: sid, actor, hook: event, shell: st.shell, failed: failed, newScript: fresh, emitted: !!fire, kind: fire || null });
   if (!fire) return;
 
   process.stdout.write(context(event, fire === 'claim' ? msg.CLAIM : msg.OBSERVE));

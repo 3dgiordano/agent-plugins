@@ -35,6 +35,7 @@ const { outputText, looksFailed, failureWindow } = require('../lib/fail.js');
 const { cwdOf } = require('../lib/host.js');
 const quiet = require('../lib/quiet.js');
 const cadence = require('../lib/cadence.js');
+const newscript = require('../lib/newscript.js');
 
 function main(raw) {
   let data = {};
@@ -43,14 +44,18 @@ function main(raw) {
   // The last response offered a decision on figures with no block
   // (cursor/epi-response-cursor.js): the first tool result after it carries the
   // line - Cursor has no per-prompt injection point.
+  // So does a response that handed on a figure a script written in this
+  // session printed, with no block (lib/newscript.js).
   let decision = false;
-  try { decision = !!state.load(HOST, cid).decisionDue; } catch (_) {}
-  if (decision) {
-    state.update(HOST, cid, (s) => { s.decisionDue = false; });
-    logEvent(cwdOf(data), { event: 'decision_on_figures', host: 'cursor', conversation: cid });
+  let scriptCount = false;
+  try { const s0 = state.load(HOST, cid); decision = !!s0.decisionDue; scriptCount = !!s0.scriptDue; } catch (_) {}
+  if (decision || scriptCount) {
+    state.update(HOST, cid, (s) => { s.decisionDue = false; s.scriptDue = false; });
+    if (decision) logEvent(cwdOf(data), { event: 'decision_on_figures', host: 'cursor', conversation: cid });
+    if (scriptCount) logEvent(cwdOf(data), { event: 'script_count', host: 'cursor', conversation: cid });
   }
   const emit = (text) => {
-    const all = [decision ? msg.DECISION : '', text || ''].filter(Boolean).join('\n');
+    const all = [decision ? msg.DECISION : '', scriptCount ? msg.SCRIPT_COUNT : '', text || ''].filter(Boolean).join('\n');
     if (all) process.stdout.write(JSON.stringify({ additional_context: all }));
   };
   // A subagent's result (Cursor's subagent tool is Task): the hand-back line,
@@ -80,10 +85,13 @@ function main(raw) {
   const failed = hostFailed ? !quiet.explainedOnly(cmd, text) : looksFailed(text) && !quiet.printsOnly(cmd) && !quiet.explainedOnly(cmd, text);
   let started = 0;
   try { started = state.load(HOST, cadence.cursorStartKey(cwdOf(data))).at || 0; } catch (_) {}
+  // A script written since the session started ran and did not fail: keep its figures (lib/newscript.js).
+  const fresh = !hostFailed && !failed && newscript.runsNewScript(cmd, cwdOf(data), started);
   let st;
   const fire = state.update(HOST, cid, (s) => {
     st = s;
     st.shell = (st.shell || 0) + 1;
+    if (fresh) st.scriptFigs = newscript.keep(st.scriptFigs, outputText(data.tool_output));
     // The turn's second failure (lib/cadence.js cursorTurn: the generation, the
     // responses, the last session start).
     const due = cadence.failureDue(st, cadence.cursorTurn(data, st, started), failed);
@@ -94,7 +102,7 @@ function main(raw) {
     return due ? 'failure' : null;
   });
 
-  logEvent(cwdOf(data), { event: 'observe', host: 'cursor', conversation: cid, shell: st.shell, failed: failed, emitted: !!fire, kind: fire || null });
+  logEvent(cwdOf(data), { event: 'observe', host: 'cursor', conversation: cid, shell: st.shell, failed: failed, newScript: fresh, emitted: !!fire, kind: fire || null });
   emit(fire ? (fire === 'claim' ? msg.CLAIM : msg.OBSERVE) : '');
 }
 

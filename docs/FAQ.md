@@ -30,7 +30,7 @@ It is designed that way on purpose. Research on agents shows that the sense of b
 
 ### Do the detectors catch every case?
 
-**No, and they do not need to.** They are simple on purpose: counters and pattern matching. The skill carries the full discipline and the load message carries the block's shape; a detector only decides when to repeat the reminder. (Six plugins put their skill in context at the start of the session; for the other four the message is most of it: [HOW-IT-WORKS.md](HOW-IT-WORKS.md#three-parts-three-jobs).) Their accuracy on real lines is tracked in CI, and their blind spots are listed in [EVIDENCE.md](EVIDENCE.md#the-detectors-the-triggers).
+**No, and they do not need to.** They are simple on purpose: counters and pattern matching. The skill carries the full discipline and the load message carries the block's shape; a detector only decides when to repeat the reminder. (Seven plugins put their skill in context at the start of the session; for the other three the message is most of it: [HOW-IT-WORKS.md](HOW-IT-WORKS.md#three-parts-three-jobs).) Their accuracy on real lines is tracked in CI, and their blind spots are listed in [EVIDENCE.md](EVIDENCE.md#the-detectors-the-triggers).
 
 ## Does it work?
 
@@ -90,7 +90,7 @@ They install independently, so leaving one out or adding it later changes nothin
 
 ### Will they slow the agent down or fill its context?
 
-A little, and it is measured. On Claude Code, in benchmark 1.2.0, one plugin made a run 14% to 32% more expensive and 3 to 16 seconds longer, depending on the model (EVIDENCE.md, "Cost"). The context cost is the skill: handoff, progress, coverage, executive, hygiene and aspiration put theirs in context at the start of every session and after a compaction (about 9,000 characters each, 5,400 for executive and 5,000 for hygiene), and in every subagent at its start; the other four only when the agent loads them, and persistence, epistemic and termination give a subagent the one-paragraph load message the main agent gets on its prompt. Then one line each time a trigger fires, and the block the agent writes. The cost of all ten installed together is not measured yet. To see how often a trigger would fire on your own work, set the `*_LOG` variables and run `node scripts/calibrate.js`.
+A little, and it is measured. On Claude Code, in benchmark 1.2.0, one plugin made a run 14% to 32% more expensive and 3 to 16 seconds longer, depending on the model (EVIDENCE.md, "Cost"). The context cost is the skill: handoff, progress, coverage, executive, hygiene, aspiration and epistemic put theirs in context at the start of every session and after a compaction (about 9,000 characters each, 9,700 for epistemic, 5,400 for executive and 5,000 for hygiene), and in every subagent at its start; the other three only when the agent loads them, and persistence and termination give a subagent the one-paragraph load message the main agent gets on its prompt. Then one line each time a trigger fires, and the block the agent writes. The cost of all ten installed together is not measured yet. To see how often a trigger would fire on your own work, set the `*_LOG` variables and run `node scripts/calibrate.js`.
 
 ### Do they send my code anywhere?
 

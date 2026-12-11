@@ -10,6 +10,16 @@
             "timeout": 20
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact|new|load",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${GROK_PLUGIN_ROOT}/hooks/epi-inject.js\"",
+            "timeout": 20
+          }
+        ]
       }
     ],
     "SubagentStart": [
@@ -17,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${GROK_PLUGIN_ROOT}/hooks/epi-subagent-start.js\"",
+            "command": "node \"${GROK_PLUGIN_ROOT}/hooks/epi-inject.js\"",
             "timeout": 20
           }
         ]
@@ -51,6 +61,16 @@
           {
             "type": "command",
             "command": "node \"${GROK_PLUGIN_ROOT}/hooks/epi-handback.js\"",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "WebSearch|web_search",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${GROK_PLUGIN_ROOT}/hooks/epi-web.js\"",
             "timeout": 20
           }
         ]
@@ -125,6 +145,15 @@
           {
             "type": "command",
             "command": "node \"${GROK_PLUGIN_ROOT}/hooks/epi-session-start.js\"",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${GROK_PLUGIN_ROOT}/hooks/epi-inject.js\"",
             "timeout": 20
           }
         ]

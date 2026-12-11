@@ -17,6 +17,7 @@ const { logEvent, strict } = require('../lib/log.js');
 const state = require('../lib/state.js');
 const { scan } = require('../lib/scan.js');
 const { decisionOnFigures } = require('../lib/decision.js');
+const newscript = require('../lib/newscript.js');
 const { cwdOf } = require('../lib/host.js');
 
 const HOST = 'cursor';
@@ -38,6 +39,9 @@ function main(raw) {
     st.responses = (st.responses || 0) + 1; // ends the turn for the failure count (lib/cadence.js)
     // A decision on figures with no block (lib/decision.js): the next turn's first tool result carries the line.
     if (decisionOnFigures(data.text || '')) st.decisionDue = true;
+    // A figure a script written in this session printed, handed on with no block (lib/newscript.js): the same.
+    if (res.blocks === 0 && newscript.handsOn(data.text || '', st.scriptFigs)) st.scriptDue = true;
+    st.scriptFigs = [];
   });
 }
 

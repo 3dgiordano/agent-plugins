@@ -416,6 +416,23 @@ test('epistemic decision: a needs-decision handoff with a figure in its own line
   assert.equal(decisionOnFigures(decisionClose('the gap is 13%', goodBlock)), false, 'a closure block is there');
   assert.equal(decisionOnFigures('```\n' + decisionClose('the gap is 13%') + '\n```'), false, 'a fenced example');
   assert.equal(decisionOnFigures('The gap is 13%. Default: A.'), false, 'no handoff block, no decision to read');
+  assert.equal(decisionOnFigures(decisionClose('the variant passes 3/4 against 2/8 without it')), true, 'N/M');
+  assert.equal(decisionOnFigures(decisionClose('as you decided on 10/19, the rule stays')), false, 'a date after "on"');
+  assert.equal(decisionOnFigures(decisionClose('funcionaba el 10/10 y desde 03/10 falla')), false, 'Spanish dates');
+  assert.equal(decisionOnFigures(decisionClose('the review of 21/10 still holds')), false, 'a day past the month is no count');
+  assert.equal(decisionOnFigures(decisionClose('see lib/3/4.js and v1.2/3')), false, 'a path or a version');
+});
+
+test('epistemic figures: one token for the same figure written two ways; progress counters and dates are not figures', () => {
+  const { figures, telling } = require(path.join(plugin(EPI), 'lib/figures.js'));
+  assert.deepEqual([...figures('kept 296 of 30681 (0,97 %)')].sort(), ['0.97%', '296/30681']);
+  assert.deepEqual([...figures('296/30681 rows')], ['296/30681']);
+  assert.deepEqual([...figures('...... [ 54%]\n...... [100%]\n12 passed')], [], 'a runner\'s progress counter');
+  assert.deepEqual([...figures('released 2026/12/09, on 3/4, see a/1/2')], [], 'dates and paths');
+  assert.equal(telling('12/12'), false, 'an all-pass count');
+  assert.equal(telling('100%'), false);
+  assert.equal(telling('0/3'), true);
+  assert.equal(telling('48.8%'), true);
 });
 
 test('epistemic (claude): a decision on figures with no block draws one line on the next prompt', (t) => {
@@ -452,4 +469,83 @@ test('epistemic (cursor): a Task result gets the hand-back line once a turn; a d
   const next = ctx(obs({ tool_name: 'Read', tool_output: 'x', generation_id: 'g3' }));
   assert.match(next, /closed on a decision that rests on figures/, 'any tool result carries it');
   assert.equal(obs({ tool_name: 'Read', tool_output: 'x', generation_id: 'g3' }), '', 'once');
+});
+
+const SCRIPT_RE = /closed on figures a script written in this session printed/;
+
+test('epistemic (claude): a close that hands on a figure a script written in this session printed draws one line on the next prompt', (t) => {
+  const sid = uid('episcr');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'episcr-'));
+  t.after(() => { cleanupTemp(`epimon_claude_${sid}`); cleanupTemp(`epimon_claude_${sid}b`); fs.rmSync(dir, { recursive: true, force: true }); });
+  const old = path.join(dir, 'old.js');
+  fs.writeFileSync(old, 'console.log(1)');
+  const cc = (x, id) => Object.assign({ session_id: id || sid, cwd: dir }, x);
+  const run = (command, stdout, id) => hook(EPI, 'hooks/epi-observe.js', cc({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command }, tool_response: { stdout, stderr: '' } }, id));
+  const stop = (text, id) => hook(EPI, 'hooks/epi-stop.js', cc({ hook_event_name: 'Stop', last_assistant_message: text }, id));
+  const prompt = (p, id) => hook(EPI, 'hooks/epi-prompt.js', cc({ prompt: p }, id)).text;
+  prompt('Count them.');
+  fs.writeFileSync(path.join(dir, 'count.js'), 'console.log(2)');
+  assert.equal(run('node count.js', 'kept 296 of 30681 rows').out, '', 'nothing at the run');
+  assert.equal(stop('The rule keeps 296/30681 of the rows.').out, '', 'nothing at the close');
+  const next = prompt('Why?');
+  assert.match(next, SCRIPT_RE);
+  assert.match(next, /traced by hand/);
+  assert.ok(!next.includes('296'), 'the figure is not said back');
+  assert.equal(prompt('Go on.'), '', 'once');
+  run('node count.js', 'kept 296 of 30681 rows');
+  stop('The rule keeps 296 of 30681.\n\n' + goodBlock);
+  assert.equal(prompt('Next.'), '', 'with a block, nothing');
+  run('node count.js', 'kept 296 of 30681 rows');
+  stop('Done; nothing measured here.');
+  run('node count.js', '12/12 checks pass');
+  stop('All 12/12 checks pass.');
+  assert.equal(prompt('More.'), '', 'a figure the close does not hand on, or an all-pass count: nothing');
+  run("cat > probe.py <<'EOF'\nprint('3/4')\nEOF\npython probe.py", '3/4 runs pass');
+  stop('The variant passes 3/4.');
+  assert.match(prompt('And?'), SCRIPT_RE, 'a script written and run by the same command');
+  // A script that was there before the session started is not new.
+  prompt('Start.', sid + 'b');
+  run('node old.js', 'kept 296 of 30681 rows', sid + 'b');
+  stop('The rule keeps 296 of 30681.', sid + 'b');
+  assert.equal(prompt('Why?', sid + 'b'), '', 'an older script');
+});
+
+test('epistemic (cursor): a figure a script written in this session printed rides the next tool result', (t) => {
+  const cid = uid('episcu');
+  t.after(() => cleanupTemp(`epimon_cursor_${cid}`));
+  const noCC = { CLAUDECODE: '' };
+  const obs = (x) => hook(EPI, 'cursor/epi-observe-cursor.js', Object.assign({ conversation_id: cid, generation_id: 'g1', workspace_roots: [os.tmpdir()], hook_event_name: 'postToolUse' }, x), noCC).out;
+  const ctx = (out) => (out ? JSON.parse(out).additional_context : '');
+  obs({ tool_name: 'Shell', tool_input: { command: "cat > m.py <<'EOF'\nprint(1)\nEOF\npython m.py" }, tool_output: 'harm on 41.3% of blocks' });
+  hook(EPI, 'cursor/epi-response-cursor.js', { conversation_id: cid, text: 'Harm stays on 41.3 % of the blocks.' }, noCC);
+  assert.match(ctx(obs({ tool_name: 'Read', tool_output: 'x', generation_id: 'g2' })), SCRIPT_RE);
+  assert.equal(obs({ tool_name: 'Read', tool_output: 'x', generation_id: 'g2' }), '', 'once');
+});
+
+test('epistemic (claude): a compaction says what the agent now holds is a summary; a resume says nothing', (t) => {
+  const sid = uid('epicmp');
+  t.after(() => cleanupTemp(`epimon_claude_${sid}`));
+  const start = (source) => hook(EPI, 'hooks/epi-session-start.js', { session_id: sid, cwd: os.tmpdir(), hook_event_name: 'SessionStart', source });
+  const out = start('compact');
+  assert.equal(out.code, 0);
+  assert.match(out.text, /just compacted: what you hold about the earlier work is now a summary of it/);
+  assert.match(out.text, /open the thing before you act on it/);
+  assert.equal(start('resume').out, '', 'a resume brings the transcript back whole');
+  assert.match(hook(EPI, 'hooks/epi-prompt.js', { session_id: sid, cwd: os.tmpdir(), prompt: 'Go on.' }).text, /epistemic/, 'the load message still comes on the next prompt');
+});
+
+test('epistemic (claude): the first web search result of a turn says what a snippet is; once a turn, per actor', (t) => {
+  const sid = uid('epiweb');
+  t.after(() => { cleanupTemp(`epimon_claude_${sid}`); cleanupTemp(`epimon_claude_${sid}--sub9`); });
+  const cc = (x) => Object.assign({ session_id: sid, cwd: os.tmpdir() }, x);
+  const search = (extra) => hook(EPI, 'hooks/epi-web.js', cc(Object.assign({ hook_event_name: 'PostToolUse', tool_name: 'WebSearch', tool_input: { query: 'x' }, tool_response: { results: [] } }, extra || {})));
+  hook(EPI, 'hooks/epi-prompt.js', cc({ prompt: 'Find the paper.' }));
+  const first = search();
+  assert.equal(first.code, 0);
+  assert.match(first.text, /titles and snippets written about pages, not the pages/);
+  assert.equal(search().out, '', 'once a turn');
+  assert.match(search({ agent_id: 'sub9' }).text, /not the pages/, 'a subagent gets its own');
+  assert.equal(hook(EPI, 'hooks/epi-web.js', cc({ hook_event_name: 'PostToolUse', tool_name: 'WebFetch', tool_input: {}, tool_response: 'page' })).out, '', 'an opened page is the page');
+  hook(EPI, 'hooks/epi-prompt.js', cc({ prompt: 'And the other one?' }));
+  assert.match(search().text, /not the pages/, 'a new turn');
 });

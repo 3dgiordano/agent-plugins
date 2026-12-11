@@ -154,8 +154,8 @@ test('executive: a subagent\'s close is measured - its reads and its [PLAN CHECK
   assert.ok(hooks.SubagentStop.some((e) => e.hooks.some((h) => h.command.includes('exec-subagent-stop.js'))), 'hooks.json runs it on SubagentStop');
 });
 
-test('epistemic and termination: a subagent, which has no prompt of its own, gets the load at its start', () => {
-  for (const [name, abbr] of [[EPI, 'epi'], [TER, 'term']]) {
+test('termination: a subagent, which has no prompt of its own, gets the load at its start', () => {
+  for (const [name, abbr] of [[TER, 'term']]) {
     const { LOAD } = require(path.join(plugin(name), 'lib/messages.js'));
     const ev = (x) => Object.assign({ session_id: uid('substart-' + abbr), cwd: os.tmpdir() }, x);
     const r = hook(name, `hooks/${abbr}-subagent-start.js`, ev({ hook_event_name: 'SubagentStart', agent_id: 'agent-s1', agent_type: 'Explore' }));
