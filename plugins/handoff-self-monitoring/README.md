@@ -2,7 +2,7 @@
 
 # handoff-self-monitoring
 
-Structured-handoff discipline for coding agents. At the end of a turn the
+Structured-handoff discipline for AI agents. At the end of a turn the
 agent knows where the work stands, what the problem is and what the owner has
 to decide — and writes a close in the register of its own trace: paths,
 identifiers, what it ran, ending where the work ended. The reader, who has the
@@ -21,8 +21,10 @@ this one covers the second.
 
 **Never blocking.** Findings become a one-line retrospective on the next
 prompt; `HANDMON_STRICT=1` turns the Stop into a gate that holds a close once.
-One hold is on in either mode: a `blocked` close in a turn whose search found
-nothing is held once, and the agent is told why and keeps working.
+A close with options stands: you choose. Only in a session nobody attends (a
+headless or scheduled run) is a `needs-decision` close held once, so that its
+Default is taken, and so is a `blocked` close in a turn whose search found
+nothing; the agent is told why and keeps working.
 
 ## Design rationale: a handoff protocol, not "explain better"
 
@@ -133,9 +135,9 @@ rules are:
   and a `Default` (own line, or trailing on `Options`)
 - `blocked` needs `Blocked-by`
 - `blocked` in a turn whose search found nothing and no file tool wrote
-  anything is a finding: the limit may be only that gap. So is
-  `needs-decision` in such a turn: a close that hands back whether to make the work instead of
-  making it. Both are read off the turn's own signals, not the block's words,
+  anything is a finding: the limit may be only that gap. In a session nobody
+  attends, so is any `needs-decision`: no one will answer it. Both are read
+  off the turn's own signals and the host's, not the block's words,
   and a close with the fields and no marker is read by its own Status line;
   an agent whose request names what was not found keeps `blocked` on its
   next close
@@ -207,17 +209,36 @@ epistemic `[verified]` line is true.
 Plain Node, no dependencies, **fail silent**: a hook error never blocks a
 prompt, a tool call or a stop.
 
-## The handoff gate — one hold by default, any finding on request
+## The handoff gate — holds only where nobody attends, any finding on request
 
 **Default mode:** findings are written to the opt-in log and
 carried into the next prompt as a one-line retrospective (Claude Code). The
-turn ends normally - except for one finding, a close that stops on a search
-that found nothing, with nothing written in the turn (`blocked` or `needs-decision`),
-which holds the close as the strict gate does. Held for the next prompt, it never
-reached a one-turn task, and there the close was the work not delivered.
-On Claude Code a held `blocked` whose continuation hands the work back as a
-question is held once more, and that is the last: two holds in a turn, only
-when the kind changes. Cursor submits one follow-up (`loop_limit: 1`).
+turn ends normally. A close with options is the reader's to answer, so it
+stands: the agent takes its Default only when you told it to. The exception is
+a session nobody attends, where no one will answer: there the gate holds, once,
+
+- a `needs-decision` close: the agent takes the Default and closes on what it
+  made; a Default that cannot be undone, or that reaches past the request, it
+  closes `blocked` on instead, the choice named as yours;
+- a `blocked` close in a turn whose search found nothing and that wrote
+  nothing: the limit may be only that gap, and no next prompt would carry the
+  finding.
+
+A held `blocked` whose continuation hands the work back as a question is held
+once more, and that is the last: two holds in a turn, only when the kind
+changes. With someone attending, the `blocked` close is a finding like the
+others.
+
+What tells a session nobody attends, per host (`lib/attended.js`); a host
+that says nothing counts as attended:
+
+| Host | Nobody attends when |
+|------|---------------------|
+| Claude Code | `CLAUDE_CODE_SESSION_ATTENDED=0` (`claude -p`), or the turn was started by a schedule (`/loop`: `turnOrigin: "scheduled"` in the transcript) |
+| Codex | the session's transcript starts with `source: "exec"` (`codex exec`) |
+| Grok Build | `GROK_AGENT_HOST_RUN_KIND=headless` (`grok -p`); a `/loop` tick arrives as a background task's turn and counts as attended |
+| Cursor | its CLI fires no `stop` headless, so the gate only ever meets an attended session |
+| Copilot CLI, Qwen Code, Droid | nothing a hook receives says it: attended |
 
 **Strict mode** (`HANDMON_STRICT=1`): the gate holds the close once. Claude Code: the
 `Stop` hook exits 2 with the reason, so the agent writes the block before
@@ -327,7 +348,7 @@ And one where it stays quiet: "What does `-p` do in `curl`?" - a question answer
 ## Troubleshooting
 
 - **Nothing happens at all.** The hooks are Node.js scripts and need Node 18 or later on the `PATH` of the shell the host starts (`node --version`). In Claude chat only the skill loads; the hooks run in Claude Code, Cowork on the desktop, Cursor, and Grok Build (its terminal app).
-- **A close was held once.** By default the only close held is one that stops on a search that found nothing, with nothing written in the turn (`blocked` or `needs-decision`); with `HANDMON_STRICT=1` any handoff finding holds the close once. See *The handoff gate*.
+- **A close was held once.** By default a close is held only in a session nobody attends (`claude -p`, `codex exec`, `grok -p`, a `/loop` turn on Claude Code): a `needs-decision` close, so that its Default is taken, or a `blocked` one after a search that found nothing. With someone attending, a close with options stands. With `HANDMON_STRICT=1` any handoff finding holds the close once. See *The handoff gate*.
 - **Too many notice lines.** `HANDMON_NOTICE=0` turns off the one line the user sees; what the agent is told does not change.
 - **Seeing what the hooks decided.** `HANDMON_LOG=1` writes `.claude/logs/handoff-self-monitoring.jsonl` (`.cursor/logs/` on Cursor, `.grok/logs/` on Grok Build) in the project: local, size-capped, deleted by removing the file. See *Debug log* below.
 - **Something else.** Open an issue at https://github.com/3dgiordano/agent-plugins/issues with the host, the plugin version and the log lines; leave out conversation text.
@@ -410,6 +431,7 @@ cursor/hand-observe-cursor.js
 cursor/hand-response-cursor.js
 cursor/hand-stop-cursor.js
 lib/handoff.js                     # final-message scanner + [HANDOFF] rules
+lib/attended.js                    # does anyone attend this session? per host: Claude Code env + turn origin, Codex transcript source, Grok run kind
 lib/background.js                  # commands started in the background and not ended: task id, notification, stop, transcript tail
 lib/signals.js                     # pre-close signals: first green gate or commit, first search that found nothing
 lib/fail.js                        # did a shell output look like a failure? (copy shared with persistence / epistemic)

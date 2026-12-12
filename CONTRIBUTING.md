@@ -6,7 +6,7 @@ collection, how to add or change a plugin, and how releases work.
 ## What belongs here
 
 Every plugin in this repository is a prosthesis for **one executive function**
-a coding agent lacks — or, as with termination-self-monitoring, the removal of
+an agent lacks — or, as with termination-self-monitoring, the removal of
 one artifact it has too much of. Before proposing one, check it against the
 five rules the existing plugins follow:
 
@@ -163,8 +163,9 @@ questions — so the design is agreed before code is written.
 5. Add it everywhere the collection is listed: the tables in the root README
    (the ten moments, which one first, plugins), `docs/HOW-IT-WORKS.md` (the
    questions and the blocks), `docs/FAQ.md` (what you get, which one first),
-   `docs/RESEARCH.md` (its related work), and `CHANGELOG.md` under
-   *Unreleased*. Every count of the collection changes too ("N independent
+   `docs/RESEARCH.md` (its related work), the off variable's row in
+   `docs/INSTALL.md`, and `CHANGELOG.md` under *Unreleased*. The install
+   page and the README's Claude Code block take the plugin from its manifest. Every count of the collection changes too ("N independent
    plugins", "all N installed", "the N plugins", the canonical cases in
    `bench/README.md`); `scripts/test.js` fails on one that does not match
    `plugins/`.
@@ -513,7 +514,7 @@ release number that only says "which changelog is this". Cutting one:
    or `-s` to sign it), push with tags.
 4. Once CI is green on the tag, move `stable` to it:
    `git push origin "vX.Y.Z^{commit}:refs/heads/stable"`. Users who added the
-   marketplace at `#stable` (README, *Update, pin or roll back*) get the
+   marketplace at `#stable` (docs/INSTALL.md, *Releases, branches and tags*) get the
    release on their next marketplace update, and nothing between releases.
    `stable` only ever moves forward to a release tag: no commits are made on
    it, and no pull request targets it.

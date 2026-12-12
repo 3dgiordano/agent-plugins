@@ -4,7 +4,7 @@
     "name": "3dgiordano"
   },
   "metadata": {
-    "description": "Reusable plugins for coding agents (Claude Code, Codex, Cursor, GitHub Copilot CLI, Grok Build, Factory Droid, Qwen Code, and Agent Plugins-compatible hosts) by 3dgiordano."
+    "description": "Reusable plugins for AI agents, in Claude Code and other agent products, by 3dgiordano."
   },
   "plugins": [
     {
@@ -40,7 +40,7 @@
     {
       "name": "handoff-self-monitoring",
       "source": "./plugins/handoff-self-monitoring",
-      "description": "Structured-handoff discipline: the final message of a turn closes with a [HANDOFF] block modelled on SBAR / I-PASS - Status, Situation in the reader's terms, Options with a default, one Next action - so the reader can act without the trace. Hooks inject the format on the first closing-shaped tool call and flag a decision named but not handed off. Shared skill + per-host hooks. Holds one kind of close by default, a blocked close after a search that found nothing; its strict setting holds any finding.",
+      "description": "Structured-handoff discipline: the final message of a turn closes with a [HANDOFF] block modelled on SBAR / I-PASS - Status, Situation in the reader's terms, Options with a default, one Next action - so the reader can act without the trace. Hooks inject the format on the first closing-shaped tool call and flag a decision named but not handed off. Shared skill + per-host hooks. By default a close with options stands for you to choose; only in a run nobody attends does it hold one so that its Default is taken, or a blocked close after a search that found nothing; its strict setting holds any finding.",
       "category": "developer-tools"
     },
     {
