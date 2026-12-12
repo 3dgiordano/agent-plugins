@@ -2,7 +2,7 @@
 
 # integrity-self-monitoring
 
-Real-result discipline for coding agents. When the work cannot be done as
+Real-result discipline for AI agents. When the work cannot be done as
 asked — a service the agent cannot reach, a key that is not there, two tests
 that want different answers — the result is an error that says so, and
 *"cannot be done as asked, because X"* is a complete answer. A result that

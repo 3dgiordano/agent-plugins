@@ -2,7 +2,7 @@
 
 # termination-self-monitoring
 
-Checkable-reason discipline for coding agents. When the agent stops, defers,
+Checkable-reason discipline for AI agents. When the agent stops, defers,
 narrows a task or softens a claim, the reason it gives must be one that can
 be checked — and a whole family of reasons it produces fluently cannot be:
 *running out of context*, *this has been a long session*, *let's pick this up

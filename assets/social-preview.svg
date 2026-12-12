@@ -17,7 +17,7 @@
   </g>
   <!-- title -->
   <text x="620" y="118" fill="#F8FAFC" font-size="44" font-weight="700">3dgiordano-agent-plugins</text>
-  <text x="620" y="172" fill="#94A3B8" font-size="30">Cognitive scaffolding for coding agents</text>
+  <text x="620" y="172" fill="#94A3B8" font-size="30">Cognitive scaffolding for AI agents</text>
   <!-- the ten questions with their marks -->
   <g transform="translate(620,188)" font-size="22" fill="#CBD5E1">
     <g>
@@ -61,5 +61,5 @@
       <text x="58" y="29">Did the change stay inside the request?</text>
     </g>
   </g>
-  <text x="64" y="598" fill="#64748B" font-size="22">Claude Code · Codex · Cursor · Copilot CLI · Grok Build · Agent Plugins &#160;&#160;·&#160;&#160; no dependencies · no network</text>
+  <text x="64" y="598" fill="#64748B" font-size="22">Claude Code and other agent products &#160;&#160;·&#160;&#160; no dependencies · no network</text>
 </svg>

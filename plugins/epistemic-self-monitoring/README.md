@@ -2,7 +2,7 @@
 
 # epistemic-self-monitoring
 
-Observation-vs-conjecture discipline for coding agents. Keeps what the agent
+Observation-vs-conjecture discipline for AI agents. Keeps what the agent
 **saw** apart from what it **thinks it means**, and makes the difference visible:
 a claim carries its evidence and a named falsifier, and only a claim that
 survived that falsifier may become a fact, a defect entry, or a closure.

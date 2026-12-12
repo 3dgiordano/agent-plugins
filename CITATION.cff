@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use 3dgiordano-agent-plugins or its bench in your work, please cite it as below."
-title: "3dgiordano-agent-plugins: cognitive scaffolding for coding agents"
+title: "3dgiordano-agent-plugins: cognitive scaffolding for AI agents"
 abstract: >-
-  Ten self-monitoring plugins for coding agents (Claude Code, Codex, Cursor,
-  GitHub Copilot CLI, Grok Build, Factory Droid, Qwen Code and Agent Plugins hosts). Each is a skill plus, where the host allows it,
+  Ten self-monitoring plugins for AI agents, in Claude Code and other agent
+  products. Each is a skill plus, where the host allows it,
   hooks that put a concrete fact in front of the agent at the moment it matters
   and ask for the decision in a fixed block with an honest way out. The
   repository includes an isolated, audited outcome bench that measures whether
@@ -19,6 +19,8 @@ license: Apache-2.0
 version: 0.23.0
 date-released: "2026-12-09"
 keywords:
+  - AI agents
+  - agent products
   - coding agents
   - agent skills
   - self-monitoring

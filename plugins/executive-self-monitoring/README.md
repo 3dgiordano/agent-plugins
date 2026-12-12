@@ -2,7 +2,7 @@
 
 # executive-self-monitoring
 
-Plan-anchored drift self-check for coding agents. Periodically nudges the agent
+Plan-anchored drift self-check for AI agents. Periodically nudges the agent
 to **go read the active plan** — name the plan, quote its objective and gate,
 compare recent actions against them — instead of drifting into tangents,
 score-chasing, or "while I'm here" work.

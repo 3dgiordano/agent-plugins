@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Every plugin here is a prosthesis for **one** executive function a coding agent lacks.
+        Every plugin here is a prosthesis for **one** executive function an agent lacks.
         These questions are the design review — if they have good answers, the plugin fits.
   - type: input
     id: question

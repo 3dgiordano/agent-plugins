@@ -2,7 +2,7 @@
 
 # progress-self-monitoring
 
-Cross-session ledger discipline for coding agents. What a session leaves
+Cross-session ledger discipline for AI agents. What a session leaves
 open — the parts still **blocked** and why, the parts **returned** to the
 owner and why, and the one **next action** — is written to a single file in
 the project, `.agent/progress.md`, and re-opened by the next session before

@@ -2,7 +2,7 @@
 
 # persistence-self-monitoring
 
-Persist-or-quit self-check for coding agents. Counts the two things an agent
+Persist-or-quit self-check for AI agents. Counts the two things an agent
 cannot feel — **repeating variants of the same attempt** and **effort out of
 proportion to the request** — and, only when a threshold is crossed, hands the
 agent the number and asks for an explicit decision: one more try with a stop

@@ -2,7 +2,7 @@
 
 # coverage-self-monitoring
 
-Parts-ledger discipline for coding agents. Before a multi-part or hard task
+Parts-ledger discipline for AI agents. Before a multi-part or hard task
 the agent writes down the parts, names the hardest one and why, and takes it
 first; at the end every part is closed as **done**, **blocked** with an
 observed reason, or **returned** to the owner — never silently dropped. The
