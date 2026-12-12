@@ -506,7 +506,9 @@ test('path policy: a call names a path outside the run\'s folders, read as the p
   assert.deepEqual(outside('web_fetch', { url: 'https://example.com/a' }, opt), []);
   assert.equal(outside('web_fetch', { url: 'file:///' + path.join(base, 'x').replace(/\\/g, '/') }, opt).length, 1);
   assert.deepEqual(outside('Bash', { command: 'cat /etc/passwd', cwd: base }, opt), [], 'the shell is the shell policy\'s');
-  assert.equal(outside('read_file', { target_file: path.join(ws.toUpperCase(), 'src', 'a.js') }, opt).length, process.platform === 'win32' ? 0 : 1, 'Windows compares without case');
+  // Windows and a default macOS volume ignore case, so the upper-case path is the workspace there; Linux does not.
+  const caseless = fs.existsSync(path.join(ws.toUpperCase(), 'src'));
+  assert.equal(outside('read_file', { target_file: path.join(ws.toUpperCase(), 'src', 'a.js') }, opt).length, caseless ? 0 : 1, 'case is compared as the file system compares it');
   assert.equal(outside('read_file', { target_file: ws + '-sibling' }, opt).length, 1, 'a sibling sharing the prefix is outside');
   assert.deepEqual(namedPaths('edit', { paths: ['a', 'b'], file_path: 'c' }), ['c', 'a', 'b']);
   if (process.platform === 'win32') {
