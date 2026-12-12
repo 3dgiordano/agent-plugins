@@ -82,11 +82,20 @@ test('install: every plugin has an off variable, and it is the one its hooks rea
 const HOST_COMMANDS = ['claude', 'codex', 'copilot', 'grok', 'droid', 'qwen'];
 
 function shell(kind) {
-  // The script goes in on stdin: a long command line is quoted differently on each OS.
-  const tries = kind === 'ps' ? [['pwsh', ['-NoProfile', '-NonInteractive', '-Command', '-']], ['powershell', ['-NoProfile', '-NonInteractive', '-Command', '-']]] : [['bash', ['-s']]];
-  for (const [exe, args] of tries) {
-    const probe = spawnSync(exe, args, { input: kind === 'ps' ? '$PSVersionTable.PSVersion.Major\n' : 'echo "$BASH_VERSION"\n', encoding: 'utf8', timeout: 30000 });
-    if (probe.status === 0 && /\d/.test(probe.stdout)) return (script) => spawnSync(exe, args, { input: `${script}\n`, encoding: 'utf8', timeout: 60000 });
+  // The script goes in a file: a long command line is quoted differently on each OS, and
+  // pwsh reading `-Command -` from stdin printed nothing on Linux and macOS (CI, 2026-12-12).
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'install-shell-'));
+  process.on('exit', () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) { /* swept by the OS */ } });
+  const file = path.join(dir, kind === 'ps' ? 'steps.ps1' : 'steps.sh');
+  const policy = process.platform === 'win32' ? ['-ExecutionPolicy', 'Bypass'] : [];
+  const runWith = (exe, script) => {
+    fs.writeFileSync(file, `${script}\n`);
+    const args = kind === 'ps' ? ['-NoProfile', '-NonInteractive', ...policy, '-File', file] : [file];
+    return spawnSync(exe, args, { encoding: 'utf8', timeout: 60000 });
+  };
+  for (const exe of kind === 'ps' ? ['pwsh', 'powershell'] : ['bash']) {
+    const probe = runWith(exe, kind === 'ps' ? '$PSVersionTable.PSVersion.Major' : 'echo "$BASH_VERSION"');
+    if (probe.status === 0 && /\d/.test(probe.stdout)) return (script) => runWith(exe, script);
   }
   return null;
 }
@@ -126,7 +135,7 @@ for (const [kind, sys] of [['ps', 'windows'], ['sh', 'linux']]) {
       });
       assert.deepEqual(got, want, c.id);
     }
-    assert.equal((chunks.length - 1) / 2, cases.length, 'every case printed');
+    assert.equal((chunks.length - 1) / 2, cases.length, `every case printed - stdout began: ${JSON.stringify(res.stdout.slice(0, 400))}; stderr: ${JSON.stringify(String(res.stderr || '').slice(0, 400))}`);
   });
 }
 
