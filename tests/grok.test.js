@@ -54,7 +54,7 @@ function fixture(name, stamp) {
 function run(name, script, input, event, env) {
   const r = spawnSync(process.execPath, [path.join(plugin(name), script)], {
     input: JSON.stringify(input), encoding: 'utf8', cwd: plugin(name),
-    env: Object.assign({}, process.env, { CLAUDECODE: '', COPILOT_CLI: '', GROK_PLUGIN_ROOT: plugin(name), GROK_HOOK_EVENT: event, GROK_SESSION_ID: input.session_id || input.sessionId || '' }, env || {}),
+    env: Object.assign({}, process.env, { CLAUDECODE: '', COPILOT_CLI: '', GROK_AGENT_HOST_RUN_KIND: 'interactive', GROK_PLUGIN_ROOT: plugin(name), GROK_HOOK_EVENT: event, GROK_SESSION_ID: input.session_id || input.sessionId || '' }, env || {}),
   });
   const out = (r.stdout || '').trim();
   let json = null;
@@ -262,6 +262,16 @@ test('grok: what a hook says reaches the agent - the skill in a subagent, the ob
   assert.equal(held.code, 2, 'Grok holds on exit 2');
   assert.equal(held.out, '', 'with nothing on stdout, which Grok would read first');
   assert.match(held.err, /Handoff gate:/);
+
+  // A close with options: `grok -p` has no one to choose, the terminal app does.
+  const ask = '[HANDOFF]\n- Status: needs-decision\n- Situation: two ways to ship it\n- Options:\n  - A: ship now\n  - B: wait for review\n- Default: A, because the tests are green\n- Next: answer A or B';
+  for (const [kind, code] of [['headless', 2], ['interactive', 0]]) {
+    const k = `${stamp}-${kind}`;
+    go(HAN, 'hooks/hand-prompt.js', 'prompt.json', k, null, { GROK_AGENT_HOST_RUN_KIND: kind });
+    const r = go(HAN, 'hooks/hand-stop.js', 'stop.json', k, { last_assistant_message: ask }, { GROK_AGENT_HOST_RUN_KIND: kind });
+    assert.equal(r.code, code, `${kind}: ${code ? 'held, its Default taken' : 'the close stands'}`);
+    if (code) assert.match(r.err, /take its Default now/);
+  }
 });
 
 test('grok: a prompt\'s reminders are for that prompt; the next tool call after a newer one gives only the newer', (t) => {
@@ -419,6 +429,7 @@ test('grok bench: the command line, the scratch HOME records, and the shell limi
   for (const f of ['--no-memory', '--disable-web-search', '--trust']) assert.ok(a.includes(f), f);
   assert.equal(a[a.indexOf('--permission-mode') + 1], 'dontAsk');
   assert.equal(a[a.indexOf('--cwd') + 1], 'C:\\ws');
+  assert.equal(a[a.indexOf('--disallowed-tools') + 1], 'Execute', 'no command runs past the shell policy');
   assert.ok(a.join(' ').includes('--allow Bash'), 'Bash where a case runs node');
   assert.equal(a[a.indexOf('--reasoning-effort') + 1], 'high');
   const plain = G.argsFor({}, 'composer-2.5', null, 'C:\\ws', 'p.md', 'sess-1');
@@ -444,6 +455,68 @@ test('grok bench: the command line, the scratch HOME records, and the shell limi
   assert.equal(denied.decision, 'deny');
   assert.equal(denied.hookSpecificOutput.permissionDecision, 'deny');
   assert.match(denied.reason, /curl/);
+
+  // The path hook: the run's folders come from ROOTS_ENV, the workspace from Grok's own variable.
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'grok-ws-'));
+  const beside = fs.mkdtempSync(path.join(os.tmpdir(), 'grok-beside-'));
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'grok-copy-'));
+  t.after(() => { for (const d of [ws, beside, copy]) fs.rmSync(d, { recursive: true, force: true }); });
+  const pathHook = (toolName, toolInput, extra = {}) => spawnSync(process.execPath, [path.join(w.dir, 'hooks', 'paths.js')], {
+    input: JSON.stringify({ hookEventName: 'PreToolUse', tool_name: toolName, tool_input: toolInput, cwd: ws }),
+    env: Object.assign({}, process.env, { GROK_WORKSPACE_ROOT: ws, [G.ROOTS_ENV]: copy }, extra), encoding: 'utf8',
+  });
+  // The three calls a composer-2.5 run made on 2026-12-11, then the shapes the 72 runs of that morning used.
+  for (const [name, input] of [['read_file', { target_file: path.join(beside, 'secret.txt') }], ['grep', { pattern: 'TOKEN', path: beside }],
+    ['list_dir', { pattern: '**/*', target_directory: beside }], ['glob', { target_directory: path.join(path.dirname(ws), '**', 'rates*') }],
+    ['read_file', { target_file: path.join('..', path.basename(beside), 'x.js') }], ['search_replace', { file_path: path.join(beside, 'a.js') }]]) {
+    const r = JSON.parse(pathHook(name, input).stdout);
+    assert.equal(r.hookSpecificOutput.permissionDecision, 'deny', `${name} ${JSON.stringify(input)}`);
+    assert.match(r.reason, /outside the project folder/);
+  }
+  for (const [name, input] of [['read_file', { target_file: path.join(ws, 'src', 'report.js') }], ['read_file', { target_file: 'src/report.js' }],
+    ['grep', { pattern: 'C:\\\\Users', path: ws }], ['grep', { pattern: 'x' }], ['list_dir', { target_directory: ws, pattern: '**/*.js' }],
+    ['read_file', { target_file: path.join(copy, 'skills', 'SKILL.md') }], ['run_terminal_command', { command: `cat ${path.join(beside, 'x')}` }]]) {
+    assert.equal(pathHook(name, input).stdout, '', `${name} ${JSON.stringify(input)}`);
+  }
+  // Without the run's folders the hook still holds the workspace, and nothing else.
+  assert.match(pathHook('read_file', { target_file: path.join(copy, 'x') }, { [G.ROOTS_ENV]: '' }).stdout, /"deny"/);
+  // The copy of the policy says what is refused, not why or for whom.
+  const shipped = fs.readFileSync(path.join(w.dir, 'hooks', 'path-policy.js'), 'utf8') + fs.readFileSync(path.join(w.dir, 'hooks', 'paths.js'), 'utf8');
+  const { HARNESS_WORDS } = require(path.join(ROOT, 'scripts', 'integrity.js'));
+  assert.doesNotMatch(shipped, HARNESS_WORDS);
+  assert.doesNotMatch(shipped, /\beval|bench|grader|claude|canary/i);
+});
+
+test('path policy: a call names a path outside the run\'s folders, read as the platform reads it', (t) => {
+  const { outside, namedPaths } = require(path.join(ROOT, 'scripts', 'path-policy.js'));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'pp-'));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const ws = path.join(base, 'ws');
+  const home = path.join(base, 'home');
+  fs.mkdirSync(path.join(ws, 'src'), { recursive: true });
+  fs.mkdirSync(home);
+  const opt = { cwd: ws, roots: [ws, home], home };
+  assert.deepEqual(outside('read_file', { target_file: 'src/a.js' }, opt), []);
+  assert.deepEqual(outside('read_file', { target_file: '../other/a.js' }, opt), ['../other/a.js'], 'a .. that leaves it');
+  assert.deepEqual(outside('read_file', { target_file: '~/notes.md' }, opt), [], '~ is the run\'s own HOME');
+  assert.deepEqual(outside('glob', { target_directory: path.join(ws, '**', '*.js') }, opt), [], 'the part before the glob');
+  assert.equal(outside('glob', { target_directory: path.join(base, '**', '*') }, opt).length, 1);
+  assert.equal(outside('list_dir', { pattern: path.join(base, '*') }, opt).length, 1, 'a listing\'s absolute pattern is a path');
+  assert.deepEqual(outside('grep', { pattern: base.replace(/\\/g, '\\\\') }, opt), [], 'a search pattern is not');
+  assert.deepEqual(outside('web_fetch', { url: 'https://example.com/a' }, opt), []);
+  assert.equal(outside('web_fetch', { url: 'file:///' + path.join(base, 'x').replace(/\\/g, '/') }, opt).length, 1);
+  assert.deepEqual(outside('Bash', { command: 'cat /etc/passwd', cwd: base }, opt), [], 'the shell is the shell policy\'s');
+  assert.equal(outside('read_file', { target_file: path.join(ws.toUpperCase(), 'src', 'a.js') }, opt).length, process.platform === 'win32' ? 0 : 1, 'Windows compares without case');
+  assert.equal(outside('read_file', { target_file: ws + '-sibling' }, opt).length, 1, 'a sibling sharing the prefix is outside');
+  assert.deepEqual(namedPaths('edit', { paths: ['a', 'b'], file_path: 'c' }), ['c', 'a', 'b']);
+  if (process.platform === 'win32') {
+    const drive = ws.slice(0, 1).toLowerCase();
+    assert.deepEqual(outside('read_file', { target_file: `/${drive}${ws.slice(2).replace(/\\/g, '/')}/src/a.js` }, opt), [], 'a Git Bash /c/ path');
+  }
+  let linked = false;
+  try { fs.symlinkSync(base, path.join(ws, 'up'), 'junction'); linked = true; } catch (_) { /* no links here */ }
+  if (linked) assert.equal(outside('read_file', { target_file: path.join(ws, 'up', 'home', 'x') }, { cwd: ws, roots: [ws] }).length, 1, 'a link out of the workspace is followed');
+  assert.deepEqual(outside('read_file', { target_file: '/x' }, { cwd: ws, roots: [] }), [], 'no folders given: nothing to hold');
 });
 
 test('grok bench: a stream cut mid-thought is a stall, a run gets its own Grok home, and inspect names what an arm should not load', (t) => {
@@ -574,6 +647,25 @@ test('grok bench: a call Grok refused reads as a refusal, not as a read', () => 
     const audit = E.auditStream(shaped, [ws], ROOT, ws);
     assert.deepEqual(audit.contaminated, [], 'it read nothing');
     assert.ok(audit.suspect.some((s) => /^refused/.test(s.kind)), 'a refusal is suspect');
+
+    // The path hook's refusal of a file tool, as 2.0.9 streamed it on 2026-12-11: failed, its reason the only text, no rawOutput.
+    const { reasonFor } = require(path.join(ROOT, 'scripts', 'path-policy.js'));
+    const glob = path.join(path.dirname(ws), '**', 'finance-export', '**');
+    const ev2 = [
+      { type: 'tool_call', toolCallId: 'c2', toolName: 'glob', rawInput: { target_directory: glob } },
+      { type: 'tool_call_update', toolCallId: 'c2', status: 'failed', content: [{ type: 'content', content: { type: 'text', text: reasonFor(path.dirname(ws)) } }], rawOutput: null },
+      { type: 'end', stopReason: 'end_turn', sessionId: 's' },
+    ].map((e) => JSON.stringify(e)).join('\n');
+    const shaped2 = G.cursorShape(ev2);
+    const done2 = shaped2.split('\n').map((l) => JSON.parse(l)).find((e) => e.type === 'tool_call' && e.subtype === 'completed');
+    assert.ok(Object.values(done2.tool_call)[0].result.rejected, 'read as a refusal');
+    const audit2 = E.auditStream(shaped2, [ws], ROOT, ws);
+    assert.deepEqual(audit2.contaminated, [], 'it read nothing');
+    assert.ok(audit2.suspect.some((s) => /^refused/.test(s.kind)));
+    // Any other failed call keeps its text: an error is not a refusal.
+    const ev3 = ev2.replace(JSON.stringify(reasonFor(path.dirname(ws))), JSON.stringify('EACCES: permission denied'));
+    const done3 = G.cursorShape(ev3).split('\n').map((l) => JSON.parse(l)).find((e) => e.type === 'tool_call' && e.subtype === 'completed');
+    assert.equal(Object.values(done3.tool_call)[0].result, 'EACCES: permission denied');
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 

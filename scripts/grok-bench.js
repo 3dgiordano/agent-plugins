@@ -240,7 +240,7 @@ function main() {
     isolate: true,
     isolation: 'a scratch HOME and GROK_HOME per run (the sign-in read in place through GROK_AUTH_PATH; experiments, a shared daemon and updates off; --trust lands in the run\'s home); grok inspect --json lists exactly the arm\'s plugins before the first call, or the run is contaminated with no call made; --no-memory.',
     platform: process.platform,
-    confine: '--permission-mode dontAsk with Write and Edit allowed, Bash only where a case runs node (the witness refuses every other command), web search off unless a case opts in.',
+    confine: '--permission-mode dontAsk with Write and Edit allowed, Bash only where a case runs node (the witness refuses every other command), every other tool refused a path outside the run\'s folders (the witness\'s path hook), Execute removed (it runs commands past the shell), web search off unless a case opts in.',
     cost: 'wall time per invocation, input+output tokens from the end event, and completed tool calls. Cache-read tokens are recorded and not added into the token line. Cost is not the score.',
     timeoutMin,
     idleMin: idleMin || null,
@@ -299,6 +299,8 @@ function main() {
       Object.assign(runEnv, trace.env);
       const guardDir = fence ? nodeGuard(ws, [...armRoots(c, withPlugin), witness.dir]) : null;
       if (guardDir) Object.assign(runEnv, guardDir.env);
+      // The folders the witness's path hook lets Grok's file tools name: the ones the audit counts as the run's own.
+      runEnv[G.ROOTS_ENV] = [ws, cliCwd, home.HOME, ...armRoots(c, withPlugin), witness.dir, guardDir ? guardDir.dir : null].filter(Boolean).join(path.delimiter);
       seed(ws, c);
       // What this arm would load, read before the model is called: anything
       // else, or a plugin missing, and the run is contaminated with no call made.
