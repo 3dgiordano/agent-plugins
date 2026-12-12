@@ -6,7 +6,7 @@
  * host starts its hooks: for one project on Claude Code, the `env` block of
  * the project's .claude/settings.json; anywhere, the environment the host is
  * started from. Unset, the plugin works as installed. Uninstalling is the
- * host's own command (README, "Turn a plugin off").
+ * host's own command (docs/INSTALL.md, "Turn a plugin off").
  *
  * Only the variable's name differs between plugins (a test keeps the rest of
  * the copies identical).

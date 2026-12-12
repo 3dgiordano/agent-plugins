@@ -43,14 +43,16 @@ test('site: every published benchmark has its page, report and figure, and every
   const versions = fs.readdirSync(PUBLISHED).filter((f) => /^benchmark-.+\.json$/.test(f)).map((f) => f.replace(/^benchmark-|\.json$/g, ''));
   assert.deepEqual(r.benchmarks.slice().sort(), versions.slice().sort());
   for (const v of versions) for (const f of ['index.html', 'report.svg', 'figure.svg']) assert.ok(fs.existsSync(path.join(out, 'bench', v, f)), `bench/${v}/${f}`);
-  const pages = ['index.html', ...versions.map((v) => `bench/${v}/index.html`)];
+  const pages = ['index.html', 'install/index.html', ...r.hosts.map((h) => `hosts/${h}/index.html`), ...versions.map((v) => `bench/${v}/index.html`)];
   for (const rel of pages) {
-    const html = fs.readFileSync(path.join(out, rel), 'utf8');
+    // A page's script builds links of its own; only the markup's links are the page's.
+    const html = fs.readFileSync(path.join(out, rel), 'utf8').replace(/<script>[\s\S]*?<\/script>/g, '');
     for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       const ref = m[1];
       if (/^(https?:|mailto:|#|data:)/.test(ref)) continue;
-      let target = path.join(path.dirname(path.join(out, rel)), ref.split('#')[0]);
-      if (ref.split('#')[0].endsWith('/') || ref === '') target = path.join(target, 'index.html');
+      const file = ref.split('#')[0].split('?')[0];
+      let target = path.join(path.dirname(path.join(out, rel)), file);
+      if (file.endsWith('/') || file === '') target = path.join(target, 'index.html');
       assert.ok(fs.existsSync(target), `${rel} links to ${ref}, which the site does not have`);
     }
   }

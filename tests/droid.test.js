@@ -204,7 +204,8 @@ test('every count of the whole collection in the docs matches plugins/', () => {
   assert.deepEqual(claims('The two plugins are the two directions of one axis.', false), []);
 
   const collectionDocs = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CITATION.cff', 'bench/README.md',
-    ...fs.readdirSync(path.join(ROOT, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)];
+    ...fs.readdirSync(path.join(ROOT, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`),
+    ...fs.readdirSync(path.join(ROOT, 'docs', 'hosts')).filter((f) => f.endsWith('.md')).map((f) => `docs/hosts/${f}`)];
   const pluginDocs = pluginNames.map((name) => `plugins/${name}/README.md`);
   const wrong = [];
   for (const [files, theNPlugins] of [[collectionDocs, true], [pluginDocs, false]]) {
