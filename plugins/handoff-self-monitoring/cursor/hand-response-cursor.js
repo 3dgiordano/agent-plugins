@@ -17,7 +17,7 @@ if (require('../lib/off.js').off()) { process.stdin.on('error', () => {}).resume
 const { logEvent, strict } = require('../lib/log.js');
 const state = require('../lib/state.js');
 const signals = require('../lib/signals.js');
-const { scan, stopOnNothing, checkLedger } = require('../lib/handoff.js');
+const { scan, stopHold, checkLedger } = require('../lib/handoff.js');
 const msg = require('../lib/messages.js');
 const { cwdOf } = require('../lib/host.js');
 
@@ -30,10 +30,12 @@ function main(raw) {
 
   const res = scan(data.text || '');
   const st = state.load(HOST, cid);
-  // A blocked close in a turn whose search found nothing (hooks/hand-stop.js).
-  const onNothing = stopOnNothing(res, data.text, st.turn && st.turn.fired);
-  if (onNothing) res.violations.push(onNothing === 'blocked' ? msg.blockedOnNothing() : msg.askedOnNothing());
-  st.pendingBlock = Boolean(onNothing); // blocks once in either mode (cursor/hand-stop-cursor.js)
+  // A blocked close in a turn whose search found nothing (hooks/hand-stop.js):
+  // a finding like the others. Cursor's stop fires only with a person there
+  // (its CLI fires none headless), so a close with options stands and nothing
+  // is held in the default mode (lib/attended.js).
+  const onClose = stopHold(res, data.text, st.turn && st.turn.fired, false);
+  if (onClose) res.violations.push(msg.blockedOnNothing());
   // Decisions returned to the reader in the project's ledger and no Your part (hooks/hand-stop.js).
   checkLedger(res, st, cwdOf(data));
   st.turns = (st.turns || 0) + 1;

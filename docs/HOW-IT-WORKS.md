@@ -131,6 +131,7 @@ The skill is the same everywhere; the *when* depends on the events a host expose
 | Coverage close scan (deferred work vs. `[COVERAGE CHECK]`) | ✓ + retrospective | **log only**: the agent is not told | **—** |
 | Handoff pre-close nudge (first green gate or commit) | ✓ | ✓ | ✓ |
 | Handoff close scan (decision named vs. `[HANDOFF]`) | ✓ + retrospective, strict gate | scan + strict gate (`followup_message`); **no retrospective** | **—** |
+| Handoff hold where nobody attends (a `needs-decision` close takes its Default; a `blocked` one after an empty search) | ✓ Claude Code (`claude -p`, a `/loop` turn), Codex (`codex exec`); Grok Build too (`grok -p`). Qwen Code and Copilot CLI give no signal: a close with options stands | **—**: its CLI fires no `stop` headless, so the close stands | **—** |
 | Handoff background run (a command started in the background still running at a close that does not say so) | ✓ Claude Code (`backgroundTaskId`, the notification, `TaskStop`, the transcript); Codex, Qwen and Copilot: no background shell recorded | **—**: no background shell | **—** |
 | Progress ledger status (open items at session start / after compaction) | ✓ (`SessionStart`, first prompt as fallback) | ✓ (`sessionStart`) | ✓ (`SessionStart`) |
 | Progress stale-ledger finding (edits, ledger untouched) | ✓ retrospective, once per ledger version | **log only**: the agent is not told | ✓ retrospective |

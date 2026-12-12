@@ -15,6 +15,8 @@ description: "Structured-handoff discipline for the final message of a turn. An 
 - A choice is written as a decision: the options, and a Default on its own
   line, even when a fact is still unknown - the default is what to do if it
   stays unknown. No "let me know", no "it depends" left for the reader.
+  The reader picks; take the Default only if they said so or no one
+  reads the close (a headless or scheduled run).
 - A fact you lack is not a block: it goes in as an assumption. `blocked` is
   a limit that stops the output itself - a refused write, no credential, a
   file the request names not there.
@@ -63,9 +65,7 @@ The `[HANDOFF]` block is that format for an agent's turn:
 ## Core Protocol
 
 1. **Status first.** `done`, `waiting`, `needs-decision` or `blocked` — one
-   of four.
-   I-PASS opens with a one-word severity for the same reason: the reader
-   triages on it before reading anything else. "Mostly done", "done except",
+   of four. "Mostly done", "done except",
    "basically works" are not statuses; they are `needs-decision` or
    `blocked` with the reason not yet written.
 

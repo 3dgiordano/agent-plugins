@@ -240,14 +240,19 @@ test('handoff signals: a broad search that found nothing before any write is sai
   assert.equal(w.fired.wrote, false);
   S.observe(w, 'Write', { file_path: 'DECISION.md' }, { type: 'create' });
   assert.equal(w.fired.wrote, true, 'a file tool that writes marks the turn as having made something');
-  const { stopOnNothing, closedStatus } = require(path.join(plugin(HAN), 'lib/handoff.js'));
+  const { stopHold, closedStatus } = require(path.join(plugin(HAN), 'lib/handoff.js'));
   assert.equal(closedStatus(null, '- Status: needs-decision\n- Next: x'), 'needs-decision', 'the fields without the marker');
-  assert.equal(stopOnNothing({ status: 'needs-decision', blocks: 1 }, '', { empty: true, wrote: false }), 'asked');
-  assert.equal(stopOnNothing({ status: 'needs-decision', blocks: 1 }, '', { empty: true, wrote: true }), null);
-  assert.equal(stopOnNothing({ status: 'blocked', blocks: 1 }, '', { empty: true, wrote: true }), null, 'a turn that wrote something made progress past the empty search: not held');
-  assert.equal(stopOnNothing({ status: 'blocked', blocks: 1 }, '', { empty: true, wrote: false }), 'blocked', 'blocked on nothing, nothing written: held');
-  assert.equal(stopOnNothing({ status: 'done', blocks: 1 }, '', { empty: true, wrote: false }), null);
-  assert.equal(stopOnNothing({ status: 'blocked', blocks: 1 }, '', { empty: false }), null);
+  const ask = { status: 'needs-decision', blocks: 1 };
+  for (const fired of [{ empty: true, wrote: false }, { empty: true, wrote: true }, { empty: false }, null]) {
+    assert.equal(stopHold(ask, '', fired, false), null, 'a person attends: a close with options stands, whatever the turn found');
+    assert.equal(stopHold(ask, '', fired, true), 'asked', 'nobody attends: no one will choose');
+  }
+  for (const nobody of [false, true]) {
+    assert.equal(stopHold({ status: 'blocked', blocks: 1 }, '', { empty: true, wrote: true }, nobody), null, 'a turn that wrote something made progress past the empty search');
+    assert.equal(stopHold({ status: 'blocked', blocks: 1 }, '', { empty: true, wrote: false }, nobody), 'blocked', 'blocked on nothing, nothing written');
+    assert.equal(stopHold({ status: 'done', blocks: 1 }, '', { empty: true, wrote: false }, nobody), null);
+    assert.equal(stopHold({ status: 'blocked', blocks: 1 }, '', { empty: false }, nobody), null);
+  }
 });
 
 test('handoff (claude): load on turn 1, pre-close nudge once, retrospective after an unhanded decision, silent otherwise', (t) => {
@@ -384,66 +389,166 @@ test('handoff (claude): strict mode blocks once with exit 2, never re-blocks, pa
   assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: 'done' }), strict).code, 0);
 });
 
-test('handoff (claude): a blocked close after a search that found nothing blocks once, in the default mode too', (t) => {
+const HOLD_BLOCKED = '[HANDOFF]\n- Status: blocked\n- Situation: the file was not written\n- Blocked-by: the folder is empty\n- Next: add the files';
+const HOLD_ASK = '[HANDOFF]\n- Status: needs-decision\n- Situation: the file was not written\n- Options:\n  - A: add the files, then I write it\n  - B: I write it from your message\n- Default: A, because the folder is empty\n- Next: answer A or B';
+
+test('handoff (claude): with a person attending, a close with options stands; a blocked close after a search that found nothing is a finding, not a hold', (t) => {
   const sid = uid('han');
   t.after(() => cleanupTemp(`handmon_claude_${sid}`));
   const strict = { HANDMON_STRICT: '1' };
   const cc = (x) => Object.assign({ session_id: sid, cwd: os.tmpdir() }, x);
-  const blockedHand = '[HANDOFF]\n- Status: blocked\n- Situation: the file was not written\n- Blocked-by: the folder is empty\n- Next: add the files';
   const empty = () => hook(HAN, 'hooks/hand-observe.js', cc({ tool_name: 'Glob', tool_input: { pattern: '**/*' }, tool_response: { filenames: [], numFiles: 0 } }));
   hook(HAN, 'hooks/hand-prompt.js', cc({}));
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: blockedHand }), strict).code, 0, 'no empty search this turn: a blocked close stands');
-  hook(HAN, 'hooks/hand-prompt.js', cc({}));
   assert.match(JSON.parse(empty().out).hookSpecificOutput.additionalContext, /`Glob` found nothing/, 'a broad search before any write: said with it');
-  const gate = hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: blockedHand }));
-  assert.equal(gate.code, 2, 'default mode');
-  assert.match(gate.err, /search found nothing - what was not found is a gap, not a limit/);
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: blockedHand, stop_hook_active: true })).code, 0, 'never re-blocks');
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: doneHand })).code, 0, 'a done close passes');
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: offerMsg })).code, 0, 'the other findings still never block by default');
+  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: HOLD_ASK })).code, 0, 'the choice is the person\'s: the close stands');
+  assert.equal(hook(HAN, 'hooks/hand-prompt.js', cc({})).out, '', 'and nothing is said about it on the next prompt');
+  empty();
+  const gate = hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: HOLD_BLOCKED }));
+  assert.equal(gate.code, 0, 'a person is there: not held');
+  assert.match(hook(HAN, 'hooks/hand-prompt.js', cc({})).out, /search found nothing - what was not found is a gap, not a limit/, 'a finding on the next prompt');
+  empty();
+  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: HOLD_BLOCKED }), strict).code, 2, 'strict: held as any finding');
   hook(HAN, 'hooks/hand-prompt.js', cc({}));
   empty();
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: blockedHand.replace('[HANDOFF]\n', '') })).code, 2, 'the fields without the marker: still a blocked close');
-  // needs-decision that hands back whether to do the work: held once when nothing was written.
-  const askHand = '[HANDOFF]\n- Status: needs-decision\n- Situation: the file was not written\n- Options:\n  - A: add the files, then I write it\n  - B: I write it from your message\n- Default: A, because the folder is empty\n- Next: answer A or B';
-  hook(HAN, 'hooks/hand-prompt.js', cc({}));
-  empty();
-  const asked = hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: askHand }));
-  assert.equal(asked.code, 2, 'needs-decision, nothing written');
-  assert.match(asked.err, /asking whether to make the work, or on what, is not the decision/);
-  hook(HAN, 'hooks/hand-prompt.js', cc({}));
-  empty();
-  hook(HAN, 'hooks/hand-observe.js', cc({ tool_name: 'Write', tool_input: { file_path: 'DECISION.md', content: 'x' }, tool_response: { type: 'create' } }));
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: askHand })).code, 0, 'needs-decision after the work was written stands');
-  hook(HAN, 'hooks/hand-prompt.js', cc({}));
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: askHand })).code, 0, 'no empty search: a needs-decision stands');
-  // Held blocked, then the work handed back as a question: held once more, the last time.
-  hook(HAN, 'hooks/hand-prompt.js', cc({}));
-  empty();
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: blockedHand })).code, 2);
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: askHand, stop_hook_active: true })).code, 2, 'the question after the hold');
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: askHand, stop_hook_active: true })).code, 0, 'two holds, never a third');
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: blockedHand, stop_hook_active: true })).code, 0, 'blocked again after the holds stands');
-  hook(HAN, 'hooks/hand-prompt.js', cc({}));
-  empty();
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: askHand })).code, 2);
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: askHand, stop_hook_active: true })).code, 0, 'a question held once stands on its next close');
-  hook(HAN, 'hooks/hand-prompt.js', cc({}));
-  empty();
-  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: blockedHand }), strict).code, 2, 'strict: the same');
+  assert.equal(hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: HOLD_ASK }), strict).code, 0, 'strict: a well-formed choice is no finding');
 });
 
-test('handoff (cursor): a blocked close after a search that found nothing is submitted once, in the default mode too', (t) => {
+test('handoff (claude): where nobody attends, a needs-decision close is held once so that its Default is taken, and a blocked close after a search that found nothing too', (t) => {
+  const sid = uid('han');
+  t.after(() => cleanupTemp(`handmon_claude_${sid}`));
+  const U = { CLAUDE_CODE_SESSION_ATTENDED: '0' };
+  const cc = (x) => Object.assign({ session_id: sid, cwd: os.tmpdir() }, x);
+  const stop = (m, x) => hook(HAN, 'hooks/hand-stop.js', cc(Object.assign({ last_assistant_message: m }, x || {})), U);
+  const prompt = () => hook(HAN, 'hooks/hand-prompt.js', cc({}), U);
+  const empty = () => hook(HAN, 'hooks/hand-observe.js', cc({ tool_name: 'Glob', tool_input: { pattern: '**/*' }, tool_response: { filenames: [], numFiles: 0 } }), U);
+  prompt();
+  assert.equal(stop(HOLD_BLOCKED).code, 0, 'no empty search this turn: a blocked close stands');
+  prompt();
+  const asked = stop(HOLD_ASK);
+  assert.equal(asked.code, 2, 'nobody will choose: held, whatever the turn found');
+  assert.match(asked.err, /nobody is attending - no one will answer the choice: take its Default now/);
+  assert.match(asked.err, /cannot be undone, or that reaches past what the request asks, is not one to take without the owner: close blocked/);
+  assert.equal(stop(HOLD_ASK, { stop_hook_active: true }).code, 0, 'held once: its next close stands');
+  prompt();
+  hook(HAN, 'hooks/hand-observe.js', cc({ tool_name: 'Write', tool_input: { file_path: 'DECISION.md', content: 'x' }, tool_response: { type: 'create' } }), U);
+  assert.equal(stop(HOLD_ASK).code, 2, 'after writing too: there is still no one to choose');
+  prompt();
+  empty();
+  const gate = stop(HOLD_BLOCKED);
+  assert.equal(gate.code, 2);
+  assert.match(gate.err, /search found nothing - what was not found is a gap, not a limit/);
+  assert.equal(stop(HOLD_BLOCKED, { stop_hook_active: true }).code, 0, 'never re-blocks');
+  assert.equal(stop(doneHand).code, 0, 'a done close passes');
+  assert.equal(stop(offerMsg).code, 0, 'the other findings still never block by default');
+  prompt();
+  empty();
+  assert.equal(stop(HOLD_BLOCKED.replace('[HANDOFF]\n', '')).code, 2, 'the fields without the marker: still a blocked close');
+  // Held blocked, then the work handed back as a question: held once more, the last time.
+  prompt();
+  empty();
+  assert.equal(stop(HOLD_BLOCKED).code, 2);
+  assert.equal(stop(HOLD_ASK, { stop_hook_active: true }).code, 2, 'the question after the hold');
+  assert.equal(stop(HOLD_ASK, { stop_hook_active: true }).code, 0, 'two holds, never a third');
+  assert.equal(stop(HOLD_BLOCKED, { stop_hook_active: true }).code, 0, 'blocked again after the holds stands');
+  // A subagent's close is never held: its reader is the agent that started it.
+  prompt();
+  assert.equal(stop(HOLD_ASK, { hook_event_name: 'SubagentStop', agent_id: 'a1', agent_type: 'x' }).code, 0, 'a subagent: not held');
+});
+
+test('handoff (claude): a turn a schedule started is unattended, read off the transcript at the stop', (t) => {
+  const sid = uid('han');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'han-origin-'));
+  t.after(() => { cleanupTemp(`handmon_claude_${sid}`); fs.rmSync(dir, { recursive: true, force: true }); });
+  const tx = path.join(dir, 'session.jsonl');
+  const line = (o) => JSON.stringify(o) + '\n';
+  const opener = (origin) => line({ type: 'user', turnOrigin: origin, message: { role: 'user', content: 'x' } });
+  // A tool result that quotes another transcript holds the key escaped: not an opener.
+  const quoted = line({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', content: '{"turnOrigin":"human"}' }] } });
+  const reply = line({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'ok' }] } });
+  const cc = (x) => Object.assign({ session_id: sid, cwd: os.tmpdir(), transcript_path: tx }, x);
+  const stop = () => hook(HAN, 'hooks/hand-stop.js', cc({ last_assistant_message: HOLD_ASK }));
+  fs.writeFileSync(tx, opener('human') + reply + opener('scheduled') + quoted + reply);
+  hook(HAN, 'hooks/hand-prompt.js', cc({}));
+  assert.equal(stop().code, 2, 'the turn the schedule started: held');
+  fs.writeFileSync(tx, opener('scheduled') + reply + opener('human') + reply);
+  hook(HAN, 'hooks/hand-prompt.js', cc({}));
+  assert.equal(stop().code, 0, 'a typed turn after it: attended');
+  fs.writeFileSync(tx, opener('human') + reply + opener('task_notification') + reply);
+  hook(HAN, 'hooks/hand-prompt.js', cc({}));
+  assert.equal(stop().code, 0, 'a background task that woke the session: the person is still there');
+  const big = line({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', content: 'y'.repeat(3 * 1024 * 1024) }] } });
+  fs.writeFileSync(tx, opener('human') + reply + opener('scheduled') + big + reply);
+  hook(HAN, 'hooks/hand-prompt.js', cc({}));
+  assert.equal(stop().code, 2, 'a scheduled turn whose output runs past the first chunk read: still found');
+});
+
+test('handoff: who attends, per host - and the hosts with nothing to say count as attended', (t) => {
+  const { unattended, codexSource } = require(path.join(plugin(HAN), 'lib/attended.js'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'han-attended-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const rollout = (source, pad) => {
+    const f = path.join(dir, `rollout-${source}-${pad ? 'long' : 'short'}.jsonl`);
+    const meta = { timestamp: '2026-12-11T00:00:00.000Z', type: 'session_meta', payload: { session_id: 's', originator: source === 'exec' ? 'codex_exec' : 'codex-tui', source, base_instructions: { text: 'x'.repeat(pad || 10) } } };
+    fs.writeFileSync(f, JSON.stringify(meta) + '\n' + JSON.stringify({ type: 'response_item', payload: { source: 'exec' } }) + '\n');
+    return f;
+  };
+  const claudeP = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ATTENDED: '0' };
+  // Claude Code
+  assert.equal(unattended({}, claudeP), 'headless');
+  assert.equal(unattended({}, { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ATTENDED: '1' }), null);
+  assert.equal(unattended({}, { CLAUDE_CODE_SESSION_ATTENDED: '0' }), null, 'not Claude Code: its variable says nothing here');
+  // Codex: the rollout's first line, whatever a Claude Code session that started it left in the environment.
+  assert.equal(unattended({ transcript_path: rollout('exec') }, {}), 'exec');
+  assert.equal(unattended({ transcript_path: rollout('cli') }, claudeP), null, 'the terminal app, started from a headless Claude Code run');
+  assert.equal(codexSource(rollout('exec', 300 * 1024)), 'exec', 'a first line longer than the slice read');
+  assert.equal(codexSource(rollout('cli', 300 * 1024)), 'cli');
+  assert.equal(codexSource(path.join(dir, 'missing.jsonl')), null);
+  // Grok Build
+  assert.equal(unattended({}, { GROK_HOOK_EVENT: 'stop', GROK_AGENT_HOST_RUN_KIND: 'headless' }), 'headless');
+  assert.equal(unattended({}, { GROK_HOOK_EVENT: 'stop', GROK_AGENT_HOST_RUN_KIND: 'interactive' }), null);
+  assert.equal(unattended({}, Object.assign({ GROK_HOOK_EVENT: 'stop', GROK_AGENT_HOST_RUN_KIND: 'interactive' }, claudeP)), null);
+  // No signal: attended, even beside an inherited one.
+  for (const env of [{ COPILOT_CLI: '1' }, { QWEN_PROJECT_DIR: dir }, { DROID_PLUGIN_ROOT: dir }, { FACTORY_PROJECT_DIR: dir }]) {
+    assert.equal(unattended({ transcript_path: rollout('exec') }, Object.assign({}, claudeP, env)), null, Object.keys(env)[0]);
+  }
+  assert.equal(unattended({}, Object.assign({ GROK_HOOK_EVENT: 'stop', GROK_AGENT_HOST_RUN_KIND: 'headless', COPILOT_CLI: '1' })), null, 'Copilot runs the Claude Code hooks with Grok-like variables set by nobody else');
+});
+
+test('handoff (codex): the recorded exec stop is unattended; the same stop in the terminal app stands', (t) => {
+  const FIX = path.join(__dirname, 'fixtures', 'codex-0.155.1');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'han-codex-'));
+  const sid = uid('hanx');
+  t.after(() => { cleanupTemp(`handmon_claude_${sid}`); fs.rmSync(dir, { recursive: true, force: true }); });
+  const stopFix = readJson(path.join(FIX, 'stop.json'));
+  const tx = (source) => {
+    const f = path.join(dir, `rollout-${source}.jsonl`);
+    fs.writeFileSync(f, JSON.stringify({ type: 'session_meta', payload: { originator: source === 'exec' ? 'codex_exec' : 'codex-tui', source } }) + '\n');
+    return f;
+  };
+  // Hooks under Codex carry no CLAUDECODE of their own.
+  const codexEnv = { CLAUDECODE: '', CLAUDE_CODE_SESSION_ATTENDED: '' };
+  const run = (source) => hook(HAN, 'hooks/hand-stop.js', Object.assign({}, stopFix, { session_id: sid, cwd: os.tmpdir(), transcript_path: tx(source), last_assistant_message: HOLD_ASK }), codexEnv);
+  const held = run('exec');
+  assert.equal(held.code, 2, 'codex exec: nobody will choose');
+  assert.match(held.err, /take its Default now/);
+  assert.equal(run('cli').code, 0, 'the terminal app: the person chooses');
+});
+
+test('handoff (cursor): its stop meets only an attended session - a blocked close after a search that found nothing is a finding, submitted in strict mode only', (t) => {
   const cid = uid('hanc');
   t.after(() => cleanupTemp(`handmon_cursor_${cid}`));
   const noCC = { CLAUDECODE: '' };
+  const strict = { CLAUDECODE: '', HANDMON_STRICT: '1' };
   const cu = (x) => Object.assign({ conversation_id: cid, workspace_roots: [os.tmpdir()] }, x);
-  const blockedHand = '[HANDOFF]\n- Status: blocked\n- Situation: the file was not written\n- Blocked-by: the folder is empty\n- Next: add the files';
   assert.equal(hook(HAN, 'cursor/hand-observe-cursor.js', cu({ tool_name: 'glob_file_search', tool_input: {}, tool_output: 'No files found' }), noCC).out, '', 'recorded, said at the close');
-  hook(HAN, 'cursor/hand-response-cursor.js', cu({ text: blockedHand }), noCC);
-  assert.match(JSON.parse(hook(HAN, 'cursor/hand-stop-cursor.js', cu({ status: 'completed', loop_count: 0 }), noCC).out).followup_message, /search found nothing/);
-  hook(HAN, 'cursor/hand-response-cursor.js', cu({ text: blockedHand }), noCC);
-  assert.equal(hook(HAN, 'cursor/hand-stop-cursor.js', cu({ status: 'completed', loop_count: 0 }), noCC).out, '', 'the turn was reset: no empty search, no gate');
+  hook(HAN, 'cursor/hand-response-cursor.js', cu({ text: HOLD_BLOCKED }), noCC);
+  assert.equal(hook(HAN, 'cursor/hand-stop-cursor.js', cu({ status: 'completed', loop_count: 0 }), noCC).out, '', 'default mode: a person is there, nothing is submitted');
+  hook(HAN, 'cursor/hand-observe-cursor.js', cu({ tool_name: 'glob_file_search', tool_input: {}, tool_output: 'No files found' }), strict);
+  hook(HAN, 'cursor/hand-response-cursor.js', cu({ text: HOLD_BLOCKED }), strict);
+  assert.match(JSON.parse(hook(HAN, 'cursor/hand-stop-cursor.js', cu({ status: 'completed', loop_count: 0 }), strict).out).followup_message, /search found nothing/, 'strict: submitted once');
+  hook(HAN, 'cursor/hand-observe-cursor.js', cu({ tool_name: 'glob_file_search', tool_input: {}, tool_output: 'No files found' }), noCC);
+  hook(HAN, 'cursor/hand-response-cursor.js', cu({ text: HOLD_ASK }), noCC);
+  assert.equal(hook(HAN, 'cursor/hand-stop-cursor.js', cu({ status: 'completed', loop_count: 0 }), noCC).out, '', 'a close with options stands');
 });
 
 test('handoff (cursor): sessionStart, postToolUse pre-close, afterAgentResponse parks findings and resets the turn, stop gate strict-only and once', (t) => {

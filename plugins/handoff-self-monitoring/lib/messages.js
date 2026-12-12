@@ -104,10 +104,12 @@ function blockedOnNothing() {
     'to hand back';
 }
 
-function askedOnNothing() {
-  return 'Status is needs-decision in a turn whose search found nothing and that wrote nothing - asking whether to ' +
-    'make the work, or on what, is not the decision: make what the request asks now, from what it gives, with the ' +
-    'gap named in it and the open choice decided by its Default';
+// needs-decision where nobody will answer it (lib/attended.js): the Default is what happens.
+function askedUnattended() {
+  return 'Status is needs-decision in a session nobody is attending - no one will answer the choice: take its ' +
+    'Default now and make it, then close on what it made, with the options not taken named. A Default that cannot ' +
+    'be undone, or that reaches past what the request asks, is not one to take without the owner: close blocked ' +
+    'on it instead, the choice named as theirs';
 }
 
 function retrospective(violations) {
@@ -138,4 +140,4 @@ function stillRunning(n) {
   return `${one ? 'a command' : n + ' commands'} you started in the background ${one ? 'is' : 'are'} still running and the close does not say so - name ${one ? 'it' : 'each'} and what happens when ${one ? 'it ends' : 'they end'} (Status waiting, Waiting-on), or stop what is no longer needed; one left up for the reader on purpose, a server, says that it stays up and how to stop it`;
 }
 
-module.exports = { stillRunning, LOAD, preclose, nothingFound, blockedOnNothing, askedOnNothing, retrospective, blockReason, notice };
+module.exports = { stillRunning, LOAD, preclose, nothingFound, blockedOnNothing, askedUnattended, retrospective, blockReason, notice };

@@ -417,18 +417,23 @@ function closedStatus(res, text) {
 }
 
 /*
- * The one close the Stop holds once in either mode, read off the turn's own
- * signals: a search found nothing, and the close stops on it - `blocked`, or
- * `needs-decision` in a turn that wrote nothing, which hands back whether to
- * do the work instead of doing it. Returns 'blocked', 'asked' or null.
+ * The close that does not stand as it is, read off the close and the turn's
+ * own signals. Returns 'asked', 'blocked' or null.
+ *
+ * 'asked': `needs-decision` in a session nobody attends (lib/attended.js).
+ * The options are for a person to choose, and there is none: the Default is
+ * what happens. With a person there the choice is theirs, and the close
+ * stands, whatever the turn found.
+ *
+ * 'blocked': `blocked` in a turn whose search found nothing and that wrote
+ * nothing - what was not found is a gap to name, not a limit. A turn that
+ * wrote something made progress past the empty search: its blocked close is
+ * the agent's account of what is left.
  */
-function stopOnNothing(res, text, fired) {
-  if (!fired || !fired.empty) return null;
+function stopHold(res, text, fired, unattended) {
   const status = closedStatus(res, text);
-  // A turn that wrote something made progress past the empty search: its
-  // blocked close is the agent's account of what is left, not a stop on the gap.
-  if (status === 'blocked' && !fired.wrote) return 'blocked';
-  if (status === 'needs-decision' && !fired.wrote) return 'asked';
+  if (status === 'needs-decision') return unattended ? 'asked' : null;
+  if (status === 'blocked' && fired && fired.empty && !fired.wrote) return 'blocked';
   return null;
 }
 
@@ -492,4 +497,4 @@ function saysOut(res, text) {
   return /^\s*[-*]?\s*Waiting-on\s*:/im.test(t) || Boolean(inFlight(t)) || OUT_TOO.some((re) => re.test(t.replace(/`[^`\n]*`/g, ' ')));
 }
 
-module.exports = { saysOut, scan, closedStatus, stopOnNothing, ledgerGap, checkLedger, YOUR_PART_FIELD, STATUSES, CLOSING_LINES };
+module.exports = { saysOut, scan, closedStatus, stopHold, ledgerGap, checkLedger, YOUR_PART_FIELD, STATUSES, CLOSING_LINES };

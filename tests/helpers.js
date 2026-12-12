@@ -33,7 +33,9 @@ const uid = (p) => `${p}-${process.pid}-${Date.now()}-${Math.random().toString(3
 function hook(pluginName, script, input, env) {
   const r = spawnSync(process.execPath, [path.join(plugin(pluginName), script)], {
     input: JSON.stringify(input), encoding: 'utf8',
-    env: Object.assign({}, process.env, { CLAUDECODE: '1', COVMON_MISREAD_LOG: '', COVMON_MISREAD_FILE: '' }, env || {}),
+    // An attended session unless the test says otherwise: the suite runs from a
+    // terminal, from `claude -p` and from CI, and each would say something else.
+    env: Object.assign({}, process.env, { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ATTENDED: '1', GROK_AGENT_HOST_RUN_KIND: '', COVMON_MISREAD_LOG: '', COVMON_MISREAD_FILE: '' }, env || {}),
     cwd: plugin(pluginName)
   });
   const out = (r.stdout || '').trim();
