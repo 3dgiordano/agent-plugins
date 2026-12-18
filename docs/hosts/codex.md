@@ -16,6 +16,16 @@ The skill loads on install; the hooks run after `/hooks`. For scripted runs
 (`codex exec`) that already vet their hook sources, `--dangerously-bypass-hook-trust`
 runs them without the review. Verified on codex-cli 0.155.1 on Windows.
 
+**Any Codex version.** Codex loads each plugin from its own manifest,
+`.codex-plugin/plugin.json`, hooks included. The portable manifest sits in
+`.plugin/plugin.json`, a path Codex does not read. Do not add a `plugin.json`
+at a plugin's root: Codex then reads the plugin from that file and drops the
+hooks in `.codex-plugin/`. Before 0.175 that switches every hook off, with
+no warning; from 0.175 only hooks declared in that file's
+`extensions["com.openai"]` run
+([openai/codex#39895](https://github.com/openai/codex/issues/39895),
+[openai/codex#65316](https://github.com/openai/codex/pull/65316)).
+
 ## Update, pin or roll back
 
 The ref goes after `@` (or in `--ref`).
