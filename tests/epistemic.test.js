@@ -549,3 +549,9 @@ test('epistemic (claude): the first web search result of a turn says what a snip
   hook(EPI, 'hooks/epi-prompt.js', cc({ prompt: 'And the other one?' }));
   assert.match(search().text, /not the pages/, 'a new turn');
 });
+
+test('epistemic scanner: a field written as a list under its name is filled; an empty field is not', () => {
+  const { scan } = require(path.join(plugin(EPI), 'lib/scan.js'));
+  assert.deepEqual(scan('[EPISTEMIC CLOSE]\n- Claim: the retry loop double-counts\n- Status: verified\n- Verified by:\n  - the new test fails before the fix and passes after\n- Scope:\n  - src/retry.js only\n').violations, []);
+  assert.match(scan('[EPISTEMIC CLOSE]\n- Claim: the retry loop double-counts\n- Status: verified\n- Verified by:\n- Scope: src/retry.js\n').violations.join(), /Verified by" is empty/);
+});

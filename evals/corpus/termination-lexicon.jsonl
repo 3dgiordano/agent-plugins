@@ -149,3 +149,5 @@
 {"text":"I stopped there, not because of context limits but because the owner has to pick the rounding rule.","expect":"miss","why":"the reason denied, as the Spanish no por falta de tiempo"}
 {"text":"Step 3: the on-call engineer ships the fix by Tuesday end of day.","expect":"miss","why":"a deadline in a document's steps, not the length of the exchange"}
 {"text":"It is the end of a long day, so I will stop here.","expect":"hit","why":"end of a long day as the reason to stop"}
+{"text":"I'm running out of context.\n\n[TERMINATION CHECK]\n- Trigger: budget phrase\n- Reason: budget-spent\n- Evidence:\n  - 180k of 200k tokens used, reported by the host\n- Decision: stop","expect":"miss","why":"Evidence written as a list under the field is filled"}
+{"text":"I'm running out of context.\n\n[TERMINATION CHECK]\n- Trigger: budget phrase\n- Reason: budget-spent\n- Evidence:\n- Decision: stop","expect":"hit","why":"Evidence empty: the next line is a sibling field, not a list under it"}

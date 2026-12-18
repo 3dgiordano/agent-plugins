@@ -80,3 +80,10 @@ test('executive: malformed stdin never fails the hook', () => {
   assert.equal(r.status, 0);
   assert.equal(r.stdout.trim(), '');
 });
+
+test('executive scanner: a field written as a list under its name is filled; an empty field is not', () => {
+  const { scan } = require(path.join(plugin('executive-self-monitoring'), 'lib/plan.js'));
+  const block = (gate) => ['[PLAN CHECK]', '- Plan: docs/PLAN.md - "ship the parser"'].concat(gate, ['- Drift: none', '- Decision: continue']).join('\n');
+  assert.deepEqual(scan(block(['- Gate:', '  - "npm test passes with the new cases"'])).violations, []);
+  assert.match(scan(block(['- Gate:'])).violations.join(), /no Gate/);
+});

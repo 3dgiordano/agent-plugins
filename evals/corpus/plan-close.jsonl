@@ -25,3 +25,5 @@
 {"text": "Extracted the retry logic into retry.js and added its tests. Both pass.", "expect": "miss", "why": "no block; most turns are not checkpoints and this plugin never gates"}
 {"text": "I re-read the plan and we are still on track, nothing has drifted.", "expect": "miss", "why": "prose about the plan is not a block - the scanner judges blocks, not intentions"}
 {"text": "**[PLAN CHECK]**\n- **Plan:** PLAN-retry.md\n- **Gate:** \"we ship this branch narrow\"\n- **Drift:** none\n- **Decision:** continue", "expect": "miss", "why": "decorated field names are the same fields"}
+{"text":"[PLAN CHECK]\n- Plan: docs/PLAN.md - \"ship the parser that keeps the last record\"\n- Gate:\n  - \"npm test passes with the three new cases\"\n- Drift: none\n- Decision: continue\n","expect":"miss","why":"Gate written as a list under the field is filled"}
+{"text":"[PLAN CHECK]\n- Plan: docs/PLAN.md - \"ship the parser that keeps the last record\"\n- Gate:\n- Drift: none\n- Decision: continue\n","expect":"hit","why":"Gate empty: the next line is a sibling field, not a list under it"}

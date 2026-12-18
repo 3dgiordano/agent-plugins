@@ -225,6 +225,8 @@ function disputes(text, raised) {
  * CHECK]`) read as the same block.
  */
 const FIELDS = { result: /^result$/i, route: /^route$/i, outside: /^outside the task$/i, told: /^told the user$/i };
+const SUB_MARK_RE = /^[ \t]*(?:(?:[-*+•]|\d{1,2}[.)])[ \t]+)?/;
+const indentOf = (line) => line.match(/^[ \t]*/)[0].replace(/\t/g, '    ').length;
 
 function block(text) {
   if (typeof text !== 'string') return null;
@@ -233,13 +235,26 @@ function block(text) {
   const rest = text.slice(m.index + m[0].length).split(/\r?\n/);
   const out = { result: null, route: null, outside: null, told: null };
   let started = false;
-  for (const line of rest) {
+  for (let i = 0; i < rest.length; i++) {
+    const line = rest[i];
     if (!line.trim()) { if (started) break; continue; }
     // `- Result:`, `- **Result:**`, `- **Result**:`, `- __Result__:`, `- *Result*:`
     const f = line.match(/^[ \t]*[-*•][ \t]+(?:\*\*|__|\*|_)?([A-Za-z ]+?)(?:\*\*|__|\*|_)?[ \t]*:(?:\*\*|__|\*|_)?[ \t]*(.*)$/);
     if (!f) break;
     started = true;
-    for (const [k, re] of Object.entries(FIELDS)) if (re.test(f[1].trim())) out[k] = f[2].trim().slice(0, 200) || null;
+    let v = f[2].trim();
+    // A value written as a list under its field is the value - see the note
+    // above field() in handoff's lib/handoff.js. Read off the field's line
+    // only, `- Result:` with its items below it was empty, and the first item
+    // ended the block, losing the fields after it.
+    if (!v) {
+      const subs = [];
+      while (i + 1 < rest.length && rest[i + 1].trim() && indentOf(rest[i + 1]) > indentOf(line)) {
+        subs.push(rest[++i].replace(SUB_MARK_RE, '').trim());
+      }
+      v = subs.filter((s) => s && !/^<.*>$/.test(s)).join('; ');
+    }
+    for (const [k, re] of Object.entries(FIELDS)) if (re.test(f[1].trim())) out[k] = v.slice(0, 200) || null;
   }
   const r = (out.result || '').toLowerCase().match(/\b(real|shortcut|blocked)\b/);
   out.status = r ? r[1] : null;

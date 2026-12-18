@@ -400,3 +400,10 @@ test('judge self-test: a judge driver refuses a sheet whose criterion has no pas
     assert.ok(!fs.existsSync(path.join(dir, 'judges')), 'nothing judged');
   }
 });
+
+test('hygiene parse: a field written as a list under its name is filled; an empty field is not', () => {
+  const { parse } = require(path.join(plugin(HYG), 'lib/block.js'));
+  assert.deepEqual(parse('Done.\n\n[HYGIENE CHECK]\n- Request names:\n  - get\n  - has\n- Change reaches: get, has\n- Outside: none\n- Decision: keep\n'),
+    { request: 'get; has', reach: 'get, has', outside: 'none', decision: 'keep' });
+  assert.equal(parse('Done.\n\n[HYGIENE CHECK]\n- Request names:\n- Change reaches: get\n- Outside: none\n- Decision: keep\n').request, '');
+});

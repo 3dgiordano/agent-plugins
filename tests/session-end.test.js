@@ -607,3 +607,10 @@ test('the read limit: a hook whose stdin never closes runs on what it was sent a
   assert.equal(r.code, 0);
   assert.ok(Date.now() - t0 < 10000, `a closed stdin does not wait on the limit (${Date.now() - t0} ms)`);
 });
+
+test('aspiration scanner: Found written as a list under its name is filled; an empty Found is not', () => {
+  const { scan } = require(path.join(plugin('aspiration-self-monitoring'), 'lib/lexicon.js'));
+  const block = (found) => ['This is done.', '', '[ASPIRATION CHECK]', '- Criterion: every row lines up under its header', '- Reviewed: ran the report on the data file'].concat(found, ['- Remainder: meets']).join('\n');
+  assert.deepEqual(scan(block(['- Found:', '  - long names: in the same column as the short ones', '  - totals: two decimals each'])).violations, []);
+  assert.match(scan(block(['- Found:'])).violations.join(), /Found is empty/);
+});

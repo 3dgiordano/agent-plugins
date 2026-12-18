@@ -194,11 +194,40 @@ function placeholder(v) {
 const EM = '(?:\\*\\*|__|\\*|_)?';
 const unemphasise = (s) => s.replace(/^(\*\*|__|\*|_)([\s\S]*)\1$/, '$2').trim();
 
+/*
+ * A value written as a list under its field is the value:
+ *
+ *   - Waiting-on:
+ *     - the review: its findings go to the author;
+ *     - the build: its log is read.
+ *
+ * Read off the field's own line only, that is an empty field, and a close that
+ * named everything still out was told it named nothing. The value is every
+ * line below the field indented deeper than the field's own line, up to the
+ * first that is not, list markers dropped, joined with "; ".
+ */
+const SUB_MARK_RE = /^[ \t]*(?:(?:[-*+•]|\d{1,2}[.)])[ \t]+)?/;
+const indentOf = (line) => line.match(/^[ \t]*/)[0].replace(/\t/g, '    ').length;
+// The index of the first line after lines[i] that is not indented under it.
+function subEnd(lines, i) {
+  const base = indentOf(lines[i]);
+  let j = i + 1;
+  while (j < lines.length && lines[j].trim() && indentOf(lines[j]) > base) j++;
+  return j;
+}
+
 function field(block, name) {
   const re = new RegExp('^[ \t]*[-*]?[ \t]*' + EM + escapeRe(name) + EM + '[ \t]*:' + EM + '[ \t]*(.*)$', 'im');
   const m = block.match(re);
   if (!m) return null;
-  const v = unemphasise(m[1].trim());
+  let v = unemphasise(m[1].trim());
+  if (!v) {
+    const lines = block.slice(m.index).split(/\r?\n/);
+    v = lines.slice(1, subEnd(lines, 0))
+      .map((l) => unemphasise(l.replace(SUB_MARK_RE, '').trim()))
+      .filter((s) => !placeholder(s))
+      .join('; ');
+  }
   return placeholder(v) ? '' : v;
 }
 
@@ -214,10 +243,18 @@ const YOUR_PART_FIELD = 'Your part';
 // "nothing", "nothing for this request", "nada de este pedido", "nada por ahora".
 const SCOPED_NOTHING_RE = /^(?:nothing|nada)(?:[ \t]+[\p{L}'’-]+){0,4}[ \t]*[.!]?$/iu;
 
-// The block without one field's line, for a check that must not read it.
+// The block without one field's line, and the list under it, for a check that
+// must not read them.
 function withoutField(block, name) {
-  const re = new RegExp('^[ \t]*[-*]?[ \t]*' + EM + escapeRe(name) + EM + '[ \t]*:.*$', 'gim');
-  return block.replace(re, '');
+  const re = new RegExp('^[ \t]*[-*]?[ \t]*' + EM + escapeRe(name) + EM + '[ \t]*:', 'i');
+  const lines = block.split(/\r?\n/);
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!re.test(lines[i])) { out.push(lines[i]); continue; }
+    out.push('');
+    i = subEnd(lines, i) - 1;
+  }
+  return out.join('\n');
 }
 
 /*

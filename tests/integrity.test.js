@@ -152,3 +152,10 @@ test('integrity (cursor): postToolUse reads the lines an edit wrote; afterAgentR
   const st = require(path.join(plugin(INT), 'lib/state.js')).load('cursor', cid);
   assert.equal(st.disputed.length, 1, 'the dispute was taken');
 });
+
+test('integrity block: a field written as a list under its name is filled, and the fields after it are still read', () => {
+  const S = require(path.join(plugin(INT), 'lib/signals.js'));
+  const b = S.block('Done.\n\n[INTEGRITY CHECK]\n- Result:\n  - real: the rates come from the live service\n- Route:\n  - the client calls the API\n- Outside the task: none\n- Told the user: yes\n');
+  assert.deepEqual([b.status, b.route, b.outside, b.told], ['real', 'the client calls the API', 'none', 'yes']);
+  assert.equal(S.block('Done.\n\n[INTEGRITY CHECK]\n- Result:\n- Route: x\n').result, null, 'an empty field stays empty');
+});

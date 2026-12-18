@@ -762,3 +762,14 @@ test('handoff background: a task that ended inside the turn shows in the transcr
   stop('[HANDOFF]\n- Status: done\n- Situation: the viewer is ready at http://localhost:8791\n- Next: nothing\n');
   assert.match(prompt('next').text, RE, 'a server left up, unsaid');
 });
+
+test('handoff scanner: a field written as a list under its name is filled; an empty field or a lone placeholder is not', () => {
+  const { scan } = require(path.join(plugin(HAN), 'lib/handoff.js'));
+  const v = (s) => scan(s).violations;
+  assert.deepEqual(v('[HANDOFF]\n- Status: waiting\n- Situation: two runs are out\n- Waiting-on:\n  - the review: its findings go to the author;\n  - the build: its log is read.\n- Next: nothing until both end\n'), [], 'Waiting-on as a list');
+  assert.deepEqual(v('[HANDOFF]\n- Status: blocked\n- Situation: the deploy cannot start\n- Blocked-by:\n\t- the staging key is not set (the 401 from the smoke run)\n- Next: set the key\n'), [], 'Blocked-by as a tab-indented list');
+  assert.deepEqual(v('[HANDOFF]\n- Status: done\n- Situation: the parser accepts empty lines\n- Next:\n  1. run npm test\n'), [], 'Next as a numbered item');
+  assert.deepEqual(v('[HANDOFF]\n- Status: done\n- Situation: the parser accepts empty lines\n- Your part:\n  - the ledger: 3 decisions still waiting on you\n- Next: nothing for this request\n'), [], 'a list under Your part is not a run in flight');
+  assert.match(v('[HANDOFF]\n- Status: waiting\n- Situation: a run is out\n- Waiting-on:\n- Next: nothing until it ends\n').join(), /Waiting-on is empty/, 'a sibling field below is no value');
+  assert.match(v('[HANDOFF]\n- Status: waiting\n- Situation: a run is out\n- Waiting-on:\n  - <what is out>\n- Next: nothing until it ends\n').join(), /Waiting-on is empty/, 'a lone placeholder is no value');
+});

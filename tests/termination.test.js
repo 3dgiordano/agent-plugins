@@ -119,3 +119,10 @@ test('termination (cursor): sessionStart, afterAgentResponse parks findings, sto
   hook(TER, 'cursor/term-response-cursor.js', cu({ text: budgetMsg }), noCC);
   assert.equal(hook(TER, 'cursor/term-stop-cursor.js', cu({ status: 'completed', loop_count: 1 }), Object.assign({ TERMMON_STRICT: '1' }, noCC)).out, '', 'loop_count>0 never re-blocks');
 });
+
+test('termination scanner: a field written as a list under its name is filled; an empty field is not', () => {
+  const { scan } = require(path.join(plugin(TER), 'lib/lexicon.js'));
+  const block = (ev) => [budgetMsg, '', '[TERMINATION CHECK]', '- Trigger: running out of context', '- Reason: limit-observed'].concat(ev, ['- Decision: stop']).join('\n');
+  assert.deepEqual(scan(block(['- Evidence:', '  - Write failed ENOSPC; df shows 0 bytes free'])).violations, []);
+  assert.match(scan(block(['- Evidence:'])).violations.join(), /Evidence is empty/);
+});

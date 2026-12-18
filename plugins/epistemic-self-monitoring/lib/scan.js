@@ -44,10 +44,26 @@ function inlineField(block, name) {
   return m ? m[1].replace(/[ \t.;]+$/, '') : null;
 }
 
+// A value written as a list under its field is the value - see the note above
+// field() in handoff's lib/handoff.js. `- Verified by:` with what was run on the
+// indented lines below it read as a field left empty.
+const SUB_MARK_RE = /^[ \t]*(?:(?:[-*+•]|\d{1,2}[.)])[ \t]+)?/;
+const indentOf = (line) => line.match(/^[ \t]*/)[0].replace(/\t/g, '    ').length;
+function subValue(block, at) {
+  const lines = block.slice(at).split(/\r?\n/);
+  const base = indentOf(lines[0]);
+  const out = [];
+  for (const l of lines.slice(1)) {
+    if (!l.trim() || indentOf(l) <= base) break;
+    out.push(unemphasise(l.replace(SUB_MARK_RE, '').trim()));
+  }
+  return out.filter((s) => s && !/^<.*>$/.test(s)).join('; ');
+}
+
 function field(block, name) {
   const re = new RegExp('^[ 	]*[-*]?[ 	]*' + EM + name + EM + '[ 	]*:' + EM + '[ 	]*(.*)$', 'im');
   const m = block.match(re);
-  const raw = m ? m[1] : inlineField(block, name);
+  const raw = m ? (m[1].trim() || subValue(block, m.index)) : inlineField(block, name);
   if (raw === null) return null;
   const v = unemphasise(raw.trim());
   // Treat placeholders left from the template as empty. Inline code is read

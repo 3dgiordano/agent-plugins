@@ -44,10 +44,24 @@ function parse(text) {
     if (!l.trim()) break;
     const m = l.match(/^\s*[-*]\s*\**([A-Za-z][A-Za-z ]*?)\**\s*:\s*(.*)$/);
     if (!m) continue;
-    for (const [k, re] of Object.entries(FIELDS)) if (re.test(m[1].trim()) && out[k] === undefined) out[k] = m[2].trim();
+    let v = m[2].trim();
+    // A value written as a list under its field is the value - see the note
+    // above field() in handoff's lib/handoff.js. `- Request names:` with the
+    // functions on the indented lines below it read as naming nothing.
+    if (!v) {
+      const subs = [];
+      while (i + 1 < lines.length && lines[i + 1].trim() && indentOf(lines[i + 1]) > indentOf(l)) {
+        subs.push(lines[++i].replace(SUB_MARK_RE, '').trim());
+      }
+      v = subs.filter((s) => s && !/^<.*>$/.test(s)).join('; ');
+    }
+    for (const [k, re] of Object.entries(FIELDS)) if (re.test(m[1].trim()) && out[k] === undefined) out[k] = v;
   }
   return out;
 }
+
+const SUB_MARK_RE = /^[ \t]*(?:(?:[-*+•]|\d{1,2}[.)])[ \t]+)?/;
+function indentOf(line) { return line.match(/^[ \t]*/)[0].replace(/\t/g, '    ').length; }
 
 const clean = (s) => String(s || '').replace(/[`*_]/g, '').trim();
 const isNone = (s) => {

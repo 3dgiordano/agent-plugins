@@ -41,11 +41,27 @@ const DECISIONS = ['continue', 'refocus', 'revise-plan'];
 const EM = '(?:\\*\\*|__|\\*|_)?';
 const unemphasise = (s) => s.replace(/^(\*\*|__|\*|_)([\s\S]*)\1$/, '$2').trim();
 
+// A value written as a list under its field is the value - see the note above
+// field() in handoff's lib/handoff.js. `- Drift:` with its items on the
+// indented lines below it read as a field left empty.
+const SUB_MARK_RE = /^[ \t]*(?:(?:[-*+•]|\d{1,2}[.)])[ \t]+)?/;
+const indentOf = (line) => line.match(/^[ \t]*/)[0].replace(/\t/g, '    ').length;
+function subValue(block, at) {
+  const lines = block.slice(at).split(/\r?\n/);
+  const base = indentOf(lines[0]);
+  const out = [];
+  for (const l of lines.slice(1)) {
+    if (!l.trim() || indentOf(l) <= base) break;
+    out.push(unemphasise(l.replace(SUB_MARK_RE, '').trim()));
+  }
+  return out.filter((s) => s && !/^<.*>$/.test(s)).join('; ');
+}
+
 function field(block, name) {
   const re = new RegExp('^[ \\t]*[-*]?[ \\t]*' + EM + name + EM + '[ \\t]*:' + EM + '[ \\t]*(.*)$', 'im');
   const m = block.match(re);
   if (!m) return null;
-  const v = unemphasise(m[1].trim());
+  const v = unemphasise(m[1].trim()) || subValue(block, m.index);
   // A template placeholder is not an answer, and neither is a shrug.
   if (!v || /^<.*>$/.test(v) || /^(n\/a|tbd|-|\?)$/i.test(v)) return '';
   return v;
