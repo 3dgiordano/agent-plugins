@@ -34,6 +34,8 @@ function main(raw) {
   let fired = state.update(HOST, sid, (s) => {
     st = s;
     if (!st.turn) st.turn = signals.freshTurn();
+    // A subagent at work again (resumed) is not stopped: its record stays.
+    delete st.stopped;
     return signals.observe(st.turn, data.tool_name, data.tool_input, out);
   }, actor);
 
@@ -58,7 +60,10 @@ function main(raw) {
         }
         return all;
       }));
-      for (const [a, sub] of subs) if (sub.turn && sub.stopped) state.remove(HOST, sid, a);
+      // Every stopped one goes, with a turn or without: a record left behind is
+      // read again on every Agent result, and in a session that runs hundreds
+      // of subagents the reads alone took seconds.
+      for (const [a, sub] of subs) if (sub.stopped) state.remove(HOST, sid, a);
     }
   }
 

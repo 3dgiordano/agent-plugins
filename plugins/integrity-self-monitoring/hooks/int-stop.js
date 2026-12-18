@@ -40,10 +40,16 @@ function main(raw) {
 
   let taken = [];
   let raisedCount = 0;
-  state.update(HOST, sid, (st) => {
+  // A subagent's close marks its record stopped, so the main agent's next
+  // Agent result folds it in and drops it (int-observe.js). A subagent with no
+  // record gets none: writing one here left an empty file for every subagent.
+  if (subagent) {
+    const own = state.load(HOST, sid, actor);
+    raisedCount = Array.isArray(own.raised) ? own.raised.length : 0;
+    if (own.seen) state.update(HOST, sid, (st) => { st.stopped = true; }, actor);
+  } else state.update(HOST, sid, (st) => {
     const raised = Array.isArray(st.raised) ? st.raised : [];
     raisedCount = raised.length;
-    if (subagent) return;
     taken = signals.disputes(text, raised);
     if (taken.length) {
       st.disputed = [...new Set((st.disputed || []).concat(taken.map((d) => d.key)))].slice(-signals.MAX_RAISED);

@@ -46,6 +46,9 @@ function main(raw) {
   // agent's turn already holds what its subagents handed back (cov-observe.js).
   const actor = actorOf(data);
   const st = state.load(HOST, sid, actor);
+  // A subagent that stopped: its record goes once the main agent folds it in
+  // (cov-observe.js). One with no record gets none.
+  if (subagent && st.turn) state.update(HOST, sid, (s) => { s.stopped = true; }, actor);
   const turn = st.turn || signals.freshTurn();
   const disputed = Array.isArray(st.disputed) ? st.disputed : [];
   const report = signals.reportTurn(st.parts, turn);

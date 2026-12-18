@@ -44,6 +44,8 @@ function main(raw) {
   let watch = false;
   state.update(HOST, sid, (st) => {
     if (!st.turn) st.turn = signals.freshTurn();
+    // A subagent at work again (resumed) is not stopped: its record stays.
+    delete st.stopped;
     signals.observe(st.turn, data.tool_name, data.tool_input);
     if (actor === MAIN_ACTOR) watch = !!mine && (selfEdit || !!(st.claim && st.claim.held));
   }, actor);
@@ -59,8 +61,13 @@ function main(raw) {
           if (!sub.turn) continue;
           if (!st.relayed[a]) st.relayed[a] = {};
           signals.relay(st.turn, sub.turn, st.relayed[a]);
+          if (sub.stopped) delete st.relayed[a];
         }
       });
+      // A stopped subagent is folded in: its record and its mark go. A record
+      // left behind is read again on every Agent result, and in a session that
+      // runs hundreds of subagents the reads alone took seconds.
+      for (const [a, sub] of subs) if (sub.stopped) state.remove(HOST, sid, a);
     }
   }
   // A subagent's write to the ledger is the session's write: the claim watch reads it.

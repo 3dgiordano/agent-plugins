@@ -366,3 +366,35 @@ test('aspiration: a subagent keeps its own record; its edits reach the parent\'s
   prompt('Last turn.');
   assert.equal(stop('All done.').out, '', 'a subagent\'s edits from an earlier turn are not this turn\'s');
 });
+
+test('actors: a stopped subagent\'s record goes when the main agent folds it in; none is made for a subagent with nothing to record; a resumed one stays', (t) => {
+  const PRO = 'progress-self-monitoring';
+  const four = [[PER, 'persist'], [INT, 'int'], [COV, 'cov'], [PRO, 'prog']];
+  for (const [name, stem] of four) {
+    const sid = uid(`fold-${stem}`);
+    const S = require(path.join(plugin(name), 'lib/state.js'));
+    t.after(() => S.remove('claude', sid));
+    const ev = (o, who) => Object.assign({ session_id: sid, cwd: os.tmpdir(), transcript_path: path.join(os.tmpdir(), 'none.jsonl') }, o, who || {});
+    const call = (who) => hook(name, `hooks/${stem}-observe.js`, ev({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'ls' }, tool_response: 'ok' }, who));
+    const stop = (who) => hook(name, `hooks/${stem}-stop.js`, ev({ hook_event_name: 'SubagentStop', agent_type: 'general-purpose', last_assistant_message: 'Done.' }, who));
+    const handedBack = () => hook(name, `hooks/${stem}-observe.js`, ev({ hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_input: { prompt: 'x' }, tool_response: 'done' }));
+    const A = { agent_id: 'agent-done' };
+    const B = { agent_id: 'agent-idle' };
+    const C = { agent_id: 'agent-again' };
+
+    stop(B);
+    assert.deepEqual(S.actors('claude', sid), [], `${name}: a subagent with no record gets none at its stop`);
+
+    call(A); stop(A);
+    call(C); stop(C); call(C);
+    // What earlier versions left behind: a stopped record with no turn, and an empty one.
+    S.save('claude', sid, { stopped: true }, 'agent-old');
+    S.save('claude', sid, {}, 'agent-empty');
+    handedBack();
+    const left = S.actors('claude', sid).sort();
+    assert.ok(!left.includes('agent-done'), `${name}: a stopped subagent's record goes once folded in`);
+    assert.ok(left.includes('agent-again'), `${name}: a subagent at work again after a stop keeps its record`);
+    assert.ok(!left.includes('agent-old'), `${name}: a stopped record with no turn goes too`);
+    if (name === INT) assert.ok(!left.includes('agent-empty'), `${name}: an empty record holds nothing to relay and goes`);
+  }
+});

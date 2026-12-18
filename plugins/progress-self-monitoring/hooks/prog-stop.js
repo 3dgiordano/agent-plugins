@@ -62,6 +62,9 @@ function main(raw) {
     const own = state.load(HOST, sid, actor);
     turn = own.turn || signals.freshTurn();
     res = signals.stale(turn, ins, own.turnStart, own.flagged);
+    // A subagent that stopped: its record goes once the main agent folds it
+    // in (prog-observe.js). One with no record gets none.
+    if (own.turn) state.update(HOST, sid, (s) => { s.stopped = true; }, actor);
   }
   state.update(HOST, sid, (st) => {
     turns = st.turns || 0;

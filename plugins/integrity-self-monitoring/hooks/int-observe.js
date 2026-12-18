@@ -38,14 +38,23 @@ function main(raw) {
   const actor = actorOf(data);
 
   const out = data.tool_response !== undefined ? data.tool_response : data.tool_output;
-  const r = state.update(HOST, sid, (st) => signals.observe(st, data.tool_name, data.tool_input, out, cwd, ownRoots()), actor);
+  const r = state.update(HOST, sid, (st) => {
+    // A subagent at work again (resumed) is not stopped: its record stays.
+    delete st.stopped;
+    return signals.observe(st, data.tool_name, data.tool_input, out, cwd, ownRoots());
+  }, actor);
 
   // A subagent handed back to the main agent: what its work raised, said to
   // the agent that will hand the result to the user.
   let relayed = [];
   if (actor === MAIN_ACTOR && signals.SUBAGENT_TOOL_RE.test(String(data.tool_name || ''))) {
-    const subs = state.actors(HOST, sid).map((a) => state.load(HOST, sid, a));
-    if (subs.length) relayed = state.update(HOST, sid, (st) => signals.relay(st, subs));
+    const subs = state.actors(HOST, sid).map((a) => [a, state.load(HOST, sid, a)]);
+    if (subs.length) relayed = state.update(HOST, sid, (st) => signals.relay(st, subs.map(([, s]) => s)));
+    // A stopped subagent's findings are now the main agent's (relay keeps
+    // their keys), so its record goes; an empty one holds nothing to relay.
+    // A record left behind is read again on every Agent result, and in a
+    // session that runs hundreds of subagents the reads alone took seconds.
+    for (const [a, s] of subs) if (s.stopped || !Object.keys(s).length) state.remove(HOST, sid, a);
   }
 
   if (r.said.length || r.logged.length) logEvent(cwd, { event: 'signal', session: sid, actor, tool: data.tool_name || null, said: r.said, logged: r.logged });

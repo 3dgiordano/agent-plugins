@@ -32,7 +32,9 @@ function main(raw) {
   const actor = actorOf(data);
   // A subagent that stopped: its record can go once the parent has folded it
   // in (hooks/persist-observe.js), so the records do not pile up in a session.
-  if (subagent && actor !== MAIN_ACTOR) state.update(HOST, sid, (s) => { s.stopped = true; }, actor);
+  // A subagent with no record (no tool call counted, or already folded) gets
+  // none: marking it would create one that holds nothing.
+  if (subagent && actor !== MAIN_ACTOR && state.load(HOST, sid, actor).turn) state.update(HOST, sid, (s) => { s.stopped = true; }, actor);
   if (!enabled()) return; // nothing more to do when not logging
   const st = state.load(HOST, sid, actor);
   logEvent(cwdOf(data), Object.assign(subagent
