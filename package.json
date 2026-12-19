@@ -1,6 +1,6 @@
 {
   "name": "3dgiordano-agent-plugins",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "description": "The 3dgiordano agent-plugins collection as one DeepSeek Harness bundle: each plugin's hooks run through Claude Code's mods bridge.",
   "author": "David Giordano (3dgiordano) (https://github.com/3dgiordano)",
   "homepage": "https://github.com/3dgiordano/agent-plugins",

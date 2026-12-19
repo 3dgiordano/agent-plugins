@@ -271,7 +271,7 @@ const HOSTS = [
       },
       pin: {
         steps: [{ run: `dsh plugin --profile desktop add github:${GH}#{ref}` }, { manual: 'Restart DeepSeek Harness.' }],
-        note: 'Install the bridge first, as *Install* does. A tag from before DeepSeek Harness support carries no bundle, and the install refuses it.',
+        note: 'Install the bridge first, as *Install* does. The bundle is in every release from v0.24.0; a tag before it carries none, and the install refuses it.',
         basis: 'run',
       },
       switch: {

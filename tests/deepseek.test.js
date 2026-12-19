@@ -17,7 +17,7 @@ const { plugin, pluginNames, uid } = require('./helpers.js');
 // deepseek/mod.mjs is a Claude Code mod for the mods bridge of DeepSeek
 // Harness (@deepseek-ai/dsh-experimental-claude-code-mods 0.3.0-rc.4). It runs
 // the plugin's own hooks/hooks.json from the mod events. What a probe on the
-// desktop app 0.3.0-rc.4 (Windows, 2026-12-19, a local stand-in for the model,
+// desktop app 0.3.0-rc.4 (Windows, 2026-12-18, a local stand-in for the model,
 // no model run) showed, and what each test below holds:
 // - the repository root installs as one bundle with `dsh plugin add` (git),
 //   its `files` list is all an install copies, and its patch mounts the

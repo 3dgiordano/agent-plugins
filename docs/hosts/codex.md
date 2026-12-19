@@ -34,7 +34,7 @@ The ref goes after `@` (or in `--ref`).
   moves the marketplace to the latest release on `stable` and updates the
   installed plugins with it. A plugin whose hooks changed asks for `/hooks`
   review again.
-- **Pin a release.** Add the marketplace at its tag (`@v0.23.0`). An
+- **Pin a release.** Add the marketplace at its tag (`@v0.24.0`). An
   upgrade does not move a tag.
 - **Change the branch or tag, or roll back.** Codex refuses to add the
   marketplace again from another ref while it is registered. Remove it, add

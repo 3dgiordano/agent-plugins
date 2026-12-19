@@ -51,10 +51,10 @@ versions already match, it changes nothing.
 
 To pin a release or move to another branch, add the bundle again with that
 ref: `github:3dgiordano/agent-plugins#<tag or branch>`. It replaces the ref
-it was installed from. A tag from before DSH support carries no bundle, and
-the install refuses it. To uninstall, run `dsh plugin --profile desktop remove
-3dgiordano-agent-plugins`. The bridge stays installed, since other mods may
-use it.
+it was installed from. The bundle is in every release from v0.24.0; a tag
+before it carries none, and the install refuses it. To uninstall, run
+`dsh plugin --profile desktop remove 3dgiordano-agent-plugins`. The bridge
+stays installed, since other mods may use it.
 
 ## How it runs
 
@@ -78,7 +78,7 @@ step.
 
 ## What runs, and what does not
 
-Recorded on the desktop app 0.3.0-rc.4 (Windows, 2026-12-19), with the
+Recorded on the desktop app 0.3.0-rc.4 (Windows, 2026-12-18), with the
 bridge at the same version. The bundle was installed from a local copy of
 this repository, in profiles of their own, with a local stand-in for the
 model. No real model ran.

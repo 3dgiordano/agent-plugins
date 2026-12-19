@@ -7,6 +7,23 @@ release.
 
 ## [Unreleased]
 
+## [0.24.0] — 2026-12-18
+
+A release about a new host and about what the agent takes for the thing itself. DeepSeek Harness is supported: the repository installs there as one bundle that runs every plugin's own hooks through its Claude Code mods bridge, run so far with a stand-in model. Install moves to the site, which writes the commands for each host, OS and operation, and the project now presents itself for AI agents, not only coding agents. Epistemic puts its skill in context from the start and names the stand-ins as they arrive: a fact from memory, a compaction's summary, a figure from a script written in the session. Handoff lets a close with options stand where someone reads it, takes the Default only where nobody does, and says a command left running in the background. A field written as a list is read, a subagent's record goes once the main agent has its work, and parallel tool calls no longer lose records. Every plugin moves one step; no new plugin, block or field.
+
+| Plugin | Version |
+|--------|---------|
+| executive-self-monitoring | 1.11.4 |
+| epistemic-self-monitoring | 0.8.0 |
+| persistence-self-monitoring | 0.6.1 |
+| termination-self-monitoring | 0.6.1 |
+| coverage-self-monitoring | 0.7.5 |
+| handoff-self-monitoring | 0.10.0 |
+| progress-self-monitoring | 0.11.1 |
+| integrity-self-monitoring | 0.5.1 |
+| aspiration-self-monitoring | 0.5.1 |
+| hygiene-self-monitoring | 0.5.1 |
+
 ### Added
 
 - **DeepSeek Harness is supported, installed as one bundle (docs/hosts/deepseek-harness.md).** DeepSeek Harness installs plugins as bundles into a profile, so the repository root is one: `package.json` declares it and `cordis.patch.yml` mounts the ten plugins. `dsh plugin --profile desktop add github:3dgiordano/agent-plugins#stable` installs it, after Claude Code's mods bridge at your DeepSeek Harness version; `dsh plugin --profile desktop update 3dgiordano-agent-plugins` moves it to the latest release, and the install page has both. Each plugin carries `deepseek/mod.mjs`, a mod that runs the plugin's own `hooks/hooks.json` with Claude Code's payloads, so the hooks run unchanged, and that puts the plugin's skill in DeepSeek Harness's skill catalog. DeepSeek Harness's other bridge, for Claude Code hooks, was not used: its Stop sends no final message, and a held close would hold every step. Run on the desktop app 0.3.0-rc.4 from a local copy, with a local stand-in for the model: install, update, a change of branch and removal work, the hooks run, their text and the ten skills reach the request, and a held close opens a second turn in the web app. What the bridge cannot carry is on the host page: no skill text for subagents, nothing said again after a compaction, no hold in a headless run; the adapter moves to DeepSeek Harness's own trigger for these once it exists. No real model has run it yet. `tests/deepseek.test.js` checks the bundle and drives the mod with the plugins' own hooks.
@@ -1989,7 +2006,8 @@ First public release.
   backticks was scanned as a closure block; the marker must now stand alone
   on its line.
 
-[Unreleased]: https://github.com/3dgiordano/agent-plugins/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/3dgiordano/agent-plugins/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.24.0
 [0.23.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.23.0
 [0.22.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.22.0
 [0.21.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.21.0
