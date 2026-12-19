@@ -53,6 +53,9 @@ questions — so the design is agreed before code is written.
 - **Self-contained plugins.** Plugins install individually, so nothing under
   `plugins/<a>/` may `require` anything under `plugins/<b>/`. Shared
   behaviour (the logger, for instance) is a per-plugin copy, on purpose.
+  Tests keep the copies in step: a change to one copy goes to every copy,
+  or `tests/copies.test.js` (and the per-area tests it names) fails. A copy
+  that has to differ is declared there as a variant, with the reason.
 - **Both adapters, or say why not.** A hook behaviour ships for Claude Code
   and Codex (`hooks/`, one adapter: Codex exposes the same events, payload
   and output envelope) and for Cursor (`cursor/`) unless a host cannot
@@ -138,10 +141,12 @@ questions — so the design is agreed before code is written.
    builds no temp path of its own; a plugin whose messages name paths shows
    them through a copy of `lib/shown.js`. `scripts/test.js` checks all three.
 
-   The portable manifest lives under `.plugin/` because Codex (0.155) loads a
-   root `plugin.json` through its Agent Plugins loader, which has no hooks
-   slot, and then ignores `.codex-plugin/` — every hook silently off
-   ([openai/codex#39895](https://github.com/openai/codex/issues/39895)).
+   The portable manifest lives under `.plugin/` because Codex reads a root
+   `plugin.json` in place of `.codex-plugin/`, hooks included: before 0.175
+   every hook is silently off
+   ([openai/codex#39895](https://github.com/openai/codex/issues/39895)), and
+   from 0.175 only hooks declared in its `extensions["com.openai"]` run
+   ([openai/codex#65316](https://github.com/openai/codex/pull/65316)).
    `scripts/test.js` fails on a root `plugin.json` for that reason.
 
 2. Register it in all four marketplaces: `.claude-plugin/marketplace.json`,

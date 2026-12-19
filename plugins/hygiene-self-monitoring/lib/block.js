@@ -61,7 +61,7 @@ function parse(text) {
 }
 
 const SUB_MARK_RE = /^[ \t]*(?:(?:[-*+•]|\d{1,2}[.)])[ \t]+)?/;
-function indentOf(line) { return line.match(/^[ \t]*/)[0].replace(/\t/g, '    ').length; }
+const indentOf = (line) => line.match(/^[ \t]*/)[0].replace(/\t/g, '    ').length;
 
 const clean = (s) => String(s || '').replace(/[`*_]/g, '').trim();
 const isNone = (s) => {
