@@ -18,6 +18,7 @@ page of its own with what was checked there.
 | Grok Build | Payloads recorded and probed, no bench session yet | [Grok Build](hosts/grok-build.md) |
 | Factory Droid | Built from its documentation, not run yet | [Factory Droid](hosts/factory-droid.md) |
 | Qwen Code | Built from its source, not run yet | [Qwen Code](hosts/qwen-code.md) |
+| DeepSeek Harness | Run with a stand-in model, no real model yet | [DeepSeek Harness](hosts/deepseek-harness.md) |
 
 Any other Agent Skills or Agent Plugins client gets the skills and no hooks.
 
@@ -28,7 +29,8 @@ Any other Agent Skills or Agent Plugins client gets the skills and no hooks.
   Grok Build, Droid or Qwen Code. The hooks use Node's built-ins only (`fs`,
   `os`, `path`), with no packages and no network. CI tests Node 18, 20, 22, 24
   and 26; 18 and 20 still work, but they are past their end of life upstream
-  and no longer get security fixes, so they are discouraged.
+  and no longer get security fixes, so they are discouraged. DeepSeek
+  Harness runs the hooks on its own Node and needs none on PATH.
 - **A host that runs plugin hooks**: Claude Code, Codex (after trusting the
   hooks once with `/hooks`), Cursor, GitHub Copilot CLI 1.0.117 or later
   ([GitHub Copilot CLI](hosts/github-copilot-cli.md)), or Grok Build 2.0.6 or
@@ -37,7 +39,9 @@ Any other Agent Skills or Agent Plugins client gets the skills and no hooks.
   Bash. Factory Droid runs the Claude Code hooks, without the close checks
   ([Factory Droid](hosts/factory-droid.md)). Qwen Code runs them with the
   close checks (read from its source; not run there yet,
-  [Qwen Code](hosts/qwen-code.md)).
+  [Qwen Code](hosts/qwen-code.md)). DeepSeek Harness runs them through
+  Claude Code's mods bridge, which it installs with the plugins
+  ([DeepSeek Harness](hosts/deepseek-harness.md)).
 - Nothing else: no build step, no install script, no service.
 
 What this repository's own test pipeline, evals and bench need is in
@@ -53,7 +57,8 @@ next release, and since the number does not change again before the
 release, the later fixes under it never reach a copy installed from `main`.
 
 - **Install from `stable`** where the host takes a branch: Claude Code
-  (`#stable`), Codex (`@stable`) and Grok Build (`--git-ref stable`). Qwen
+  (`#stable`), Codex (`@stable`), Grok Build (`--git-ref stable`) and
+  DeepSeek Harness (`#stable`). Qwen
   Code installs from the latest release, the commit `stable` points at.
   Copilot CLI, Cursor and Factory Droid install from `main` for now: their
   marketplace add documents no branch or tag, or it has not been run with
@@ -66,7 +71,8 @@ release, the later fixes under it never reach a copy installed from `main`.
   marketplace, which uninstalls the plugins installed from it, add it again
   at the tag or branch you want, and install the plugins again. This is also
   the way onto `stable` for an install made before it existed, which follows
-  `main`.
+  `main`. DeepSeek Harness needs none of this: adding the bundle again at
+  another tag or branch replaces the one it was installed from.
 - **Check which code you have.** From a checkout of this repository,
   `node scripts/pluginsource.js <folder>` prints a plugin folder's
   fingerprint and version, to hold against the table in the Release, and
@@ -79,7 +85,10 @@ release, the later fixes under it never reach a copy installed from `main`.
   every hook of that plugin returns on its first line - nothing read,
   written or said. On Claude Code put it in the `env` block of the
   project's `.claude/settings.json`; elsewhere, in the environment the host
-  is started from.
+  is started from. DeepSeek Harness's desktop app runs every project of a
+  profile in one process it starts itself, so there a plugin is turned off
+  for the whole profile: its row in **Plugins**, under the
+  3dgiordano-agent-plugins bundle.
 
   | Plugin | Variable |
   | --- | --- |
@@ -109,3 +118,8 @@ To test changes from a checkout instead of GitHub, register the folder path as
 the marketplace (`claude plugin marketplace add /path/to/agent-plugins`, or
 `codex plugin marketplace add /path/to/agent-plugins`) and install with the
 same `<plugin>@3dgiordano-agent-plugins` name.
+
+On DeepSeek Harness, `dsh plugin --profile <profile> add /path/to/agent-plugins`
+links the checkout as the bundle, after the bridge is installed as the
+install page says. A link follows the checkout: restart DeepSeek Harness to
+load a change.

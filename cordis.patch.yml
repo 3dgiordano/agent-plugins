@@ -1,0 +1,26 @@
+# The layer DeepSeek Harness applies when a profile lists this bundle
+# (package.json): Claude Code's mods bridge, then one mod per plugin, each
+# running that plugin's hooks/hooks.json. Turn a plugin off by its id.
+- insert:
+    - id: claude-code-mods
+      name: '@deepseek-ai/dsh-experimental-claude-code-mods'
+    - id: aspiration-self-monitoring
+      name: './plugins/aspiration-self-monitoring/deepseek/mod.mjs'
+    - id: coverage-self-monitoring
+      name: './plugins/coverage-self-monitoring/deepseek/mod.mjs'
+    - id: epistemic-self-monitoring
+      name: './plugins/epistemic-self-monitoring/deepseek/mod.mjs'
+    - id: executive-self-monitoring
+      name: './plugins/executive-self-monitoring/deepseek/mod.mjs'
+    - id: handoff-self-monitoring
+      name: './plugins/handoff-self-monitoring/deepseek/mod.mjs'
+    - id: hygiene-self-monitoring
+      name: './plugins/hygiene-self-monitoring/deepseek/mod.mjs'
+    - id: integrity-self-monitoring
+      name: './plugins/integrity-self-monitoring/deepseek/mod.mjs'
+    - id: persistence-self-monitoring
+      name: './plugins/persistence-self-monitoring/deepseek/mod.mjs'
+    - id: progress-self-monitoring
+      name: './plugins/progress-self-monitoring/deepseek/mod.mjs'
+    - id: termination-self-monitoring
+      name: './plugins/termination-self-monitoring/deepseek/mod.mjs'

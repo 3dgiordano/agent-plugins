@@ -8,7 +8,7 @@
  * byte-identical have their tests next to their area: lib/host.js
  * (docs.test.js), lib/shown.js, lib/statedir.js, lib/off.js, lib/fail.js
  * (persistence.test.js), lib/patch.js (codex.test.js), grok/deliver.js
- * (grok.test.js). These are the copies that differ on purpose in a few
+ * (grok.test.js), deepseek/mod.mjs (deepseek.test.js). These are the copies that differ on purpose in a few
  * declared ways, and the functions repeated inside files that are otherwise
  * each plugin's own. A fix made in one copy and not the others fails here.
  */

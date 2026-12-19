@@ -450,6 +450,7 @@ GitHub's "Cite this repository" ([CITATION.cff](CITATION.cff)).
 .cursor-plugin/marketplace.json   # Cursor marketplace index (same plugins)
 .agents/plugins/marketplace.json  # Codex marketplace index (same plugins)
 .factory-plugin/marketplace.json  # Factory Droid marketplace index (same plugins, Claude Code layout)
+package.json, cordis.patch.yml    # DeepSeek Harness bundle: the ten plugins' mods, installed with dsh plugin add
 plugins/<name>/
   .plugin/plugin.json             # Agent Plugins portable manifest (not at the root: see How it works)
   .claude-plugin/plugin.json      # Claude Code manifest
@@ -461,6 +462,7 @@ plugins/<name>/
   com.github.copilot/hooks/       # Copilot CLI's hook file: hooks/hooks.json, made by scripts/copilot-hooks.js
   cursor/                         # Cursor hook adapter
   grok/                           # Grok Build hook file (the Claude Code scripts) and deliver.js, made by scripts/grok-hooks.js
+  deepseek/mod.mjs                # DeepSeek Harness: a Claude Code mod that runs hooks/hooks.json
   lib/                            # code shared by the adapters
 docs/                             # install and each host (hosts/), how it works, evidence, research, FAQ, lexicon
 bench/                            # the outcome bench: cases, graders, guards, reports

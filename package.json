@@ -1,0 +1,48 @@
+{
+  "name": "3dgiordano-agent-plugins",
+  "version": "0.23.0",
+  "description": "The 3dgiordano agent-plugins collection as one DeepSeek Harness bundle: each plugin's hooks run through Claude Code's mods bridge.",
+  "author": "David Giordano (3dgiordano) (https://github.com/3dgiordano)",
+  "homepage": "https://github.com/3dgiordano/agent-plugins",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/3dgiordano/agent-plugins.git"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "self-monitoring",
+    "metacognition",
+    "agent-plugins",
+    "3dgiordano"
+  ],
+  "files": [
+    "cordis.patch.yml",
+    "LICENSE",
+    "NOTICE",
+    "plugins/*/deepseek/**",
+    "plugins/*/hooks/**",
+    "plugins/*/lib/**",
+    "plugins/*/skills/**",
+    "plugins/*/.claude-plugin/**",
+    "plugins/*/LICENSE",
+    "plugins/*/NOTICE"
+  ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.4"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-skill-filesystem": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-skill-filesystem": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

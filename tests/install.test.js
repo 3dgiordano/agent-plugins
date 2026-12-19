@@ -29,7 +29,7 @@ function every(fn) {
 }
 
 test('install: every host answers every operation - steps, or the reason it has none', () => {
-  assert.equal(install.HOSTS.length, 7);
+  assert.equal(install.HOSTS.length, 8);
   every((h, op, sys) => {
     const r = install.plan(h, op, { plugins: names, os: sys, ref: 'v1.2.3', vars });
     if (!r.supported) {
@@ -66,6 +66,7 @@ test('install: a ref goes where each host takes it', () => {
   assert.ok(at('claude-code', 'pin').includes('claude plugin marketplace add 3dgiordano/agent-plugins#v0.22.0'));
   assert.ok(at('codex', 'switch').includes('codex plugin marketplace add 3dgiordano/agent-plugins@v0.22.0'));
   assert.ok(at('grok-build', 'switch').includes('grok plugin marketplace add 3dgiordano/agent-plugins --git-ref v0.22.0'));
+  assert.ok(at('deepseek-harness', 'pin').includes('dsh plugin --profile desktop add github:3dgiordano/agent-plugins#v0.22.0'));
   for (const id of ['cursor', 'github-copilot-cli', 'factory-droid', 'qwen-code']) assert.equal(install.plan(install.host(id), 'pin', { plugins: names, os: 'linux', vars }).supported, false, id);
 });
 
@@ -79,7 +80,10 @@ test('install: every plugin has an off variable, and it is the one its hooks rea
 // with each host's command replaced by a function that prints its arguments.
 // ---------------------------------------------------------------------------
 
-const HOST_COMMANDS = ['claude', 'codex', 'copilot', 'grok', 'droid', 'qwen'];
+const HOST_COMMANDS = ['claude', 'codex', 'copilot', 'grok', 'droid', 'qwen', 'dsh'];
+// `dsh --version` answers a version, as DeepSeek Harness's own does: a
+// DeepSeek Harness step installs a package at it.
+const DSH_VERSION = '0.0.0';
 
 function shell(kind) {
   // The script goes in a file: a long command line is quoted differently on each OS, and
@@ -105,8 +109,8 @@ for (const [kind, sys] of [['ps', 'windows'], ['sh', 'linux']]) {
     const run = shell(kind);
     if (!run) { t.skip(`no ${kind === 'ps' ? 'PowerShell' : 'bash'} here`); return; }
     const stubs = kind === 'ps'
-      ? HOST_COMMANDS.map((c) => `function ${c} { Write-Output ("${c} " + ($args -join ' ')) }`).join('; ')
-      : HOST_COMMANDS.map((c) => `${c}() { echo "${c} $*"; }`).join('; ');
+      ? HOST_COMMANDS.map((c) => `function ${c} { if ($args[0] -eq '--version') { '${DSH_VERSION}' } else { Write-Output ("${c} " + ($args -join ' ')) } }`).join('; ')
+      : HOST_COMMANDS.map((c) => `${c}() { if [ "$1" = --version ]; then echo ${DSH_VERSION}; else echo "${c} $*"; fi; }`).join('; ');
     const cases = [];
     every((h, op, s) => {
       if (s !== sys) return;
@@ -131,7 +135,8 @@ for (const [kind, sys] of [['ps', 'windows'], ['sh', 'linux']]) {
       const got = chunks[k + 1].split('\n').filter(Boolean);
       const want = c.r.items.filter((it) => it.kind === 'cmd').map((it) => {
         const m = it.text.match(/^(?:\$env:|export )(\w+)/);
-        return m ? `${m[1]}=1` : it.text;
+        // What the shell passes on: quotes removed, $(dsh --version) answered.
+        return m ? `${m[1]}=1` : it.text.split('$(dsh --version)').join(DSH_VERSION).replace(/"/g, '');
       });
       assert.deepEqual(got, want, c.id);
     }

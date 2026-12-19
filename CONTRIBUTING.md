@@ -72,6 +72,17 @@ questions — so the design is agreed before code is written.
   returnDisplay}`. A matcher may name Claude Code's tools (Qwen takes them as
   aliases); a check inside a script names Qwen's too. `tests/qwen.test.js`
   holds both.
+- **DeepSeek Harness runs `hooks/` through a mod.** `deepseek/mod.mjs`,
+  the same file in every plugin, runs `hooks/hooks.json` from the events of
+  DSH's Claude Code mods bridge. It gives the hooks Claude Code's payloads and
+  tool names (`pwsh` becomes PowerShell), so a hook needs no DSH case. What
+  the bridge cannot carry is listed in docs/hosts/deepseek-harness.md. DSH
+  installs the repository root as one bundle: `package.json` (its `files`
+  list is what an install copies, and its version follows CITATION.cff) and
+  `cordis.patch.yml`, one row per plugin. A new plugin gets a row there, and
+  a new folder its hooks read gets a line in `files`. `tests/deepseek.test.js`
+  checks both, holds the copies equal and drives the mod with the plugins'
+  own hooks.
 - **Copilot CLI runs `hooks/` too, from its own file.** Copilot takes a
   plugin's hooks from `com.github.copilot/hooks/hooks.json`; run
   `node scripts/copilot-hooks.js` after any change to `hooks/hooks.json` (the
@@ -513,8 +524,10 @@ release number that only says "which changelog is this". Cutting one:
 2. Move the *Unreleased* section of `CHANGELOG.md` under a new heading with
    the repo version and date; list each plugin's version in it. Set the same
    version and date in `CITATION.cff` (`version.js --check` fails until it
-   matches). Each plugin is at most one step above the last release, and a
-   step above it if its code changed (`node scripts/pluginsource.js`, in CI).
+   matches), and the same version in the root `package.json`, the DeepSeek
+   Harness bundle (`tests/deepseek.test.js` fails until it matches). Each
+   plugin is at most one step above the last release, and a step above it
+   if its code changed (`node scripts/pluginsource.js`, in CI).
 3. Commit, tag with an annotated tag (`git tag -a vX.Y.Z -m "3dgiordano-agent-plugins X.Y.Z"`,
    or `-s` to sign it), push with tags.
 4. Once CI is green on the tag, move `stable` to it:

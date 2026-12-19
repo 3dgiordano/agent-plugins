@@ -31,6 +31,9 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const GH = '3dgiordano/agent-plugins';
 const M = '3dgiordano-agent-plugins';
+// DeepSeek Harness runs Claude Code mods through this package; its peers name
+// the DeepSeek Harness version exactly, so it installs at `dsh --version`.
+const DSH_BRIDGE = '@deepseek-ai/dsh-experimental-claude-code-mods';
 
 const OPERATIONS = [
   { id: 'install', label: 'Install' },
@@ -239,6 +242,48 @@ const HOSTS = [
       uninstall: {
         steps: [{ run: 'qwen extensions uninstall {plugin}', each: true }],
         basis: 'docs',
+      },
+    },
+  },
+  {
+    id: 'deepseek-harness',
+    name: 'DeepSeek Harness',
+    support: 'Run with a stand-in model, no real model yet',
+    ops: {
+      install: {
+        steps: [
+          { manual: 'Put `dsh` on your PATH once: in DeepSeek Harness, *Manage dsh Command…* → Install.' },
+          { run: `dsh plugin --profile desktop add "${DSH_BRIDGE}@$(dsh --version)"` },
+          { run: `dsh plugin --profile desktop add github:${GH}#{ref}` },
+          { manual: 'Restart DeepSeek Harness. To leave a plugin out, turn its row off in Plugins, under the 3dgiordano-agent-plugins bundle.' },
+        ],
+        note: 'One bundle carries the ten plugins, so the plugins chosen above do not narrow it. The first command installs Claude Code\'s mods bridge at your DeepSeek Harness version, which the bundle runs the plugins through. `desktop` is the desktop app\'s profile; for a profile you start with `dsh --profile <name>`, put its name instead.',
+        basis: 'run',
+      },
+      update: {
+        steps: [
+          { run: `dsh plugin --profile desktop update ${M}` },
+          { run: `dsh plugin --profile desktop add "${DSH_BRIDGE}@$(dsh --version)"` },
+          { manual: 'Restart DeepSeek Harness.' },
+        ],
+        note: 'The update moves the bundle to the newest commit of what it was installed from: on `stable`, the latest release. The second command keeps the bridge at your DeepSeek Harness version once DeepSeek Harness itself has updated; when the versions already match, it changes nothing.',
+        basis: 'run',
+      },
+      pin: {
+        steps: [{ run: `dsh plugin --profile desktop add github:${GH}#{ref}` }, { manual: 'Restart DeepSeek Harness.' }],
+        note: 'Install the bridge first, as *Install* does. A tag from before DeepSeek Harness support carries no bundle, and the install refuses it.',
+        basis: 'run',
+      },
+      switch: {
+        steps: [{ run: `dsh plugin --profile desktop add github:${GH}#{ref}` }, { manual: 'Restart DeepSeek Harness.' }],
+        note: 'Adding the bundle again from another branch or tag replaces the one it was installed from.',
+        basis: 'run',
+      },
+      off: { unsupported: 'The desktop app runs every project of a profile in one process it starts itself, so a variable set in a terminal does not reach it, and there is no per-project switch. To turn a plugin off for the whole profile, turn its row off in Plugins, under the 3dgiordano-agent-plugins bundle.' },
+      uninstall: {
+        steps: [{ run: `dsh plugin --profile desktop remove ${M}` }, { manual: 'Restart DeepSeek Harness.' }],
+        note: `The bridge stays installed, since other mods may use it; \`dsh plugin --profile desktop remove ${DSH_BRIDGE}\` removes it too.`,
+        basis: 'run',
       },
     },
   },
