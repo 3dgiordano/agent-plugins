@@ -7,6 +7,10 @@ release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A DeepSeek Harness install has the release's fingerprints.** The v0.24.0 bundle copied only the folders DeepSeek Harness runs, so `node scripts/pluginsource.js <folder>` on an installed copy printed a fingerprint no release lists, though every file it held matched the tag. The bundle now takes each plugin whole except its evals and README, the files the fingerprint skips; installed from a local copy, all ten matched. The host page says where the copies are, and that an `add` that failed partway leaves the bundle off until it is removed and added again.
+
 ## [0.24.0] — 2026-12-18
 
 A release about a new host and about what the agent takes for the thing itself. DeepSeek Harness is supported: the repository installs there as one bundle that runs every plugin's own hooks through its Claude Code mods bridge, run so far with a stand-in model. Install moves to the site, which writes the commands for each host, OS and operation, and the project now presents itself for AI agents, not only coding agents. Epistemic puts its skill in context from the start and names the stand-ins as they arrive: a fact from memory, a compaction's summary, a figure from a script written in the session. Handoff lets a close with options stand where someone reads it, takes the Default only where nobody does, and says a command left running in the background. A field written as a list is read, a subagent's record goes once the main agent has its work, and parallel tool calls no longer lose records. Every plugin moves one step; no new plugin, block or field.

@@ -79,10 +79,11 @@ questions — so the design is agreed before code is written.
   the bridge cannot carry is listed in docs/hosts/deepseek-harness.md. DSH
   installs the repository root as one bundle: `package.json` (its `files`
   list is what an install copies, and its version follows CITATION.cff) and
-  `cordis.patch.yml`, one row per plugin. A new plugin gets a row there, and
-  a new folder its hooks read gets a line in `files`. `tests/deepseek.test.js`
-  checks both, holds the copies equal and drives the mod with the plugins'
-  own hooks.
+  `cordis.patch.yml`, one row per plugin. A new plugin gets a row there.
+  `files` takes each plugin whole and leaves out only what the fingerprint
+  skips, so an installed copy has the release's fingerprint.
+  `tests/deepseek.test.js` checks both, holds the copies equal and drives
+  the mod with the plugins' own hooks.
 - **Copilot CLI runs `hooks/` too, from its own file.** Copilot takes a
   plugin's hooks from `com.github.copilot/hooks/hooks.json`; run
   `node scripts/copilot-hooks.js` after any change to `hooks/hooks.json` (the

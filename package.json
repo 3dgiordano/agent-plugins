@@ -21,13 +21,9 @@
     "cordis.patch.yml",
     "LICENSE",
     "NOTICE",
-    "plugins/*/deepseek/**",
-    "plugins/*/hooks/**",
-    "plugins/*/lib/**",
-    "plugins/*/skills/**",
-    "plugins/*/.claude-plugin/**",
-    "plugins/*/LICENSE",
-    "plugins/*/NOTICE"
+    "plugins/*/**",
+    "!plugins/*/evals/**",
+    "!plugins/*/README.md"
   ],
   "engines": {
     "dsh": ">=0.3.0-rc.4"

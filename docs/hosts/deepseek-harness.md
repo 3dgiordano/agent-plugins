@@ -56,6 +56,18 @@ before it carries none, and the install refuses it. To uninstall, run
 `dsh plugin --profile desktop remove 3dgiordano-agent-plugins`. The bridge
 stays installed, since other mods may use it.
 
+An `add` that failed partway can leave the bundle installed but off in the
+profile, and adding it again does not turn it on: remove it, then add it
+again.
+
+The copies are in
+`~/.dsh/profiles/<profile>/node_modules/3dgiordano-agent-plugins/plugins/`
+(`$DSH_HOME` instead of `~/.dsh` when it is set). Each plugin is copied
+whole except its evals and README, so `node scripts/pluginsource.js <folder>`
+prints the fingerprint the release's notes list for it. That holds from the
+release after v0.24.0: v0.24.0's bundle left out the other hosts' adapters,
+so its copies match the tag file for file but not the fingerprint.
+
 ## How it runs
 
 DSH runs Claude Code mods through its bridge. Each plugin carries

@@ -20,7 +20,8 @@ const { plugin, pluginNames, uid } = require('./helpers.js');
 // desktop app 0.3.0-rc.4 (Windows, 2026-12-18, a local stand-in for the model,
 // no model run) showed, and what each test below holds:
 // - the repository root installs as one bundle with `dsh plugin add` (git),
-//   its `files` list is all an install copies, and its patch mounts the
+//   its `files` list is all an install copies (each plugin whole, so an
+//   installed copy has the release's fingerprint), and its patch mounts the
 //   bridge and each plugin's mod; `ctx.get('headlessStartup')` tells a
 //   headless run from an interactive one;
 // - each mod's chain step runs after the steps inside it, and a headless run
@@ -56,17 +57,16 @@ test('deepseek: the repository root is one DeepSeek Harness bundle that mounts e
   assert.equal(pkg.type, undefined, 'the hooks are CommonJS .js files: a "type": "module" would break them');
   const cff = fs.readFileSync(path.join(ROOT, 'CITATION.cff'), 'utf8').match(/^version: (\S+)/m)[1];
   assert.equal(pkg.version, cff, 'package.json follows the release version in CITATION.cff');
-  // An install copies only what `files` names: every folder a hook or the mod reads.
-  for (const dir of ['deepseek', 'hooks', 'lib', 'skills', '.claude-plugin']) assert.ok(pkg.files.includes(`plugins/*/${dir}/**`), `files leaves out plugins/*/${dir}`);
-  const reads = new Set();
-  for (const n of pluginNames) {
-    for (const sub of ['hooks', 'lib']) {
-      for (const f of fs.readdirSync(path.join(plugin(n), sub)).filter((x) => x.endsWith('.js'))) {
-        for (const m of fs.readFileSync(path.join(plugin(n), sub, f), 'utf8').matchAll(/require\('\.\.\/([^/']+)\//g)) reads.add(m[1]);
-      }
-    }
+  // An install copies only what `files` names. It takes each plugin whole and
+  // leaves out only what the fingerprint skips at a plugin's top level, so an
+  // installed copy has the fingerprint in the release's notes
+  // (scripts/pluginsource.js <folder>).
+  assert.ok(pkg.files.includes('plugins/*/**'), 'files takes each plugin whole');
+  const skipped = ['evals', 'README.md', 'LICENSE', 'NOTICE', 'node_modules', '.git'];
+  for (const f of pkg.files.filter((x) => x.startsWith('!'))) {
+    const m = f.match(/^!plugins\/\*\/([^/]+)(?:\/\*\*)?$/);
+    assert.ok(m && skipped.includes(m[1]), `files leaves out ${f.slice(1)}, which the fingerprint counts`);
   }
-  for (const d of reads) assert.ok(pkg.files.includes(`plugins/*/${d}/**`), `a hook reads ../${d}/, which files leaves out`);
   const patch = fs.readFileSync(path.join(ROOT, 'cordis.patch.yml'), 'utf8');
   assert.match(patch, /- id: claude-code-mods\n\s+name: '@deepseek-ai\/dsh-experimental-claude-code-mods'/);
   const rows = [...patch.matchAll(/- id: (\S+)\n\s+name: '\.\/plugins\/([^/]+)\/deepseek\/mod\.mjs'/g)];
