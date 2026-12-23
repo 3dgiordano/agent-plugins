@@ -28,8 +28,8 @@ its threads in two ways:
 
 Pi has been run with a stand-in model and once with a real one, and the
 Cloudroom agent once with a real one. Uncensored has not been run. v0.25.0
-gives Cloudroom and Uncensored only what the ACP row says; the release after
-it gives them what Pi gets. The ACP row was run with a stand-in agent of our own, not with any of
+gave Cloudroom and Uncensored only what the ACP row says; from v0.25.1 they
+get what Pi gets. The ACP row was run with a stand-in agent of our own, not with any of
 the agents it names. The rest of the table was read from Cloudroom's source at
 commit `7a6fe64` (app v210, core 0.1.167).
 
@@ -135,7 +135,7 @@ A Pi thread, a bug to fix, with v0.25.0 installed from `stable`:
   nothing from the plugin joined that turn.
 
 A thread of the Cloudroom agent, a ticket with a part that cannot be finished
-without a key, with the code of the release after v0.25.0:
+without a key, with the code of v0.25.1 before its release:
 
 - **Start and work:** as in Pi. The skill texts joined the turn a second after
   it opened, and one reminder (epistemic, a failed test run) while it worked.

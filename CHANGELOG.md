@@ -7,6 +7,23 @@ release.
 
 ## [Unreleased]
 
+## [0.25.1] — 2026-12-23
+
+Two fixes that the first runs of Cloudroom with a real model led to. Cloudroom's own agents get the reminders, as Pi does, and aspiration no longer counts words of a command as files read. Aspiration is the only plugin whose code changed.
+
+| Plugin | Version |
+|--------|---------|
+| executive-self-monitoring | 1.11.4 |
+| epistemic-self-monitoring | 0.8.0 |
+| persistence-self-monitoring | 0.6.1 |
+| termination-self-monitoring | 0.6.1 |
+| coverage-self-monitoring | 0.7.5 |
+| handoff-self-monitoring | 0.10.0 |
+| progress-self-monitoring | 0.11.1 |
+| integrity-self-monitoring | 0.5.1 |
+| aspiration-self-monitoring | 0.5.2 |
+| hygiene-self-monitoring | 0.5.1 |
+
 ### Changed
 
 - **Cloudroom has run with a real model.** A Pi thread and a thread of the Cloudroom agent, both on Cloudroom's Auto model: the skill texts and the reminders joined the turn, a reminder about the first close came with the second message, and the closes carried the blocks they ask for. One run each, with nothing to compare them with; the [Cloudroom page](docs/hosts/cloudroom.md) says what it shows.
@@ -2041,6 +2058,7 @@ First public release.
   on its line.
 
 [Unreleased]: https://github.com/3dgiordano/agent-plugins/compare/v0.24.0...HEAD
+[0.25.1]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.25.1
 [0.25.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.25.0
 [0.24.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.24.0
 [0.23.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.23.0

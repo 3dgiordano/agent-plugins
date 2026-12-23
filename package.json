@@ -1,6 +1,6 @@
 {
   "name": "3dgiordano-agent-plugins",
-  "version": "0.25.0",
+  "version": "0.25.1",
   "description": "The 3dgiordano agent-plugins collection for the hosts that install a repository as one package: a DeepSeek Harness bundle, where each plugin's hooks run through Claude Code's mods bridge, and a Cloudroom plugin, which runs them on the threads of agents without hooks.",
   "author": "David Giordano (3dgiordano) (https://github.com/3dgiordano)",
   "homepage": "https://github.com/3dgiordano/agent-plugins",
