@@ -7,6 +7,14 @@ release.
 
 ## [Unreleased]
 
+### Changed
+
+- **Cloudroom has run with a real model.** A Pi thread and a thread of the Cloudroom agent, both on Cloudroom's Auto model: the skill texts and the reminders joined the turn, a reminder about the first close came with the second message, and the closes carried the blocks they ask for. One run each, with nothing to compare them with; the [Cloudroom page](docs/hosts/cloudroom.md) says what it shows.
+
+### Fixed
+
+- **On Cloudroom, its own agents get the reminders.** The agents named Cloudroom and Uncensored run on Pi, which takes a message in the middle of a turn, but the plugin treated them as agents that do not: they got the skills and their first rules, and no reminder. They now get what Pi gets. Run in the app with the Cloudroom agent, not with Uncensored.
+
 ## [0.25.0] — 2026-12-23
 
 A release about one more host. Cloudroom is supported for the agents it runs that have no hooks: the repository installs there as one plugin that follows each thread and runs every plugin's own hooks on what the agent does, run so far with a stand-in model and a stand-in agent. A DeepSeek Harness install now matches the release's fingerprints. No plugin's code changed, so every plugin keeps the version it had in 0.24.0.

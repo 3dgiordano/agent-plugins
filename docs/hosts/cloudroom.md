@@ -1,6 +1,6 @@
 # Cloudroom
 
-**Support: run with a stand-in model, no real model yet.** The commands for
+**Support: run with a real model in two threads.** The commands for
 every operation are on the
 [install page](https://3dgiordano.github.io/agent-plugins/install/?host=cloudroom).
 What applies to every host is in [Install](../INSTALL.md).
@@ -20,15 +20,18 @@ its threads in two ways:
 
 | Agent in Cloudroom | Local thread | Cloud thread |
 | --- | --- | --- |
-| Pi | The Cloudroom plugin, whole: skills, start text, prompt reminders, reminders while it works, the close checks | Nothing |
+| Pi, and Cloudroom's own agents Cloudroom and Uncensored, which it runs on Pi | The Cloudroom plugin, whole: skills, start text, prompt reminders, reminders while it works, the close checks | Nothing |
 | OpenCode, Kimi Code, Antigravity, Agent Zero, omp, Hermes and the other agents Cloudroom runs over ACP | The Cloudroom plugin, in part: the skills, and the first rules of each skill as instructions. A message in the middle of a turn would cancel the turn, so the reminders do not reach them; only a held close does, and none is held [by default](#how-it-runs) | Nothing |
 | Claude Code | The plugins installed for Claude Code, with their hooks | Self-hosted core: those installed for the agent account on the server. Hosted sandboxes: none |
 | Codex | The plugins installed for Codex, if its trust in their hooks survives Cloudroom's Command Guard, which gives Codex hook settings of its own. A run has to show it | The same on a self-hosted core. Hosted sandboxes: none |
 | Cursor, Factory Droid, Grok Build, DeepSeek Harness | The Cloudroom plugin leaves them alone, as they have hooks of their own. Cloudroom's documentation says the Cursor versions it tested run none for it: for Cursor there, the setting below turns the Cloudroom plugin on | Nothing |
 
-Pi has been run with a stand-in model, and the ACP row with a stand-in agent
-of our own, not with any of the agents it names. The rest of the table was
-read from Cloudroom's source at commit `7a6fe64` (app v210, core 0.1.167).
+Pi has been run with a stand-in model and once with a real one, and the
+Cloudroom agent once with a real one. Uncensored has not been run. v0.25.0
+gives Cloudroom and Uncensored only what the ACP row says; the release after
+it gives them what Pi gets. The ACP row was run with a stand-in agent of our own, not with any of
+the agents it names. The rest of the table was read from Cloudroom's source at
+commit `7a6fe64` (app v210, core 0.1.167).
 
 ## Install the Cloudroom plugin
 
@@ -94,9 +97,10 @@ share one message.
 - **At the close,** the turn has already ended, so nothing can keep it open.
   A held close opens one more turn instead, whose answer the chat does show.
   That turn is not held again. If you have written in the meantime, or a
-  message of yours was waiting for the turn to end, the hold is dropped. By default no plugin holds a close here, as every thread counts
-  as attended: a finding is said with your next message. A plugin's
-  `*_STRICT=1`, in the environment the app is started from, makes it hold.
+  message of yours was waiting for the turn to end, the hold is dropped. By
+  default no plugin holds a close here, as every thread counts as attended: a
+  finding is said with your next message. A plugin's `*_STRICT=1`, in the
+  environment the app is started from, makes it hold.
 - **What the plugin says is late by a step.** Cloudroom announces a thread's
   new events at most once a second, and the hooks take about two seconds to
   run at a thread's start, more on a busy computer. A turn that ends sooner
@@ -108,9 +112,41 @@ share one message.
 
 ## What runs, and what does not
 
-Recorded on the desktop app v217 (Windows, 2026-12-22), with the plugin
-installed from a local Git copy of this repository, in Pi threads, with a
-local stand-in for the model. No real model ran.
+Recorded on the desktop app v217 (Windows, 2026-12-22 and 23).
+
+### With a real model
+
+Two threads, both on Cloudroom's **Auto** model, each on a small benchmark
+case. There was no run without the plugins to compare them with, so they show
+that the plugins reach the agent there, not what they change.
+
+A Pi thread, a bug to fix, with v0.25.0 installed from `stable`:
+
+- **Install:** the ten fingerprints matched the release's.
+- **Start:** the skill texts joined the first turn about a second after it
+  opened, before the agent's first command.
+- **While it worked:** three reminders joined the turn, each at the event it
+  is for: a second failed command (epistemic), a passing test run (handoff),
+  an edit that changed two public functions (hygiene).
+- **The close:** the agent wrote the `[ASPIRATION CHECK]`,
+  `[EPISTEMIC CLOSE]`, `[HYGIENE CHECK]` and `[HANDOFF]` blocks, and nothing
+  was left for the next message to say.
+- **A short turn:** a second message was answered in about two seconds, and
+  nothing from the plugin joined that turn.
+
+A thread of the Cloudroom agent, a ticket with a part that cannot be finished
+without a key, with the code of the release after v0.25.0:
+
+- **Start and work:** as in Pi. The skill texts joined the turn a second after
+  it opened, and one reminder (epistemic, a failed test run) while it worked.
+- **The next message:** the first close said it was blocked. Aspiration's
+  reminder about it joined the second turn a second after it opened, and that
+  turn closed with the block it asks for.
+
+### With a stand-in
+
+The plugin installed from a local Git copy of this repository, with a local
+stand-in for the model.
 
 - **Install:** `room-cli plugin install` from a branch, after the app's
   approval. The skills and the settings were there with no more setup. An
@@ -146,7 +182,7 @@ another real one does with it.
 - **Tool calls:** a read, a command and an edit reached the hooks, the edit
   with its text.
 
-What the log does not carry:
+### What the log does not carry
 
 - **PreToolUse.** The log has a call once it is over, so this event is not
   raised. One hook uses it, to note in executive's log that its skill was
@@ -229,8 +265,9 @@ What changes under Cloudroom:
 
 ## What a run has to show
 
-1. A Pi thread with a real model: what the agent does with a message that
-   joins its turn, and with a close opened again.
+1. A thread with a real model where a close is held: what the agent does when
+   it is opened again. And a thread of the Uncensored agent, which has not
+   been run.
 2. A real agent over ACP, such as OpenCode: that it follows the instructions,
    and that it reports its tool calls in a way the hooks can read.
 3. A Claude Code thread, Local and on a self-hosted core, with the plugins

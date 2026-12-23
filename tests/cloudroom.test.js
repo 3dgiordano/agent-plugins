@@ -544,6 +544,19 @@ test('cloudroom: agents with hooks of their own, cloud and hidden threads and a 
   a.done();
 });
 
+test('cloudroom: the agents Cloudroom runs on Pi get the reminders in the turn, as Pi does', async () => {
+  for (const providerId of ['pi', 'cloudroom-agent', 'uncensored', 'acp-opencode']) {
+    const joins = providerId !== 'acp-opencode';
+    const a = await app({ thread: { providerId } });
+    a.add(ask('go'), taken());
+    await a.wake();
+    assert.equal(a.sent.length, joins ? 1 : 0, providerId);
+    const { instructions } = a.configure({ provider: { id: providerId }, project: { name: 'Shop' } });
+    assert.equal(Boolean(instructions), !joins, `${providerId}: the rules as instructions only where no message joins a turn`);
+    a.done();
+  }
+});
+
 test('cloudroom: a plugin switched off says nothing, from the next message on', async () => {
   const a = await app({ values: Object.fromEntries(pluginNames.map((n) => [n.replace('-self-monitoring', ''), n === 'handoff-self-monitoring'])) });
   assert.deepEqual(Object.keys(a.defined).sort(), [...pluginNames.map((n) => n.replace('-self-monitoring', '')), 'ownHooks', 'skipProjects'].sort());

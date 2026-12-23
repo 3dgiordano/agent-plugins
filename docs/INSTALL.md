@@ -19,7 +19,7 @@ page of its own with what was checked there.
 | Factory Droid | Built from its documentation, not run yet | [Factory Droid](hosts/factory-droid.md) |
 | Qwen Code | Built from its source, not run yet | [Qwen Code](hosts/qwen-code.md) |
 | DeepSeek Harness | Run with a stand-in model, no real model yet | [DeepSeek Harness](hosts/deepseek-harness.md) |
-| Cloudroom | Run with a stand-in model, no real model yet | [Cloudroom](hosts/cloudroom.md) |
+| Cloudroom | Run with a real model in two threads | [Cloudroom](hosts/cloudroom.md) |
 
 Any other Agent Skills or Agent Plugins client gets the skills and no hooks.
 

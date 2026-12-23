@@ -11,9 +11,10 @@
  *   Cloudroom gives it to the agent and leaves it out of the chat. While the
  *   agent works it joins the running turn. A held close opens one more turn,
  *   whose answer the person does see.
- * - Pi, Codex and Claude Code take a message in the middle of a turn. The
- *   other agents would have their turn cancelled by one, so they get the first
- *   rules of each skill as instructions, and a message only at a held close.
+ * - Pi, Cloudroom's own agents, Codex and Claude Code take a message in the
+ *   middle of a turn. The other agents would have their turn cancelled by one,
+ *   so they get the first rules of each skill as instructions, and a message
+ *   only at a held close.
  * - An agent with hooks of its own (Claude Code, Codex, Cursor, Droid, Grok
  *   Build, DeepSeek Harness) is left alone unless a setting says otherwise:
  *   with the plugins installed there too, everything would be said twice.
@@ -29,7 +30,8 @@ import { createRunner, loadPlugins } from './hooks.mjs';
 import { createWatcher } from './watch.mjs';
 
 // Agents whose bridge puts a message into the running turn (`steerMode: "inject"`).
-const JOINS = new Set(['pi', 'codex', 'claude-code']);
+// `cloudroom-agent` and `uncensored` are Cloudroom's own agents, which it runs on Pi.
+const JOINS = new Set(['pi', 'cloudroom-agent', 'uncensored', 'codex', 'claude-code']);
 // Agents that run hooks themselves, where this repository has an adapter for them.
 const OWN_HOOKS = new Set(['claude-code', 'codex', 'acp-cursor', 'acp-droid', 'acp-grok', 'acp-dsh']);
 

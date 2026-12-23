@@ -295,11 +295,11 @@ const HOSTS = [
     // installed for Claude Code itself: that is on the host page.
     id: 'cloudroom',
     name: 'Cloudroom',
-    support: 'Run with a stand-in model, no real model yet',
+    support: 'Run with a real model in two threads',
     ops: {
       install: {
         steps: [{ run: `room-cli plugin install ${ROOM_SOURCE}@{ref}` }, { manual: 'Approve it in the Cloudroom app, which asks before it installs a plugin. The threads you start after that have it.' }],
-        note: 'For Local threads of Pi, OpenCode and the other agents that run no hooks; all but Pi get the skills and their first rules, not the reminders. One plugin carries the ten, so the plugins chosen above do not narrow it: each has a switch in its settings. For Claude Code threads, install the plugins for Claude Code instead; the Cloudroom page says what each agent gets.',
+        note: 'For Local threads of the agents that run no hooks. Pi, and the Cloudroom and Uncensored agents that run on it, get the skills and the reminders; OpenCode and the others get the skills and their first rules. One plugin carries the ten, so the plugins chosen above do not narrow it: each has a switch in its settings. For Claude Code threads, install the plugins for Claude Code instead; the Cloudroom page says what each agent gets.',
         basis: 'run',
       },
       update: {

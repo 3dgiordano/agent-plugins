@@ -114,7 +114,7 @@ The skills and the blocks work in any language; field names and status words sta
 
 ### Does it work the same on every host?
 
-The skill is the same everywhere. Claude Code and Codex get every hook. Cursor gets fewer (it has no event to remind the agent after its final message), on Cloudroom Pi gets them a step late, from outside, and other Agent Skills clients get the skill only. The table is in [HOW-IT-WORKS.md](HOW-IT-WORKS.md#where-it-runs-and-where-it-is-weaker).
+The skill is the same everywhere. Claude Code and Codex get every hook. Cursor gets fewer (it has no event to remind the agent after its final message), on Cloudroom Pi and the agents built on it get them a step late, from outside, and other Agent Skills clients get the skill only. The table is in [HOW-IT-WORKS.md](HOW-IT-WORKS.md#where-it-runs-and-where-it-is-weaker).
 
 ### I work on agents or evaluation. How can I help?
 
