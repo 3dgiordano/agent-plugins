@@ -14,6 +14,7 @@ release.
 ### Fixed
 
 - **On Cloudroom, its own agents get the reminders.** The agents named Cloudroom and Uncensored run on Pi, which takes a message in the middle of a turn, but the plugin treated them as agents that do not: they got the skills and their first rules, and no reminder. They now get what Pi gets. Run in the app with the Cloudroom agent, not with Uncensored.
+- **Aspiration counts only the project's files as read (aspiration 0.5.2).** A close short of the objective is asked what was not looked at, with how many of the project's files the session read. Every word with a dot in a shell command counted as a file, `process.env` and `0.92` in an inline script too, so the line could say "read 21 of the project's 6 files". A name now counts when it is a file of the project, once however it is written.
 
 ## [0.25.0] — 2026-12-23
 

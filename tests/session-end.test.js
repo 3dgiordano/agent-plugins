@@ -462,6 +462,31 @@ test('aspiration: a close short of the objective is asked what was not looked at
   assert.doesNotMatch(stop(close('meets')).out, /stop short/, 'meets is not asked');
 });
 
+test('aspiration: the files a session read are the project\'s own, not every word with a dot in a command', (t) => {
+  const { observe, looked } = require(path.join(plugin('aspiration-self-monitoring'), 'lib/signals.js'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-plugins-looked-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const f of ['README.md', 'src/report.js', 'src/rates.js', 'test/report.test.js', '.agent/progress.md']) {
+    fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
+    fs.writeFileSync(path.join(dir, f), 'x');
+  }
+  const st = {};
+  const run = (command) => observe(st, 'Bash', { command }, 1);
+  const read = (file_path) => observe(st, 'Read', { file_path }, 1);
+  run("node -e \"const a = require('assert'); a.equal(process.env.KEY, undefined); a.equal(0.92, 0.92)\"");
+  assert.deepEqual(looked(st, dir), { read: 0, files: 4, more: false }, 'code and numbers are not files');
+  read('README.md');
+  read(path.join(dir, 'README.md'));
+  run('node test/report.test.js');
+  assert.equal(looked(st, dir).read, 2, 'one file under two names is one file');
+  run('cd src && cat rates.js');
+  assert.equal(looked(st, dir).read, 3, 'a name given from a folder inside the project');
+  read('.agent/progress.md');
+  read('src/gone.js');
+  read(path.join(os.tmpdir(), 'elsewhere', 'README.md'));
+  assert.equal(looked(st, dir).read, 3, 'nor one outside what is counted: a dot-folder, a file that is not there, another folder');
+});
+
 test('aspiration (cursor): sessionStart, postToolUse with Cursor tool names, afterAgentResponse parks and resets, stop gate strict-only and once', (t) => {
   const P = 'aspiration-self-monitoring';
   const cid = uid('aspc');

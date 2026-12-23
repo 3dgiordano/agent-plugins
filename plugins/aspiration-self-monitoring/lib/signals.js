@@ -166,24 +166,44 @@ function seen(st, f) {
 
 // How much of the project the session opened, as two counts: the files it
 // read, and the files the project has (dot-folders and node_modules aside,
-// counted up to MAX_COUNT). Nothing is opened to count them.
+// counted up to MAX_COUNT). A path a command names is any word with a dot in
+// it, `process.env` and `0.92` too, so only one that is a file of the project
+// counts: by its path, or by its end when the command ran in a folder inside.
+// Past MAX_COUNT the files not walked are asked for by name. None is opened.
 function looked(st, dir) {
   if (!dir) return null;
-  const root = norm(require('path').resolve(dir)).replace(/\/$/, '');
-  const read = Object.keys((st && st.seen) || {}).filter((k) => !/^([a-z]:)?\//.test(k) || k === root || k.startsWith(root + '/')).length;
-  let files = 0;
-  const stack = [dir];
+  const path = require('path');
+  const fs = require('fs');
+  const top = path.resolve(dir);
+  const root = norm(top).replace(/\/$/, '');
+  const files = new Set();
+  const stack = [''];
   try {
-    while (stack.length && files < MAX_COUNT) {
+    while (stack.length && files.size < MAX_COUNT) {
       const d = stack.pop();
-      for (const e of require('fs').readdirSync(d, { withFileTypes: true })) {
+      for (const e of fs.readdirSync(path.join(top, d), { withFileTypes: true })) {
         if (e.name.startsWith('.') || e.name === 'node_modules') continue;
-        if (e.isDirectory()) stack.push(require('path').join(d, e.name));
-        else if (e.isFile() && ++files >= MAX_COUNT) break;
+        const rel = d ? d + '/' + e.name : e.name;
+        if (e.isDirectory()) stack.push(rel);
+        else if (e.isFile() && files.add(rel).size >= MAX_COUNT) break;
       }
     }
   } catch (_) { return null; }
-  return { read, files, more: files >= MAX_COUNT };
+  const more = files.size >= MAX_COUNT;
+  const list = [...files].map(norm);
+  const names = new Set(list);
+  const read = new Set();
+  for (const k of Object.keys((st && st.seen) || {})) {
+    const inside = k.startsWith(root + '/');
+    if (!inside && /^([a-z]:)?\//.test(k)) continue;
+    const rel = inside ? k.slice(root.length + 1) : k;
+    const file = names.has(rel) ? rel : inside ? null : list.find((n) => n.endsWith('/' + rel));
+    if (file) read.add(file);
+    else if (more && !/(^|\/)(\.|node_modules\/)/.test(rel)) {
+      try { if (fs.statSync(path.join(top, rel)).isFile()) read.add(rel); } catch (_) {}
+    }
+  }
+  return { read: read.size, files: files.size, more };
 }
 
 /*
