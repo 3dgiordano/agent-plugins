@@ -84,6 +84,15 @@ questions — so the design is agreed before code is written.
   skips, so an installed copy has the release's fingerprint.
   `tests/deepseek.test.js` checks both, holds the copies equal and drives
   the mod with the plugins' own hooks.
+- **Cloudroom runs `hooks/` from a thread's log.** `cloudroom/` is one plugin
+  for the ten: `watch.mjs` follows a thread, `events.mjs` turns its rows into
+  Claude Code's events and payloads, `hooks.mjs` runs `hooks/hooks.json`, and
+  `server.mjs` is what Cloudroom loads, with the settings. A hook needs no
+  Cloudroom case. A new plugin gets its `skills` folder in the `room` block of
+  `package.json`; its switch comes from its manifest. The package must not say
+  `"type": "module"`, as the hooks are CommonJS. What the log cannot carry is
+  in docs/hosts/cloudroom.md. `tests/cloudroom.test.js` drives it with the
+  plugins' own hooks and with recorded threads.
 - **Copilot CLI runs `hooks/` too, from its own file.** Copilot takes a
   plugin's hooks from `com.github.copilot/hooks/hooks.json`; run
   `node scripts/copilot-hooks.js` after any change to `hooks/hooks.json` (the
@@ -526,7 +535,8 @@ release number that only says "which changelog is this". Cutting one:
    the repo version and date; list each plugin's version in it. Set the same
    version and date in `CITATION.cff` (`version.js --check` fails until it
    matches), and the same version in the root `package.json`, the DeepSeek
-   Harness bundle (`tests/deepseek.test.js` fails until it matches). Each
+   Harness bundle and Cloudroom plugin (`tests/deepseek.test.js` fails until
+   it matches). Each
    plugin is at most one step above the last release, and a step above it
    if its code changed (`node scripts/pluginsource.js`, in CI).
 3. Commit, tag with an annotated tag (`git tag -a vX.Y.Z -m "3dgiordano-agent-plugins X.Y.Z"`,

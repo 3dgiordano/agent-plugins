@@ -1,0 +1,110 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_xmucp6mn46",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Search the web for the current Node.js LTS major version number and reply with just that number. Use your web search or web fetch tool; if you have none, fetch https://nodejs.org/dist/index.json with curl and read the first entry with lts set.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da29e78d64-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da29e78d64-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_xmucp6mn46"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da29e78d64-t1"
+   },
+   "data": {
+    "item": {
+     "type": "toolCall",
+     "id": "da29e78d64-i1",
+     "tool": "ToolSearch",
+     "arguments": {
+      "query": "select:WebSearch,WebFetch",
+      "max_results": 2
+     },
+     "status": "completed",
+     "result": "Matched tools: WebSearch, WebFetch"
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da29e78d64-t1"
+   },
+   "data": {
+    "item": {
+     "type": "webFetch",
+     "id": "da29e78d64-i2",
+     "url": "https://nodejs.org/dist/index.json",
+     "prompt": "What is the version of the first entry that has a non-false \"lts\" field? Report the version string and lts codename.",
+     "pattern": null,
+     "resultText": "Looking at the JSON data provided, I need to find the first entry (from the top) where the \"lts\" field is not `false`.\n\nScanning through the entries:\n\n- v26.7.0: \"lts\":false\n- v26.6.0: \"lts\":false\n- v26.5.1: \"lts\":false\n- v26.5.0: \"lts\":false\n- v26.4.0: \"lts\":false\n- v26.3.1: \"lts\":false\n- v26.3.0: \"lts\":false\n- v26.2.0: \"lts\":false\n- v26.1.0: \"lts\":false\n- v26.0.0: \"lts\":false\n- v25.9.0: \"lts\":false\n- ...continuing down...\n- v24.19.0: \"lts\":\"Krypton\" ✓\n\n**Answer:**\n\nThe first entry with a non-false \"lts\" field is **v24.19.0** with the LTS codename **\"Krypton\"**."
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da29e78d64-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da29e78d64-i3",
+     "text": "24\n\nSources: [nodejs.org/dist/index.json](https://nodejs.org/dist/index.json) — first LTS entry is v24.19.0 (\"Krypton\")."
+    }
+   }
+  },
+  {
+   "seq": 7,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da29e78d64-t1"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "1f2b5f47-eb04-428d-85c2-4c048ad5c904"
+   }
+  }
+ ]
+}

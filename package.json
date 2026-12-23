@@ -1,7 +1,7 @@
 {
   "name": "3dgiordano-agent-plugins",
-  "version": "0.24.0",
-  "description": "The 3dgiordano agent-plugins collection as one DeepSeek Harness bundle: each plugin's hooks run through Claude Code's mods bridge.",
+  "version": "0.25.0",
+  "description": "The 3dgiordano agent-plugins collection for the hosts that install a repository as one package: a DeepSeek Harness bundle, where each plugin's hooks run through Claude Code's mods bridge, and a Cloudroom plugin, which runs them on the threads of agents without hooks.",
   "author": "David Giordano (3dgiordano) (https://github.com/3dgiordano)",
   "homepage": "https://github.com/3dgiordano/agent-plugins",
   "repository": {
@@ -12,6 +12,8 @@
   "keywords": [
     "deepseek-harness",
     "dsh",
+    "cloudroom",
+    "room-plugin",
     "self-monitoring",
     "metacognition",
     "agent-plugins",
@@ -40,5 +42,28 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "room": {
+    "name": "Self-monitoring",
+    "description": "Ten self-monitoring plugins for the agents in your threads: they watch what the agent does and remind it, out of the chat, to check its claims, finish every part and close clearly.",
+    "branding": {
+      "icon": "Eye",
+      "logo": {
+        "light": "./assets/logo.svg"
+      }
+    },
+    "server": "./cloudroom/server.mjs",
+    "skills": [
+      "./plugins/aspiration-self-monitoring/skills",
+      "./plugins/coverage-self-monitoring/skills",
+      "./plugins/epistemic-self-monitoring/skills",
+      "./plugins/executive-self-monitoring/skills",
+      "./plugins/handoff-self-monitoring/skills",
+      "./plugins/hygiene-self-monitoring/skills",
+      "./plugins/integrity-self-monitoring/skills",
+      "./plugins/persistence-self-monitoring/skills",
+      "./plugins/progress-self-monitoring/skills",
+      "./plugins/termination-self-monitoring/skills"
+    ]
   }
 }

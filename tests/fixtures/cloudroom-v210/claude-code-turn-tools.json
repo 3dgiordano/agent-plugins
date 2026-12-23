@@ -1,0 +1,111 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_heqd62cpd8",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Read math.js, then add a `subtract(a, b)` function to it by editing the file, then run `node -e \"import(\\\"./math.js\\\").then(m => console.log(m.subtract(5, 3)))\"` in the shell and reply with the printed number only.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da0aa6d5c6-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da0aa6d5c6-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_heqd62cpd8"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da0aa6d5c6-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da0aa6d5c6-i1",
+     "command": "cat /tmp/bb-recording-ws/math.js",
+     "cwd": "",
+     "aggregatedOutput": "export function add(a, b) {\n  return a + b;\n}",
+     "exitCode": 0,
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da0aa6d5c6-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da0aa6d5c6-i2",
+     "command": "cat >> math.js << 'EOF'\n\n\nexport function subtract(a, b) {\n  return a - b;\n}\nEOF\nnode -e \"import(\\\"./math.js\\\").then(m => console.log(m.subtract(5, 3)))\"",
+     "cwd": "",
+     "aggregatedOutput": "2",
+     "exitCode": 0,
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da0aa6d5c6-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da0aa6d5c6-i3",
+     "text": "2"
+    }
+   }
+  },
+  {
+   "seq": 7,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da0aa6d5c6-t1"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "80d31fb4-e261-4847-9a6b-7478af374b7a"
+   }
+  }
+ ]
+}

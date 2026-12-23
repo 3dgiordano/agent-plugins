@@ -404,7 +404,7 @@ here is exactly what they are:
 - **Visible when it finds something.** A finding - a close without its
   block, a counter over its threshold, open items in the ledger - also shows
   you one line in the transcript (Claude Code, Codex and Qwen Code; Cursor has no field
-  for it, and Droid and Copilot CLI document none). The ledger's line comes with your first message, not when the
+  for it, Droid and Copilot CLI document none, and on Cloudroom it goes to the plugin's log). The ledger's line comes with your first message, not when the
   session opens: the desktop app does not show a notice sent at session
   start. Off per plugin with `*_NOTICE=0`.
 - **Tested as the host runs them.** CI drives every adapter with the JSON its
@@ -450,7 +450,9 @@ GitHub's "Cite this repository" ([CITATION.cff](CITATION.cff)).
 .cursor-plugin/marketplace.json   # Cursor marketplace index (same plugins)
 .agents/plugins/marketplace.json  # Codex marketplace index (same plugins)
 .factory-plugin/marketplace.json  # Factory Droid marketplace index (same plugins, Claude Code layout)
-package.json, cordis.patch.yml    # DeepSeek Harness bundle: the ten plugins' mods, installed with dsh plugin add
+package.json                      # DeepSeek Harness bundle and Cloudroom plugin: both hosts install the repository as one package
+cordis.patch.yml                  # DeepSeek Harness bundle: the ten plugins' mods, installed with dsh plugin add
+cloudroom/                        # Cloudroom plugin: follows a thread's log and runs each hooks/hooks.json on it
 plugins/<name>/
   .plugin/plugin.json             # Agent Plugins portable manifest (not at the root: see How it works)
   .claude-plugin/plugin.json      # Claude Code manifest

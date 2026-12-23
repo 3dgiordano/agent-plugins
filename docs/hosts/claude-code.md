@@ -34,7 +34,7 @@ Both commands accept `--scope <user|project|local>`:
   plugin. An update is picked up when the plugin's version changes, so a
   plugin that did not change in a release stays as it is.
 - **Pin a release.** Add the marketplace at its tag instead of `#stable`
-  (`#v0.24.0`). A marketplace update does not move a tag.
+  (`#v0.25.0`). A marketplace update does not move a tag.
 - **Change the branch or tag, or roll back.** Claude Code has no command
   to change a marketplace's ref or to install an older version. Remove the
   marketplace, which uninstalls every plugin installed from it (with their

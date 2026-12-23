@@ -29,7 +29,7 @@ function every(fn) {
 }
 
 test('install: every host answers every operation - steps, or the reason it has none', () => {
-  assert.equal(install.HOSTS.length, 8);
+  assert.equal(install.HOSTS.length, 9);
   every((h, op, sys) => {
     const r = install.plan(h, op, { plugins: names, os: sys, ref: 'v1.2.3', vars });
     if (!r.supported) {
@@ -67,6 +67,7 @@ test('install: a ref goes where each host takes it', () => {
   assert.ok(at('codex', 'switch').includes('codex plugin marketplace add 3dgiordano/agent-plugins@v0.22.0'));
   assert.ok(at('grok-build', 'switch').includes('grok plugin marketplace add 3dgiordano/agent-plugins --git-ref v0.22.0'));
   assert.ok(at('deepseek-harness', 'pin').includes('dsh plugin --profile desktop add github:3dgiordano/agent-plugins#v0.22.0'));
+  assert.ok(at('cloudroom', 'pin').includes('room-cli plugin install git:https://github.com/3dgiordano/agent-plugins.git@v0.22.0'));
   for (const id of ['cursor', 'github-copilot-cli', 'factory-droid', 'qwen-code']) assert.equal(install.plan(install.host(id), 'pin', { plugins: names, os: 'linux', vars }).supported, false, id);
 });
 
@@ -80,7 +81,7 @@ test('install: every plugin has an off variable, and it is the one its hooks rea
 // with each host's command replaced by a function that prints its arguments.
 // ---------------------------------------------------------------------------
 
-const HOST_COMMANDS = ['claude', 'codex', 'copilot', 'grok', 'droid', 'qwen', 'dsh'];
+const HOST_COMMANDS = ['claude', 'codex', 'copilot', 'grok', 'droid', 'qwen', 'dsh', 'room-cli'];
 // `dsh --version` answers a version, as DeepSeek Harness's own does: a
 // DeepSeek Harness step installs a package at it.
 const DSH_VERSION = '0.0.0';

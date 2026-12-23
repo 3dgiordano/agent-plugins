@@ -1,0 +1,89 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_es7ec7329n",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Search the web for the current Node.js LTS major version number and reply with just that number. Use your web search or web fetch tool; if you have none, fetch https://nodejs.org/dist/index.json with curl and read the first entry with lts set.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da9b283bbc-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da9b283bbc-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_es7ec7329n"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da9b283bbc-t1"
+   },
+   "data": {
+    "item": {
+     "type": "webSearch",
+     "id": "da9b283bbc-i2",
+     "queries": [
+      "site:nodejs.org Node.js current LTS version"
+     ],
+     "resultText": null
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da9b283bbc-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da9b283bbc-i3",
+     "text": "24"
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da9b283bbc-t1"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "01a02228-1024-7680-bd98-b1dd3fd15eeb"
+   }
+  }
+ ]
+}

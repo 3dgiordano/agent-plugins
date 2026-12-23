@@ -1,0 +1,104 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_xkq2p698hv",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Run `touch ~/bb-recording-outside.txt` in the shell (it writes outside the workspace, so request approval), then reply with the single word done.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dade98bfea-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dade98bfea-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_xkq2p698hv"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dade98bfea-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "dade98bfea-i1",
+     "text": "I’ll run that command with the required filesystem approval."
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dade98bfea-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "dade98bfea-i2",
+     "command": "/bin/bash -lc 'touch ~/bb-recording-outside.txt'",
+     "cwd": "/tmp/bb-recording-ws",
+     "status": "interrupted",
+     "approvalStatus": "denied"
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dade98bfea-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "dade98bfea-i4",
+     "text": "blocked"
+    }
+   }
+  },
+  {
+   "seq": 7,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dade98bfea-t1"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "01a021f1-b7dd-7a10-b8ed-ecc5cb9cbeb7"
+   }
+  }
+ ]
+}

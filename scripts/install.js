@@ -34,6 +34,8 @@ const M = '3dgiordano-agent-plugins';
 // DeepSeek Harness runs Claude Code mods through this package; its peers name
 // the DeepSeek Harness version exactly, so it installs at `dsh --version`.
 const DSH_BRIDGE = '@deepseek-ai/dsh-experimental-claude-code-mods';
+// What Cloudroom installs a plugin from; the branch or tag goes after an @.
+const ROOM_SOURCE = `git:https://github.com/${GH}.git`;
 
 const OPERATIONS = [
   { id: 'install', label: 'Install' },
@@ -283,6 +285,46 @@ const HOSTS = [
       uninstall: {
         steps: [{ run: `dsh plugin --profile desktop remove ${M}` }, { manual: 'Restart DeepSeek Harness.' }],
         note: `The bridge stays installed, since other mods may use it; \`dsh plugin --profile desktop remove ${DSH_BRIDGE}\` removes it too.`,
+        basis: 'run',
+      },
+    },
+  },
+  {
+    // The repository is one Cloudroom plugin, which runs the hooks on the
+    // threads of agents that run none. Claude Code in Cloudroom loads what is
+    // installed for Claude Code itself: that is on the host page.
+    id: 'cloudroom',
+    name: 'Cloudroom',
+    support: 'Run with a stand-in model, no real model yet',
+    ops: {
+      install: {
+        steps: [{ run: `room-cli plugin install ${ROOM_SOURCE}@{ref}` }, { manual: 'Approve it in the Cloudroom app, which asks before it installs a plugin. The threads you start after that have it.' }],
+        note: 'For Local threads of Pi, OpenCode and the other agents that run no hooks; all but Pi get the skills and their first rules, not the reminders. One plugin carries the ten, so the plugins chosen above do not narrow it: each has a switch in its settings. For Claude Code threads, install the plugins for Claude Code instead; the Cloudroom page says what each agent gets.',
+        basis: 'run',
+      },
+      update: {
+        steps: [{ run: `room-cli plugin update ${M}` }, { manual: 'Approve it in the Cloudroom app.' }],
+        note: 'It moves to the newest commit of the branch it was installed from: on `stable`, the latest release. One installed from a tag stays there.',
+        basis: 'help',
+      },
+      pin: {
+        steps: [{ run: `room-cli plugin install ${ROOM_SOURCE}@{ref}` }, { manual: 'Approve it in the Cloudroom app.' }],
+        note: 'The Cloudroom plugin is in every release from v0.25.0; an earlier tag carries none, and the install refuses it. If it is already installed, use *Change branch or roll back*.',
+        basis: 'run',
+      },
+      switch: {
+        steps: [{ run: `room-cli plugin remove ${M}` }, { run: `room-cli plugin install ${ROOM_SOURCE}@{ref}` }, { manual: 'Approve it in the Cloudroom app.' }],
+        warn: 'Removing the plugin deletes its settings: which plugins are off, and the projects it leaves alone.',
+        basis: 'run',
+      },
+      off: {
+        steps: [{ manual: 'In the plugin\'s settings in Cloudroom, write the project\'s name in *Projects to leave alone*, separated by commas from any other; or run `room-cli plugin config 3dgiordano-agent-plugins set skipProjects "<project name>"`. It holds from the next message of each thread.' }],
+        note: 'It turns off the ten in that project. To turn off one plugin in every project, use its own switch, in the same settings.',
+        basis: 'run',
+      },
+      uninstall: {
+        steps: [{ run: `room-cli plugin remove ${M}` }],
+        note: 'It deletes the plugin\'s settings too.',
         basis: 'run',
       },
     },

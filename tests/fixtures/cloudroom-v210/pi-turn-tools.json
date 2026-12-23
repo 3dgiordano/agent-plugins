@@ -1,0 +1,133 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_ktrab6difb",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Read math.js, then add a `subtract(a, b)` function to it by editing the file, then run `node -e \"import(\\\"./math.js\\\").then(m => console.log(m.subtract(5, 3)))\"` in the shell and reply with the printed number only.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da6d9d73e1-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da6d9d73e1-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_ktrab6difb"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da6d9d73e1-t1"
+   },
+   "data": {
+    "item": {
+     "type": "toolCall",
+     "id": "da6d9d73e1-i1",
+     "tool": "read",
+     "arguments": {
+      "path": "math.js"
+     },
+     "status": "completed",
+     "result": "export function add(a, b) {\n  return a + b;\n}\n"
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da6d9d73e1-t1"
+   },
+   "data": {
+    "item": {
+     "type": "fileChange",
+     "id": "da6d9d73e1-i2",
+     "changes": [
+      {
+       "path": "math.js",
+       "kind": "update"
+      }
+     ],
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da6d9d73e1-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da6d9d73e1-i3",
+     "command": "node -e \"import(\\\"./math.js\\\").then(m => console.log(m.subtract(5, 3)))\"",
+     "cwd": "/tmp/bb-recording-ws",
+     "aggregatedOutput": "2\n",
+     "exitCode": 0,
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 7,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da6d9d73e1-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da6d9d73e1-i4",
+     "text": "2"
+    }
+   }
+  },
+  {
+   "seq": 8,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da6d9d73e1-t1"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "f0a05b46"
+   }
+  }
+ ]
+}

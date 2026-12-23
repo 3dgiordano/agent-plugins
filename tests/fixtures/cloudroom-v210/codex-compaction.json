@@ -1,0 +1,391 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_f6urefffrj",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Count from 1 to 40 out loud, one number per message line, and run `sleep 2` in the shell between every number. Do not stop early.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_f6urefffrj"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da854fd132-i2",
+     "text": "1"
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da854fd132-i3",
+     "command": "/bin/bash -lc 'sleep 2'",
+     "cwd": "/tmp/bb-recording-ws",
+     "exitCode": 0,
+     "durationMs": 1853,
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da854fd132-i4",
+     "text": "2"
+    }
+   }
+  },
+  {
+   "seq": 7,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da854fd132-i5",
+     "command": "/bin/bash -lc 'sleep 2'",
+     "cwd": "/tmp/bb-recording-ws",
+     "exitCode": 0,
+     "durationMs": 1853,
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 8,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da854fd132-i6",
+     "text": "3"
+    }
+   }
+  },
+  {
+   "seq": 9,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da854fd132-i7",
+     "command": "/bin/bash -lc 'sleep 2'",
+     "cwd": "/tmp/bb-recording-ws",
+     "exitCode": 0,
+     "durationMs": 1854,
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 10,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da854fd132-i8",
+     "text": "4"
+    }
+   }
+  },
+  {
+   "seq": 11,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da854fd132-i9",
+     "command": "/bin/bash -lc 'sleep 2'",
+     "cwd": "/tmp/bb-recording-ws",
+     "exitCode": 0,
+     "durationMs": 1854,
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 12,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_sqcjrsq4n7",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Stop counting now. Instead, tell me the current git branch name and finish.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 13,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_sqcjrsq4n7"
+   }
+  },
+  {
+   "seq": 14,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da854fd132-i10",
+     "text": "5"
+    }
+   }
+  },
+  {
+   "seq": 15,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da854fd132-i11",
+     "command": "/bin/bash -lc 'sleep 2'",
+     "cwd": "/tmp/bb-recording-ws",
+     "exitCode": 0,
+     "durationMs": 1853,
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 16,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da854fd132-i13",
+     "text": "Stopping the count and checking the current branch."
+    }
+   }
+  },
+  {
+   "seq": 17,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da854fd132-i14",
+     "command": "/bin/bash -lc 'git branch --show-current'",
+     "cwd": "/tmp/bb-recording-ws",
+     "aggregatedOutput": "main\n",
+     "exitCode": 0,
+     "durationMs": 0,
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 18,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da854fd132-i15",
+     "text": "Current git branch: `main`"
+    }
+   }
+  },
+  {
+   "seq": 19,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t1"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "01a021e5-8334-74f2-8afc-75ee97e98d52"
+   }
+  },
+  {
+   "seq": 20,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_62dt5w3bnz",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "/compact",
+      "mentions": [
+       {
+        "start": 0,
+        "end": 8,
+        "resource": {
+         "kind": "command",
+         "trigger": "/",
+         "name": "compact",
+         "source": "command",
+         "origin": "builtin",
+         "label": "compact",
+         "argumentHint": null
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "seq": 21,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t2"
+   },
+   "data": {}
+  },
+  {
+   "seq": 22,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t2"
+   },
+   "data": {
+    "clientRequestId": "creq_62dt5w3bnz"
+   }
+  },
+  {
+   "seq": 23,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t2"
+   },
+   "data": {
+    "item": {
+     "type": "contextCompaction",
+     "id": "da854fd132-i16"
+    }
+   }
+  },
+  {
+   "seq": 24,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da854fd132-t2"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "01a02228-eb7d-7030-9c24-07b98f02dbef"
+   }
+  }
+ ]
+}

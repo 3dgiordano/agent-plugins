@@ -1,0 +1,163 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_k3b242v8nn",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Read math.js, then add a `subtract(a, b)` function to it by editing the file, then run `node -e \"import(\\\"./math.js\\\").then(m => console.log(m.subtract(5, 3)))\"` in the shell and reply with the printed number only.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dacc5f121b-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dacc5f121b-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_k3b242v8nn"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dacc5f121b-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "dacc5f121b-i2",
+     "text": "I'll read `math.js`, add `subtract`, then run the node check and reply with only the printed number."
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dacc5f121b-t1"
+   },
+   "data": {
+    "item": {
+     "type": "toolCall",
+     "id": "dacc5f121b-i3",
+     "tool": "read",
+     "arguments": {},
+     "status": "completed",
+     "result": {
+      "content": "export function add(a, b) {\n  return a + b;\n}\n\nexport function subtract(a, b) {\n  return a - b;\n}\n\nexport function subtract(a, b) {\n  return a - b;\n}\n\n\nexport function subtract(a, b) {\n  return a - b;\n}\n"
+     }
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dacc5f121b-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "dacc5f121b-i5",
+     "text": "`math.js` already has duplicate `subtract` exports; I'll clean that to a single function, then run the check."
+    }
+   }
+  },
+  {
+   "seq": 7,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dacc5f121b-t1"
+   },
+   "data": {
+    "item": {
+     "type": "fileChange",
+     "id": "dacc5f121b-i6",
+     "changes": [
+      {
+       "path": "/tmp/bb-recording-ws/math.js",
+       "kind": "update",
+       "diff": "--- a/tmp/bb-recording-ws/math.js\n+++ b/tmp/bb-recording-ws/math.js\n-\n-export function subtract(a, b) {\n-  return a - b;\n-}\n-\n-\n-export function subtract(a, b) {\n-  return a - b;\n-}\n"
+      }
+     ],
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 8,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dacc5f121b-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "dacc5f121b-i8",
+     "command": "node -e \"import(\\\"./math.js\\\").then(m => console.log(m.subtract(5, 3)))\"",
+     "cwd": "/tmp/bb-recording-ws",
+     "aggregatedOutput": "2\n",
+     "exitCode": 0,
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 9,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dacc5f121b-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "dacc5f121b-i10",
+     "text": "2"
+    }
+   }
+  },
+  {
+   "seq": 10,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dacc5f121b-t1"
+   },
+   "data": {
+    "status": "completed"
+   }
+  }
+ ]
+}

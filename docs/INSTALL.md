@@ -19,6 +19,7 @@ page of its own with what was checked there.
 | Factory Droid | Built from its documentation, not run yet | [Factory Droid](hosts/factory-droid.md) |
 | Qwen Code | Built from its source, not run yet | [Qwen Code](hosts/qwen-code.md) |
 | DeepSeek Harness | Run with a stand-in model, no real model yet | [DeepSeek Harness](hosts/deepseek-harness.md) |
+| Cloudroom | Run with a stand-in model, no real model yet | [Cloudroom](hosts/cloudroom.md) |
 
 Any other Agent Skills or Agent Plugins client gets the skills and no hooks.
 
@@ -41,7 +42,9 @@ Any other Agent Skills or Agent Plugins client gets the skills and no hooks.
   close checks (read from its source; not run there yet,
   [Qwen Code](hosts/qwen-code.md)). DeepSeek Harness runs them through
   Claude Code's mods bridge, which it installs with the plugins
-  ([DeepSeek Harness](hosts/deepseek-harness.md)).
+  ([DeepSeek Harness](hosts/deepseek-harness.md)). Cloudroom's
+  plugin runs them with the Node inside the Cloudroom app, and installing it
+  needs `git` ([Cloudroom](hosts/cloudroom.md)).
 - Nothing else: no build step, no install script, no service.
 
 What this repository's own test pipeline, evals and bench need is in
@@ -49,7 +52,7 @@ What this repository's own test pipeline, evals and bench need is in
 
 ## Releases, branches and tags
 
-A release is a tag (`v0.24.0`) and a GitHub Release that lists each
+A release is a tag (`v0.25.0`) and a GitHub Release that lists each
 plugin's version and fingerprint. The `stable` branch is moved to each
 release tag and to nothing else. `main` carries the work between releases:
 a plugin there can hold unfinished changes under the version number of the
@@ -57,8 +60,8 @@ next release, and since the number does not change again before the
 release, the later fixes under it never reach a copy installed from `main`.
 
 - **Install from `stable`** where the host takes a branch: Claude Code
-  (`#stable`), Codex (`@stable`), Grok Build (`--git-ref stable`) and
-  DeepSeek Harness (`#stable`). Qwen
+  (`#stable`), Codex (`@stable`), Grok Build (`--git-ref stable`),
+  DeepSeek Harness (`#stable`) and Cloudroom (`@stable`). Qwen
   Code installs from the latest release, the commit `stable` points at.
   Copilot CLI, Cursor and Factory Droid install from `main` for now: their
   marketplace add documents no branch or tag, or it has not been run with
@@ -72,7 +75,9 @@ release, the later fixes under it never reach a copy installed from `main`.
   at the tag or branch you want, and install the plugins again. This is also
   the way onto `stable` for an install made before it existed, which follows
   `main`. DeepSeek Harness needs none of this: adding the bundle again at
-  another tag or branch replaces the one it was installed from.
+  another tag or branch replaces the one it was installed from. On
+  Cloudroom, remove the plugin and install it again at the other ref; that
+  deletes its settings.
 - **Check which code you have.** From a checkout of this repository,
   `node scripts/pluginsource.js <folder>` prints a plugin folder's
   fingerprint and version, to hold against the table in the Release, and
@@ -88,7 +93,8 @@ release, the later fixes under it never reach a copy installed from `main`.
   is started from. DeepSeek Harness's desktop app runs every project of a
   profile in one process it starts itself, so there a plugin is turned off
   for the whole profile: its row in **Plugins**, under the
-  3dgiordano-agent-plugins bundle.
+  3dgiordano-agent-plugins bundle. Cloudroom's plugin has a switch for each
+  of the ten and a list of projects to leave alone, in its settings.
 
   | Plugin | Variable |
   | --- | --- |
@@ -122,4 +128,6 @@ same `<plugin>@3dgiordano-agent-plugins` name.
 On DeepSeek Harness, `dsh plugin --profile <profile> add /path/to/agent-plugins`
 links the checkout as the bundle, after the bridge is installed as the
 install page says. A link follows the checkout: restart DeepSeek Harness to
-load a change.
+load a change. On Cloudroom, `room-cli plugin install /path/to/agent-plugins`
+installs the checkout in place, and
+`room-cli plugin reload 3dgiordano-agent-plugins` loads a change.

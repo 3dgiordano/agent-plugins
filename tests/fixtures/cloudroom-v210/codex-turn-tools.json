@@ -1,0 +1,151 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_vg48v3q629",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Read math.js, then add a `subtract(a, b)` function to it by editing the file, then run `node -e \"import(\\\"./math.js\\\").then(m => console.log(m.subtract(5, 3)))\"` in the shell and reply with the printed number only.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da901b9f76-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da901b9f76-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_vg48v3q629"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da901b9f76-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da901b9f76-i1",
+     "text": "I’ll inspect and edit `math.js`, then run the exact verification command."
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da901b9f76-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da901b9f76-i2",
+     "command": "/bin/bash -lc \"sed -n '1,200p' math.js\"",
+     "cwd": "/tmp/bb-recording-ws",
+     "aggregatedOutput": "export function add(a, b) {\n  return a + b;\n}\n",
+     "exitCode": 0,
+     "durationMs": 0,
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da901b9f76-t1"
+   },
+   "data": {
+    "item": {
+     "type": "fileChange",
+     "id": "da901b9f76-i3",
+     "changes": [
+      {
+       "path": "/tmp/bb-recording-ws/math.js",
+       "kind": "update",
+       "diff": "@@ -4,2 +4,6 @@\n \n+export function subtract(a, b) {\n+  return a - b;\n+}\n+\n \n"
+      }
+     ],
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 7,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da901b9f76-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da901b9f76-i4",
+     "command": "/bin/bash -lc \"node -e 'import(\\\"./math.js\\\").then(m => console.log(m.subtract(5, 3)))'\"",
+     "cwd": "/tmp/bb-recording-ws",
+     "aggregatedOutput": "2\n",
+     "exitCode": 0,
+     "durationMs": 0,
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 8,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da901b9f76-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da901b9f76-i5",
+     "text": "2"
+    }
+   }
+  },
+  {
+   "seq": 9,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da901b9f76-t1"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "01a021e4-ff0a-7bf3-8023-962ba8347adf"
+   }
+  }
+ ]
+}

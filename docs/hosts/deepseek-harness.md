@@ -64,9 +64,9 @@ The copies are in
 `~/.dsh/profiles/<profile>/node_modules/3dgiordano-agent-plugins/plugins/`
 (`$DSH_HOME` instead of `~/.dsh` when it is set). Each plugin is copied
 whole except its evals and README, so `node scripts/pluginsource.js <folder>`
-prints the fingerprint the release's notes list for it. That holds from the
-release after v0.24.0: v0.24.0's bundle left out the other hosts' adapters,
-so its copies match the tag file for file but not the fingerprint.
+prints the fingerprint the release's notes list for it. That holds from
+v0.25.0: v0.24.0's bundle left out the other hosts' adapters, so its copies
+match the tag file for file but not the fingerprint.
 
 ## How it runs
 

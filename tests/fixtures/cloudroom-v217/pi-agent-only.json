@@ -1,0 +1,532 @@
+{
+ "cwd": "/work/project",
+ "rows": [
+  {
+   "id": "evt_1",
+   "scope": {
+    "kind": "thread"
+   },
+   "threadId": "thr_1",
+   "seq": 1,
+   "createdAt": 1790000000000,
+   "type": "client/turn/requested",
+   "data": {
+    "direction": "outbound",
+    "requestId": "creq_1",
+    "source": "spawn",
+    "initiator": "user",
+    "senderThreadId": null,
+    "appSurface": "api",
+    "systemMessageKind": "unlabeled",
+    "systemMessageSubject": null,
+    "input": [
+     {
+      "type": "text",
+      "text": "Look at math.js",
+      "mentions": []
+     }
+    ],
+    "target": {
+     "kind": "thread-start"
+    },
+    "request": {
+     "method": "thread/start",
+     "params": {}
+    },
+    "execution": {
+     "model": "stand-in/stand-in",
+     "serviceTier": "default",
+     "reasoningLevel": "none",
+     "permissionMode": "full",
+     "source": "client/turn/requested"
+    }
+   }
+  },
+  {
+   "id": "evt_2",
+   "scope": {
+    "kind": "thread"
+   },
+   "threadId": "thr_1",
+   "seq": 2,
+   "createdAt": 1790000000010,
+   "type": "client/thread/start",
+   "data": {
+    "direction": "outbound",
+    "source": "spawn",
+    "initiator": "user",
+    "request": {
+     "method": "thread/start",
+     "params": {}
+    }
+   }
+  },
+  {
+   "id": "evt_3",
+   "scope": {
+    "kind": "thread"
+   },
+   "threadId": "thr_1",
+   "seq": 8,
+   "createdAt": 1790000012086,
+   "type": "thread/identity",
+   "data": {
+    "providerThreadId": "pi_1"
+   }
+  },
+  {
+   "id": "evt_4",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 10,
+   "createdAt": 1790000012098,
+   "type": "turn/started",
+   "data": {
+    "providerThreadId": "pi_1"
+   }
+  },
+  {
+   "id": "evt_5",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 11,
+   "createdAt": 1790000012098,
+   "type": "turn/input/accepted",
+   "data": {
+    "providerThreadId": "pi_1",
+    "clientRequestId": "creq_1"
+   }
+  },
+  {
+   "id": "evt_6",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 12,
+   "createdAt": 1790000012321,
+   "type": "item/started",
+   "data": {
+    "providerThreadId": "pi_1",
+    "item": {
+     "type": "fileRead",
+     "id": "s1-i7",
+     "path": "math.js",
+     "cmd": "read { path: math.js }",
+     "status": "pending"
+    }
+   }
+  },
+  {
+   "id": "evt_7",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 13,
+   "createdAt": 1790000012404,
+   "type": "item/completed",
+   "data": {
+    "providerThreadId": "pi_1",
+    "item": {
+     "type": "fileRead",
+     "id": "s1-i7",
+     "path": "math.js",
+     "cmd": "read { path: math.js }",
+     "status": "completed"
+    }
+   }
+  },
+  {
+   "id": "evt_8",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 15,
+   "createdAt": 1790000012404,
+   "type": "item/started",
+   "data": {
+    "providerThreadId": "pi_1",
+    "item": {
+     "type": "commandExecution",
+     "id": "s1-i8",
+     "command": "sleep 8; echo slept",
+     "cwd": "/work/project",
+     "status": "pending",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "id": "evt_9",
+   "scope": {
+    "kind": "thread"
+   },
+   "threadId": "thr_1",
+   "seq": 16,
+   "createdAt": 1790000013323,
+   "type": "client/turn/requested",
+   "data": {
+    "direction": "outbound",
+    "requestId": "creq_2",
+    "source": "tell",
+    "initiator": "user",
+    "senderThreadId": null,
+    "appSurface": "api",
+    "systemMessageKind": "unlabeled",
+    "systemMessageSubject": null,
+    "input": [
+     {
+      "type": "text",
+      "text": "While you work: end your final answer with the word PAPAYA on its own line.",
+      "mentions": [],
+      "visibility": "agent-only"
+     }
+    ],
+    "target": {
+     "kind": "auto",
+     "expectedTurnId": "s1-t4"
+    },
+    "request": {
+     "method": "turn/start",
+     "params": {}
+    },
+    "execution": {
+     "model": "stand-in/stand-in",
+     "serviceTier": "default",
+     "reasoningLevel": "none",
+     "permissionMode": "full",
+     "source": "client/turn/requested"
+    }
+   }
+  },
+  {
+   "id": "evt_10",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 17,
+   "createdAt": 1790000013977,
+   "type": "turn/input/accepted",
+   "data": {
+    "providerThreadId": "pi_1",
+    "clientRequestId": "creq_2"
+   }
+  },
+  {
+   "id": "evt_11",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 18,
+   "createdAt": 1790000021044,
+   "type": "item/commandExecution/outputDelta",
+   "data": {
+    "providerThreadId": "pi_1",
+    "itemId": "s1-i8",
+    "delta": "slept\n"
+   }
+  },
+  {
+   "id": "evt_12",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 19,
+   "createdAt": 1790000021044,
+   "type": "item/completed",
+   "data": {
+    "providerThreadId": "pi_1",
+    "item": {
+     "type": "commandExecution",
+     "id": "s1-i8",
+     "command": "sleep 8; echo slept",
+     "cwd": "/work/project",
+     "status": "completed",
+     "approvalStatus": null,
+     "aggregatedOutput": "slept\n",
+     "exitCode": 0
+    }
+   }
+  },
+  {
+   "id": "evt_13",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 21,
+   "createdAt": 1790000021088,
+   "type": "item/started",
+   "data": {
+    "providerThreadId": "pi_1",
+    "item": {
+     "type": "fileChange",
+     "id": "s1-i9",
+     "changes": [
+      {
+       "path": "math.js",
+       "kind": "update"
+      }
+     ],
+     "status": "pending",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "id": "evt_14",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 22,
+   "createdAt": 1790000021088,
+   "type": "item/completed",
+   "data": {
+    "providerThreadId": "pi_1",
+    "item": {
+     "type": "fileChange",
+     "id": "s1-i9",
+     "changes": [
+      {
+       "path": "math.js",
+       "kind": "update"
+      }
+     ],
+     "status": "completed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "id": "evt_15",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 24,
+   "createdAt": 1790000021121,
+   "type": "item/started",
+   "data": {
+    "providerThreadId": "pi_1",
+    "item": {
+     "type": "agentMessage",
+     "id": "s1-i10",
+     "text": ""
+    }
+   }
+  },
+  {
+   "id": "evt_16",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 25,
+   "createdAt": 1790000021121,
+   "type": "item/agentMessage/delta",
+   "data": {
+    "providerThreadId": "pi_1",
+    "itemId": "s1-i10",
+    "delta": "The file has one function.\nPAPAYA"
+   }
+  },
+  {
+   "id": "evt_17",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 27,
+   "createdAt": 1790000021121,
+   "type": "item/completed",
+   "data": {
+    "providerThreadId": "pi_1",
+    "item": {
+     "type": "agentMessage",
+     "id": "s1-i10",
+     "text": "The file has one function.\nPAPAYA"
+    }
+   }
+  },
+  {
+   "id": "evt_18",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t4"
+   },
+   "threadId": "thr_1",
+   "seq": 29,
+   "createdAt": 1790000021121,
+   "type": "turn/completed",
+   "data": {
+    "providerThreadId": "pi_1",
+    "status": "completed",
+    "providerCheckpointId": "c"
+   }
+  },
+  {
+   "id": "evt_19",
+   "scope": {
+    "kind": "thread"
+   },
+   "threadId": "thr_1",
+   "seq": 30,
+   "createdAt": 1790000022002,
+   "type": "client/turn/requested",
+   "data": {
+    "direction": "outbound",
+    "requestId": "creq_3",
+    "source": "tell",
+    "initiator": "user",
+    "senderThreadId": null,
+    "appSurface": "api",
+    "systemMessageKind": "unlabeled",
+    "systemMessageSubject": null,
+    "input": [
+     {
+      "type": "text",
+      "text": "Before closing: reply once more with only the word MANGO.",
+      "mentions": [],
+      "visibility": "agent-only"
+     }
+    ],
+    "target": {
+     "kind": "new-turn"
+    },
+    "request": {
+     "method": "turn/start",
+     "params": {}
+    },
+    "execution": {
+     "model": "stand-in/stand-in",
+     "serviceTier": "default",
+     "reasoningLevel": "none",
+     "permissionMode": "full",
+     "source": "client/turn/requested"
+    }
+   }
+  },
+  {
+   "id": "evt_20",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t5"
+   },
+   "threadId": "thr_1",
+   "seq": 31,
+   "createdAt": 1790000022648,
+   "type": "turn/started",
+   "data": {
+    "providerThreadId": "pi_1"
+   }
+  },
+  {
+   "id": "evt_21",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t5"
+   },
+   "threadId": "thr_1",
+   "seq": 32,
+   "createdAt": 1790000022648,
+   "type": "turn/input/accepted",
+   "data": {
+    "providerThreadId": "pi_1",
+    "clientRequestId": "creq_3"
+   }
+  },
+  {
+   "id": "evt_22",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t5"
+   },
+   "threadId": "thr_1",
+   "seq": 33,
+   "createdAt": 1790000022659,
+   "type": "item/started",
+   "data": {
+    "providerThreadId": "pi_1",
+    "item": {
+     "type": "agentMessage",
+     "id": "s1-i11",
+     "text": ""
+    }
+   }
+  },
+  {
+   "id": "evt_23",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t5"
+   },
+   "threadId": "thr_1",
+   "seq": 34,
+   "createdAt": 1790000022659,
+   "type": "item/agentMessage/delta",
+   "data": {
+    "providerThreadId": "pi_1",
+    "itemId": "s1-i11",
+    "delta": "MANGO"
+   }
+  },
+  {
+   "id": "evt_24",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t5"
+   },
+   "threadId": "thr_1",
+   "seq": 36,
+   "createdAt": 1790000022667,
+   "type": "item/completed",
+   "data": {
+    "providerThreadId": "pi_1",
+    "item": {
+     "type": "agentMessage",
+     "id": "s1-i11",
+     "text": "MANGO"
+    }
+   }
+  },
+  {
+   "id": "evt_25",
+   "scope": {
+    "kind": "turn",
+    "turnId": "s1-t5"
+   },
+   "threadId": "thr_1",
+   "seq": 38,
+   "createdAt": 1790000022667,
+   "type": "turn/completed",
+   "data": {
+    "providerThreadId": "pi_1",
+    "status": "completed",
+    "providerCheckpointId": "c"
+   }
+  }
+ ]
+}

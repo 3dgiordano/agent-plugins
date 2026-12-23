@@ -1,0 +1,177 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_5gzpbeti2a",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Use the Agent tool to spawn one subagent whose task is: read README.md and report its first line. Then reply with that first line only.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da764b7477-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da764b7477-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_5gzpbeti2a"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da764b7477-t1"
+   },
+   "data": {
+    "item": {
+     "type": "delegation",
+     "id": "da764b7477-i2",
+     "childRef": "toolu_01RNa8dUfBrdgn5ocMFVqkSN",
+     "label": "Read README first line",
+     "status": "pending",
+     "background": false
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "item/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da764b7477-t1"
+   },
+   "data": {
+    "item": {
+     "type": "backgroundTask",
+     "id": "da764b7477-i3",
+     "familyId": "a5fb5e66c43a1adcd",
+     "taskType": "local_agent",
+     "description": "Read README first line",
+     "status": "pending",
+     "taskStatus": "running",
+     "skipTranscript": false,
+     "parentToolCallId": "da764b7477-i2"
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da764b7477-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da764b7477-i4",
+     "command": "head -1 /tmp/bb-recording-ws/README.md",
+     "cwd": "",
+     "aggregatedOutput": "# Recording workspace",
+     "exitCode": 0,
+     "status": "completed",
+     "approvalStatus": null,
+     "parentToolCallId": "da764b7477-i2"
+    }
+   }
+  },
+  {
+   "seq": 7,
+   "type": "item/backgroundTask/completed",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "item": {
+     "type": "backgroundTask",
+     "id": "da764b7477-i3",
+     "familyId": "a5fb5e66c43a1adcd",
+     "taskType": "local_agent",
+     "description": "Read README first line",
+     "status": "completed",
+     "taskStatus": "completed",
+     "skipTranscript": false,
+     "usage": {
+      "totalTokens": 13736,
+      "toolUses": 1,
+      "durationMs": 3092
+     },
+     "summary": "# Recording workspace",
+     "outputFile": "/tmp/claude-1000/-tmp-bb-recording-ws/f27cc957-5610-4301-ab73-bc4ccaae242f/tasks/a5fb5e66c43a1adcd.output",
+     "parentToolCallId": "da764b7477-i2"
+    }
+   }
+  },
+  {
+   "seq": 8,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da764b7477-t1"
+   },
+   "data": {
+    "item": {
+     "type": "delegation",
+     "id": "da764b7477-i2",
+     "childRef": "toolu_01RNa8dUfBrdgn5ocMFVqkSN",
+     "label": "Read README first line",
+     "status": "completed",
+     "background": false,
+     "summary": "# Recording workspace"
+    }
+   }
+  },
+  {
+   "seq": 9,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da764b7477-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da764b7477-i5",
+     "text": "# Recording workspace"
+    }
+   }
+  },
+  {
+   "seq": 10,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da764b7477-t1"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "5f34e27d-62b9-4788-a698-6471142aaf57"
+   }
+  }
+ ]
+}

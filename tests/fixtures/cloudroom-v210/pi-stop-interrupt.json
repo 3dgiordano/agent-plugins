@@ -1,0 +1,139 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_d3km27m5n3",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Run `sleep 120` in the shell in the foreground, wait for it to finish, then reply with the single word done.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dad2fea102-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dad2fea102-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_d3km27m5n3"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dad2fea102-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "dad2fea102-i1",
+     "command": "sleep 120",
+     "cwd": "/tmp/bb-recording-ws",
+     "status": "interrupted",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dad2fea102-t1"
+   },
+   "data": {
+    "status": "interrupted"
+   }
+  },
+  {
+   "seq": 6,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_9bdn5md2pa",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "What is 2 + 2? Reply with the number only.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 7,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dad2fea102-t2"
+   },
+   "data": {}
+  },
+  {
+   "seq": 8,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dad2fea102-t2"
+   },
+   "data": {
+    "clientRequestId": "creq_9bdn5md2pa"
+   }
+  },
+  {
+   "seq": 9,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dad2fea102-t2"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "dad2fea102-i2",
+     "text": "4"
+    }
+   }
+  },
+  {
+   "seq": 10,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "dad2fea102-t2"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "8048174f"
+   }
+  }
+ ]
+}

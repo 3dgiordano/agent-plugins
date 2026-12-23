@@ -176,6 +176,29 @@ altering the agent's output. The other five plugins never hold a close.
 If you find any behaviour outside this list, treat it as a vulnerability and
 report it.
 
+## The Cloudroom plugin
+
+On Cloudroom the hooks are run by `cloudroom/`, code that Cloudroom loads
+inside the app's server, with full access to what the app holds. Cloudroom
+gives a plugin no narrower permission, and asks you to approve the install
+for that reason. What this code does with it:
+
+- reads the log of each thread it follows (the prompts, the agent's
+  messages, its tool calls and their output), the thread's folder, agent and
+  status, and, when you list projects to leave alone, the project's name. It
+  does not read cloud or hidden threads, or those of agents left out;
+- reads a file the agent reads or edits, at most 512 KB, and keeps its text in
+  memory only, to know what an edit changed when the log does not say it;
+- starts the hooks above, one process each, with what it read on stdin;
+- sends the agent of that same thread what the hooks say, in messages the
+  chat does not show, and opens one more turn when a close is held;
+- stores in the app, for each thread, its place in the log, the id of the
+  open turn and two flags, and writes the hooks' one-line notices to the
+  plugin's own log.
+
+It makes no network call of its own, reads no credential, and loads no
+dependency.
+
 ## Reporting a vulnerability
 
 Please **do not open a public issue** for security problems.

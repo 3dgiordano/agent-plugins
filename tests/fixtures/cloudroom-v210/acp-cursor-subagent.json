@@ -1,0 +1,108 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_v8y4b5zy8c",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Delegate a task to a subagent if you have a delegation or task tool: read README.md and report its first line. If you have no such tool, say so in one line and then read the file yourself.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da419ab6c2-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da419ab6c2-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_v8y4b5zy8c"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da419ab6c2-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da419ab6c2-i2",
+     "text": "Delegating to a subagent to read README.md and report its first line."
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da419ab6c2-t1"
+   },
+   "data": {
+    "item": {
+     "type": "toolCall",
+     "id": "da419ab6c2-i3",
+     "tool": "other",
+     "arguments": {
+      "_toolName": "task"
+     },
+     "status": "completed",
+     "result": {
+      "durationMs": 4764,
+      "isBackground": false
+     }
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da419ab6c2-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da419ab6c2-i5",
+     "text": "First line of `README.md`: `# Recording workspace`"
+    }
+   }
+  },
+  {
+   "seq": 7,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da419ab6c2-t1"
+   },
+   "data": {
+    "status": "completed"
+   }
+  }
+ ]
+}

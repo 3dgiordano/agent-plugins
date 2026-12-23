@@ -1,0 +1,189 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_3z35vqdegk",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Use your native subagent / spawn_agent capability to delegate one task to a subagent: read README.md and report its first line. Wait for the subagent result, then reply with that first line only.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da48bad74f-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da48bad74f-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_3z35vqdegk"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da48bad74f-t1"
+   },
+   "data": {
+    "item": {
+     "type": "delegation",
+     "id": "da48bad74f-i2",
+     "childRef": "01a02207-f139-7391-91f2-4360d97ba1d1",
+     "label": "/root/read_readme",
+     "status": "pending",
+     "background": false
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da48bad74f-t2"
+   },
+   "data": {
+    "parentToolCallId": "da48bad74f-i2"
+   }
+  },
+  {
+   "seq": 6,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da48bad74f-t2"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da48bad74f-i5",
+     "command": "/bin/bash -lc \"sed -n '1p' README.md\"",
+     "cwd": "/tmp/bb-recording-ws",
+     "aggregatedOutput": "# Recording workspace\n",
+     "exitCode": 0,
+     "durationMs": 0,
+     "status": "completed",
+     "approvalStatus": null,
+     "parentToolCallId": "da48bad74f-i2"
+    }
+   }
+  },
+  {
+   "seq": 7,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da48bad74f-t2"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da48bad74f-i6",
+     "text": "# Recording workspace",
+     "parentToolCallId": "da48bad74f-i2"
+    }
+   }
+  },
+  {
+   "seq": 8,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da48bad74f-t2"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "01a02207-f196-7c23-abd0-0365f0d8d7c7"
+   }
+  },
+  {
+   "seq": 9,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da48bad74f-t1"
+   },
+   "data": {
+    "item": {
+     "type": "delegation",
+     "id": "da48bad74f-i2",
+     "childRef": "01a02207-f139-7391-91f2-4360d97ba1d1",
+     "label": "/root/read_readme",
+     "status": "completed",
+     "background": false
+    }
+   }
+  },
+  {
+   "seq": 10,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da48bad74f-t1"
+   },
+   "data": {
+    "item": {
+     "type": "toolCall",
+     "id": "da48bad74f-i3",
+     "tool": "wait",
+     "arguments": {
+      "senderThreadId": "01a02207-da48-7e01-b373-29adf59773ca",
+      "receiverThreadIds": []
+     },
+     "status": "completed",
+     "result": {}
+    }
+   }
+  },
+  {
+   "seq": 11,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da48bad74f-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da48bad74f-i7",
+     "text": "# Recording workspace"
+    }
+   }
+  },
+  {
+   "seq": 12,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da48bad74f-t1"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "01a02207-dbb5-7da3-8b29-b9d7e7e9f59f"
+   }
+  }
+ ]
+}

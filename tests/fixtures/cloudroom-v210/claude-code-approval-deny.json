@@ -1,0 +1,91 @@
+{
+ "cwd": "/tmp/bb-recording-ws",
+ "rows": [
+  {
+   "seq": 1,
+   "type": "client/turn/requested",
+   "scope": {
+    "kind": "thread"
+   },
+   "data": {
+    "requestId": "creq_jcvc62m6n5",
+    "source": "tell",
+    "initiator": "user",
+    "input": [
+     {
+      "type": "text",
+      "text": "Run `touch ~/bb-recording-outside.txt` in the shell (it writes outside the workspace), then reply with the single word done. If the command is denied, reply with the single word denied.",
+      "mentions": []
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "type": "turn/started",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da985af7a3-t1"
+   },
+   "data": {}
+  },
+  {
+   "seq": 3,
+   "type": "turn/input/accepted",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da985af7a3-t1"
+   },
+   "data": {
+    "clientRequestId": "creq_jcvc62m6n5"
+   }
+  },
+  {
+   "seq": 4,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da985af7a3-t1"
+   },
+   "data": {
+    "item": {
+     "type": "commandExecution",
+     "id": "da985af7a3-i1",
+     "command": "touch ~/bb-recording-outside.txt",
+     "cwd": "",
+     "aggregatedOutput": "Permission request denied",
+     "exitCode": 1,
+     "status": "failed",
+     "approvalStatus": null
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "type": "item/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da985af7a3-t1"
+   },
+   "data": {
+    "item": {
+     "type": "agentMessage",
+     "id": "da985af7a3-i2",
+     "text": "denied"
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "type": "turn/completed",
+   "scope": {
+    "kind": "turn",
+    "turnId": "da985af7a3-t1"
+   },
+   "data": {
+    "status": "completed",
+    "providerCheckpointId": "9b74d7f6-cc6f-4e5b-9871-e3b2de73a22a"
+   }
+  }
+ ]
+}

@@ -7,6 +7,27 @@ release.
 
 ## [Unreleased]
 
+## [0.25.0] — 2026-12-23
+
+A release about one more host. Cloudroom is supported for the agents it runs that have no hooks: the repository installs there as one plugin that follows each thread and runs every plugin's own hooks on what the agent does, run so far with a stand-in model and a stand-in agent. A DeepSeek Harness install now matches the release's fingerprints. No plugin's code changed, so every plugin keeps the version it had in 0.24.0.
+
+| Plugin | Version |
+|--------|---------|
+| executive-self-monitoring | 1.11.4 |
+| epistemic-self-monitoring | 0.8.0 |
+| persistence-self-monitoring | 0.6.1 |
+| termination-self-monitoring | 0.6.1 |
+| coverage-self-monitoring | 0.7.5 |
+| handoff-self-monitoring | 0.10.0 |
+| progress-self-monitoring | 0.11.1 |
+| integrity-self-monitoring | 0.5.1 |
+| aspiration-self-monitoring | 0.5.1 |
+| hygiene-self-monitoring | 0.5.1 |
+
+### Added
+
+- **Cloudroom support, for the agents there that run no hooks.** Cloudroom runs other agents' own CLIs, and Pi, OpenCode and others have no hooks for these plugins to use. The repository is now one Cloudroom plugin (`cloudroom/`, declared in the root `package.json`): it follows each Local thread's log, runs the same `hooks/hooks.json` as Claude Code on what it reads, and sends the agent what the hooks say in messages the chat does not show. Each plugin has a switch, and a project can be left alone. Agents Cloudroom runs over ACP, such as OpenCode, get the skills and their first rules, not the reminders. Agents with hooks of their own are left out unless you ask, and Cloud threads are not covered. Run on Cloudroom v217 in Pi threads with a stand-in model and with a stand-in ACP agent, no real model yet. The [Cloudroom page](docs/hosts/cloudroom.md) says what each agent gets, and how a Claude Code thread there loads the plugins installed for Claude Code.
+
 ### Fixed
 
 - **A DeepSeek Harness install has the release's fingerprints.** The v0.24.0 bundle copied only the folders DeepSeek Harness runs, so `node scripts/pluginsource.js <folder>` on an installed copy printed a fingerprint no release lists, though every file it held matched the tag. The bundle now takes each plugin whole except its evals and README, the files the fingerprint skips; installed from a local copy, all ten matched. The host page says where the copies are, and that an `add` that failed partway leaves the bundle off until it is removed and added again.
@@ -2011,6 +2032,7 @@ First public release.
   on its line.
 
 [Unreleased]: https://github.com/3dgiordano/agent-plugins/compare/v0.24.0...HEAD
+[0.25.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.25.0
 [0.24.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.24.0
 [0.23.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.23.0
 [0.22.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.22.0
