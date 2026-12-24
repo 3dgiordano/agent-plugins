@@ -7,6 +7,10 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- **The Cloudroom plugin is on Cloudroom's Plugins page,** as *Self-monitoring*, from v0.26.0. What the page serves has the fingerprints of the release, and a copy installed from it ran in the app with a stand-in model. The Cloudroom page and the install page say so.
+
 ## [0.26.0] — 2026-12-23
 
 Cloudroom's app has a Plugins page, and this release has the package for it. No plugin's code changed: the ten have the versions and the fingerprints of 0.25.1.

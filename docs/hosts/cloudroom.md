@@ -35,6 +35,9 @@ commit `7a6fe64` (app v210, core 0.1.167).
 
 ## Install the Cloudroom plugin
 
+In the app, open the Plugins page and look for **Self-monitoring**, by David
+Giordano. Or install it from this repository:
+
 ```
 room-cli plugin install git:https://github.com/3dgiordano/agent-plugins.git@stable
 ```
@@ -43,12 +46,18 @@ Cloudroom puts `room-cli` in `~/.local/bin`, `room-cli.cmd` on Windows, each
 time it starts; if your terminal does not find it, add that folder to your
 PATH, or run the command from a thread's terminal.
 
-`stable` moves only when a release is cut. The app asks you to approve the
-install: a Cloudroom plugin runs inside the app's server, with full access
-to what Cloudroom holds. Threads started after that have it.
+They are the same plugin under two names, so install one of them. The page has
+the versions published there, from v0.26.0; the repository also lets you
+choose [a branch or a tag](#update-pin-uninstall), and its `stable` moves only
+when a release is cut.
+
+The app asks you to approve the install: a Cloudroom plugin runs inside the
+app's server, with full access to what Cloudroom holds. Cloudroom does not
+review what the page lists. Threads started after the install have it.
 
 One plugin carries the ten. Its settings, in the app or with
-`room-cli plugin config 3dgiordano-agent-plugins`:
+`room-cli plugin config 3dgiordano-agent-plugins` (`self-monitoring` for the
+one from the Plugins page, here and in the commands below):
 
 | Setting | What it does |
 | --- | --- |
@@ -99,7 +108,9 @@ agent only: the agent reads it, the chat does not show it. All the plugins
 share one message.
 
 - **While the agent works,** the message joins the running turn, and the
-  agent reads it at its next step.
+  agent reads it at its next step. If the turn ends before the agent takes
+  it, the message opens a turn of its own, and the chat shows one more answer.
+  Seen once, with Pi on a computer at full load, where it waited 21 seconds.
 - **At the close,** the turn has already ended, so nothing can keep it open.
   A held close opens one more turn instead, whose answer the chat does show.
   That turn is not held again. If you have written in the meantime, or a

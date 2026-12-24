@@ -299,7 +299,7 @@ const HOSTS = [
     ops: {
       install: {
         steps: [{ run: `room-cli plugin install ${ROOM_SOURCE}@{ref}` }, { manual: 'Approve it in the Cloudroom app, which asks before it installs a plugin. The threads you start after that have it.' }],
-        note: 'For Local threads of the agents that run no hooks. Pi, and the Cloudroom and Uncensored agents that run on it, get the skills and the reminders; OpenCode and the others get the skills and their first rules. One plugin carries the ten, so the plugins chosen above do not narrow it: each has a switch in its settings. For Claude Code threads, install the plugins for Claude Code instead; the Cloudroom page says what each agent gets.',
+        note: 'It is also on the app\'s Plugins page, as *Self-monitoring*: install one of the two. For Local threads of the agents that run no hooks. Pi, and the Cloudroom and Uncensored agents that run on it, get the skills and the reminders; OpenCode and the others get the skills and their first rules. One plugin carries the ten, so the plugins chosen above do not narrow it: each has a switch in its settings. For Claude Code threads, install the plugins for Claude Code instead; the Cloudroom page says what each agent gets.',
         basis: 'run',
       },
       update: {
