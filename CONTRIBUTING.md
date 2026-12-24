@@ -91,7 +91,10 @@ questions — so the design is agreed before code is written.
   Cloudroom case. A new plugin gets its `skills` folder in the `room` block of
   `package.json`; its switch comes from its manifest. The package must not say
   `"type": "module"`, as the hooks are CommonJS. What the log cannot carry is
-  in docs/hosts/cloudroom.md. `tests/cloudroom.test.js` drives it with the
+  in docs/hosts/cloudroom.md. The package for Cloudroom's Plugins page is
+  written by `scripts/cloudroom-package.js` from the same files, with
+  `cloudroom/PLUGIN_OVERVIEW.md` as its page: a change to what the plugin does
+  there changes that text too. `tests/cloudroom.test.js` drives it with the
   plugins' own hooks and with recorded threads.
 - **Copilot CLI runs `hooks/` too, from its own file.** Copilot takes a
   plugin's hooks from `com.github.copilot/hooks/hooks.json`; run
@@ -561,6 +564,13 @@ release number that only says "which changelog is this". Cutting one:
    (bench/README.md, "Report"). The runs themselves stay in `bench/archive/`,
    never on the site. Preview with `node scripts/site.js --out <dir>`. One-time
    setup: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+7. Cloudroom's Plugins page has a copy of its own, which a release does not
+   move. From a clean checkout of the tag, with the Cloudroom app open and
+   signed in to the account that owns the name:
+   `node scripts/cloudroom-package.js --out <dir>`, then
+   `room-cli plugin publish` from inside `<dir>`. A published version cannot
+   be changed, only followed by a higher one. `room-cli plugin unpublish
+   self-monitoring` takes the plugin off the page.
 
 Repo versioning: *minor* when a plugin gains capability or a new one lands,
 *patch* for fixes; 1.0 when the default thresholds and gates have been tuned

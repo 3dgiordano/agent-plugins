@@ -7,6 +7,31 @@ release.
 
 ## [Unreleased]
 
+## [0.26.0] — 2026-12-23
+
+Cloudroom's app has a Plugins page, and this release has the package for it. No plugin's code changed: the ten have the versions and the fingerprints of 0.25.1.
+
+| Plugin | Version |
+|--------|---------|
+| executive-self-monitoring | 1.11.4 |
+| epistemic-self-monitoring | 0.8.0 |
+| persistence-self-monitoring | 0.6.1 |
+| termination-self-monitoring | 0.6.1 |
+| coverage-self-monitoring | 0.7.5 |
+| handoff-self-monitoring | 0.10.0 |
+| progress-self-monitoring | 0.11.1 |
+| integrity-self-monitoring | 0.5.1 |
+| aspiration-self-monitoring | 0.5.2 |
+| hygiene-self-monitoring | 0.5.1 |
+
+### Added
+
+- **A package for Cloudroom's Plugins page.** `scripts/cloudroom-package.js` writes the Cloudroom plugin as the package that page takes, `room-plugin-self-monitoring`, from the repository's own files, with the text of its page. It installs and runs in the app, tried from a local folder with a stand-in model. It is published there after the release, as a step of its own (CONTRIBUTING.md, *Releases*).
+
+### Fixed
+
+- **Two copies of the Cloudroom plugin do not say everything twice.** Installed from Git and from the Plugins page, the plugin has two names, and Cloudroom keeps both. Now one copy speaks and the other waits, and takes over if the first is removed. Run in the app with both installed.
+
 ## [0.25.1] — 2026-12-23
 
 Two fixes that the first runs of Cloudroom with a real model led to. Cloudroom's own agents get the reminders, as Pi does, and aspiration no longer counts words of a command as files read. Aspiration is the only plugin whose code changed.
@@ -2058,6 +2083,7 @@ First public release.
   on its line.
 
 [Unreleased]: https://github.com/3dgiordano/agent-plugins/compare/v0.24.0...HEAD
+[0.26.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.26.0
 [0.25.1]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.25.1
 [0.25.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.25.0
 [0.24.0]: https://github.com/3dgiordano/agent-plugins/releases/tag/v0.24.0

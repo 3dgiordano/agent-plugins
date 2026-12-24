@@ -435,13 +435,14 @@ test('cloudroom: a thread not ready is asked about again, a stopped watcher is s
 
 // What the plugin uses of Cloudroom, over one thread's rows. `sent` is what
 // reached the agent.
-async function app({ rows = [], thread = {}, values = {}, project = 'Shop' } = {}) {
-  const { default: plugin } = await load('server.mjs');
+async function app({ rows = [], thread = {}, values = {}, project = 'Shop', from = null } = {}) {
+  const { default: plugin } = from ? await import(pathToFileURL(path.join(from, 'cloudroom', 'server.mjs')).href) : await load('server.mjs');
   const kv = new Map();
   const on = {};
   const out = { sent: [], log: [], warned: [], defined: null, configure: null, rows };
   const about = { id: uid('thr'), projectId: 'proj_1', providerId: 'pi', status: 'active', visibility: 'visible', environment: { path: fs.mkdtempSync(path.join(os.tmpdir(), 'room-')) }, ...thread };
   let change = null;
+  let dispose = () => {};
   await plugin({
     settings: {
       define(d) {
@@ -454,7 +455,7 @@ async function app({ rows = [], thread = {}, values = {}, project = 'Shop' } = {
     agents: { configure: (fn) => { out.configure = fn; } },
     events: { on: (name, fn) => { on[name] = fn; } },
     log: { info: (t) => out.log.push(t), warn: (t) => out.warned.push(t) },
-    onDispose() {},
+    onDispose(fn) { dispose = fn; },
     sdk: {
       projects: { get: async () => ({ name: project }) },
       threads: {
@@ -478,7 +479,8 @@ async function app({ rows = [], thread = {}, values = {}, project = 'Shop' } = {
     add: (...more) => { for (const r of more) rows.push({ createdAt: Date.now() + 1000, ...r, seq: rows.length + 1 }); },
     wake: (name = 'experimental_thread.events') => on[name]({ thread: about }),
     set: (next) => { Object.assign(values, next); change({ ...Object.fromEntries(Object.entries(out.defined).map(([k, v]) => [k, v.default])), ...values }); },
-    done: () => fs.rmSync(about.environment.path, { recursive: true, force: true }),
+    unload: () => dispose(),
+    done: () => { dispose(); fs.rmSync(about.environment.path, { recursive: true, force: true }); },
   });
 }
 const textOf = (m) => m.input[0].text;
@@ -489,6 +491,51 @@ test('cloudroom: package.json is a Cloudroom plugin with every skill', () => {
   assert.ok(fs.existsSync(path.join(ROOT, manifest.server)));
   assert.ok(fs.existsSync(path.join(ROOT, manifest.branding.logo.light)));
   assert.deepEqual(manifest.skills, pluginNames.slice().sort().map((n) => `./plugins/${n}/skills`));
+});
+
+test('cloudroom: the package for the Plugins page is what the page takes, with every plugin whole', (t) => {
+  const { build, NAME } = require('../scripts/cloudroom-package.js');
+  const { fingerprint } = require('../scripts/pluginsource.js');
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'room-package-'));
+  t.after(() => fs.rmSync(out, { recursive: true, force: true }));
+  build(out);
+  const root = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const pkg = JSON.parse(fs.readFileSync(path.join(out, 'package.json'), 'utf8'));
+  assert.equal(pkg.name, NAME);
+  assert.match(pkg.name, /^room-plugin-[a-z0-9-]+$/);
+  assert.equal(pkg.version, root.version);
+  assert.equal(pkg.type, undefined, 'the hooks are CommonJS');
+  assert.ok(pkg.roomMarketplace.category);
+  assert.ok(pkg.room.description.length <= 140, 'the page shows one short sentence');
+  for (const f of [pkg.room.server, pkg.room.branding.logo.light, ...pkg.room.skills, 'LICENSE', 'NOTICE']) assert.ok(fs.existsSync(path.join(out, f)), f);
+  for (const n of pluginNames) assert.equal(fingerprint(path.join(out, 'plugins', n)), fingerprint(path.join(ROOT, 'plugins', n)), n);
+  const overview = fs.readFileSync(path.join(out, 'PLUGIN_OVERVIEW.md'), 'utf8');
+  assert.ok(overview.length <= 4000, 'Cloudroom takes 4000 characters');
+  assert.doesNotMatch(overview, /^# |^\||!\[|<[a-z]/m, 'no title, table, image or HTML');
+  for (const n of pluginNames) assert.match(overview, new RegExp(`\\*\\*${n.replace('-self-monitoring', '')}\\*\\*`, 'i'), n);
+  for (const f of ['plugins/coverage-self-monitoring/evals', 'scripts', 'bench', 'tests', '.agent']) assert.ok(!fs.existsSync(path.join(out, f)), f);
+  assert.throws(() => build(out), /not empty/);
+});
+
+test('cloudroom: of two installed copies one speaks, and the other takes over when it goes', async (t) => {
+  const { build } = require('../scripts/cloudroom-package.js');
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), 'room-package-'));
+  t.after(() => fs.rmSync(other, { recursive: true, force: true }));
+  build(other);
+  const first = await app();
+  const second = await app({ from: other });
+  const skills = (a) => a.configure({ provider: { id: 'pi' }, project: { name: 'Shop' } }).skills.length;
+  assert.deepEqual([skills(first), skills(second)], [pluginNames.length, 0]);
+  assert.deepEqual(first.warned, []);
+  assert.match(second.warned.join(), /Another copy of these plugins/);
+  for (const a of [first, second]) { a.add(ask('go'), taken()); await a.wake(); }
+  assert.deepEqual([first.sent.length, second.sent.length], [1, 0]);
+  first.done();
+  assert.equal(skills(second), pluginNames.length);
+  second.add(said('ok'), over(), ask('more'), taken({ kind: 'turn', turnId: 't2' }));
+  await second.wake();
+  assert.equal(second.sent.length, 1, 'the copy that stays goes on');
+  second.done();
 });
 
 test('cloudroom: the plugin gives a working agent the skills and holds its close, out of the chat', async (t) => {

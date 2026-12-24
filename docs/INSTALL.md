@@ -52,7 +52,7 @@ What this repository's own test pipeline, evals and bench need is in
 
 ## Releases, branches and tags
 
-A release is a tag (`v0.25.1`) and a GitHub Release that lists each
+A release is a tag (`v0.26.0`) and a GitHub Release that lists each
 plugin's version and fingerprint. The `stable` branch is moved to each
 release tag and to nothing else. `main` carries the work between releases:
 a plugin there can hold unfinished changes under the version number of the

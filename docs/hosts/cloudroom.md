@@ -58,6 +58,12 @@ One plugin carries the ten. Its settings, in the app or with
 
 A change holds from the next message of each thread.
 
+If two copies of the plugin are installed, under two names, one speaks and the
+other waits, and says so in its log. If the first is removed, the other goes
+on with its threads, and gives each the start text once more. v0.25.0 and
+v0.25.1 do not know of another copy: with one of those installed, everything
+is said twice.
+
 ## Update, pin, uninstall
 
 ```

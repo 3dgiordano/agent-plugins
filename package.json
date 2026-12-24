@@ -1,6 +1,6 @@
 {
   "name": "3dgiordano-agent-plugins",
-  "version": "0.25.1",
+  "version": "0.26.0",
   "description": "The 3dgiordano agent-plugins collection for the hosts that install a repository as one package: a DeepSeek Harness bundle, where each plugin's hooks run through Claude Code's mods bridge, and a Cloudroom plugin, which runs them on the threads of agents without hooks.",
   "author": "David Giordano (3dgiordano) (https://github.com/3dgiordano)",
   "homepage": "https://github.com/3dgiordano/agent-plugins",
@@ -45,7 +45,7 @@
   },
   "room": {
     "name": "Self-monitoring",
-    "description": "Ten self-monitoring plugins for the agents in your threads: they watch what the agent does and remind it, out of the chat, to check its claims, finish every part and close clearly.",
+    "description": "Ten plugins that watch your agents and remind them, out of the chat, to check their claims, finish every part and close clearly.",
     "branding": {
       "icon": "Eye",
       "logo": {

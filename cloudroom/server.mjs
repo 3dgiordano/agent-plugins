@@ -20,6 +20,8 @@
  *   with the plugins installed there too, everything would be said twice.
  * - Threads in the cloud are left alone, as their files are not on this
  *   computer, and so are threads the app hides.
+ * - Installed twice, from Git and from the Plugins page, one copy speaks and
+ *   the other waits.
  * - The one line a hook has for the person goes to the plugin's log. Cloudroom
  *   has no place in a chat for a plugin without a page of its own.
  */
@@ -39,8 +41,27 @@ const MAX_FILE_BYTES = 512 * 1024;
 const MAX_INSTRUCTIONS = 4096; // what Cloudroom keeps of a plugin's instructions
 const PREAMBLE = 'Automatic message from the self-monitoring plugins. The person did not write it and does not see it.';
 
+// The copies of this plugin the app has loaded, by folder. Cloudroom loads every
+// plugin into its one server, and two copies have two names, so it keeps both.
+// The first speaks; when it is unloaded, the next takes its place.
+const COPIES = Symbol.for('3dgiordano.self-monitoring.cloudroom');
+function join(root, takeOver) {
+  const copies = globalThis[COPIES] || (globalThis[COPIES] = new Map());
+  copies.set(root, takeOver);
+  const leads = () => copies.keys().next().value === root;
+  return {
+    leads,
+    leave() {
+      if (copies.get(root) !== takeOver) return;
+      const led = leads();
+      copies.delete(root);
+      if (led && copies.size) copies.values().next().value();
+    },
+  };
+}
+
 // This repository's root: Cloudroom runs this file as it is, or bundled into
-// dist/server.js when it installed the plugin from Git.
+// dist/server.js when it installed the plugin from Git or the Plugins page.
 export function rootOf(from) {
   for (let dir = path.dirname(from); ; dir = path.dirname(dir)) {
     if (fs.existsSync(path.join(dir, 'plugins')) && fs.existsSync(path.join(dir, 'package.json'))) return dir;
@@ -112,7 +133,7 @@ export default async function plugin(room) {
   let on = await settings.get();
 
   const enabled = (name) => on[shortName(name)] !== false;
-  const covers = (providerId) => on.ownHooks === true || !OWN_HOOKS.has(providerId);
+  const covers = (providerId) => copy.leads() && (on.ownHooks === true || !OWN_HOOKS.has(providerId));
   const watched = (thread) => thread.executionTarget !== 'cloud' && thread.visibility !== 'hidden' && covers(thread.providerId);
   const skipped = (name) => String(on.skipProjects || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).includes(String(name || '').trim().toLowerCase());
 
@@ -178,16 +199,18 @@ export default async function plugin(room) {
 
   let watcher = watch(Date.now());
   let ready = Promise.resolve();
-  // A setting changed: threads are looked at again as after a restart, so what
-  // happened before the change stays unsaid.
-  settings.onChange((next) => {
-    on = next;
+  // Threads are looked at again as after a restart, so what happened before a
+  // changed setting, or while another copy spoke, stays unsaid.
+  const restart = () => {
     const old = watcher;
     old.stop();
     watcher = watch(Date.now());
     ready = ready.then(() => old.idle());
-  });
-  room.onDispose(() => watcher.stop());
+  };
+  settings.onChange((next) => { on = next; restart(); });
+  const copy = join(root, restart);
+  if (!copy.leads()) log('Another copy of these plugins is installed in Cloudroom. This one waits while the other runs; remove one of the two.');
+  room.onDispose(() => { watcher.stop(); copy.leave(); });
 
   const wake = async ({ thread }) => {
     await ready;
@@ -195,6 +218,6 @@ export default async function plugin(room) {
   };
   room.events.on('experimental_thread.events', wake);
   room.events.on('thread.idle', wake);
-  room.events.on('thread.archived', async ({ thread }) => { await ready; await watcher.end(thread.id, 'other', { keep: true }); });
-  room.events.on('thread.deleted', async ({ thread }) => { await ready; await watcher.end(thread.id, 'other'); });
+  room.events.on('thread.archived', async ({ thread }) => { await ready; if (copy.leads()) await watcher.end(thread.id, 'other', { keep: true }); });
+  room.events.on('thread.deleted', async ({ thread }) => { await ready; if (copy.leads()) await watcher.end(thread.id, 'other'); });
 }
